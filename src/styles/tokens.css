@@ -1,0 +1,82 @@
+/* ==========================================================================
+   THE CIRCLE · Design Tokens
+   Paleta extraída directamente de los logotipos originales del proyecto.
+   ========================================================================== */
+
+:root {
+  /* Palette — Sampled directly from original brand artworks */
+  --ivory: #FAF4E1;
+  --ivory-soft: #FBF3EA;
+  --ivory-paper: #F9F2E5;
+  --cream: #F0E8D8;
+  --sand: #E6DCC6;
+
+  --charcoal: #1A1A1A;
+  --charcoal-ink: #24211F;
+  --espresso: #2A231F;
+  --espresso-warm: #332A24;
+  --ash: #5E5650;
+  --stone: #8C8279;
+
+  --coral: #E86348;
+  --coral-bright: #F06848;
+  --coral-soft: #F0947D;
+
+  --burnt: #BC470A;
+  --terracotta: #D05010;
+  --rust: #8F3306;
+
+  --cobalt: #00388B;
+  --cobalt-deep: #002C70;
+  --cobalt-mist: #D9E2EF;
+
+  /* Semantic surfaces & inks */
+  --bg-light: var(--ivory);
+  --bg-dark: var(--charcoal);
+  --ink-on-light: var(--charcoal-ink);
+  --ink-muted-on-light: #5A524C;
+  --ink-on-dark: var(--cream);
+  --ink-muted-on-dark: #BDB3A5;
+  --rule-light: rgba(26, 26, 26, 0.14);
+  --rule-dark: rgba(240, 232, 216, 0.18);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-editorial: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: 'Jost', 'DM Sans', sans-serif;
+
+  /* Fluid Type Scale */
+  --t-hero: clamp(3.6rem, 11vw, 9.8rem);
+  --t-display: clamp(2.6rem, 6.2vw, 5.8rem);
+  --t-h2: clamp(2.1rem, 4.4vw, 4.1rem);
+  --t-h3: clamp(1.5rem, 2.5vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1.55vw, 1.42rem);
+  --t-body: clamp(0.96rem, 1.05vw, 1.06rem);
+  --t-label: 0.72rem;
+  --t-micro: 0.65rem;
+
+  /* Spacing & Layout */
+  --container-max: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --section-py: clamp(5rem, 10vw, 10.5rem);
+  --nav-h: 76px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 240ms;
+  --t-med: 520ms;
+  --t-slow: 900ms;
+
+  /* Radii — restrained editorial geometry */
+  --r-none: 0px;
+  --r-xs: 2px;
+  --r-pill: 999px;
+
+  /* Z-layers */
+  --z-grain: 40;
+  --z-nav: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+}
