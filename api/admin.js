@@ -94,7 +94,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'PATCH') {
       const { id, status } = req.body || {};
-      if (!id || !STATUSES.has(status)) return res.status(400).json({ error: 'Solicitud o estado no válido.' });
+      if (!id || !STATUSES.has(status) || status === 'approved') return res.status(400).json({ error: 'Para aprobar una solicitud debes generar su invitación desde la acción de aprobación.' });
       const found = await findApplication(id);
       if (!found) return res.status(404).json({ error: 'Solicitud no encontrada.' });
       found.record.status = status;
