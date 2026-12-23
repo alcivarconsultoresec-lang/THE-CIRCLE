@@ -225,7 +225,7 @@ export default async function handler(req, res) {
     }
 
     const member = await memberFor(req);
-    if (!member) return json(res, 401, { error: 'Inicia sesión con Google para acceder a la comunidad.' });
+    if (!member) return json(res, 401, { error: 'Inicia sesión para acceder a la comunidad.' });
 
     if (action === 'block' && req.method === 'POST') {
       const targetId = cleanText(req.body?.memberId, 64);
