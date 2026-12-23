@@ -1,0 +1,210 @@
+import { del, list, put } from '@vercel/blob';
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual, createHash } from 'node:crypto';
+
+const COOKIE = 'circle_session';
+const MAX_POST = 2400;
+const CATEGORIES = new Set(['conversacion', 'cultura', 'exploracion', 'experiencias', 'preguntas']);
+
+function key(name) {
+  const value = Buffer.from(process.env[name] || '', 'hex');
+  if (value.length !== 32) throw new Error(name + ' must be a 32-byte hex key');
+  return value;
+}
+function encrypt(value) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key('THE_CIRCLE_DATA_KEY'), iv);
+  const data = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
+  return JSON.stringify({ v: 1, iv: iv.toString('hex'), tag: cipher.getAuthTag().toString('hex'), data: data.toString('hex') });
+}
+function decrypt(value) {
+  const item = JSON.parse(value);
+  const decipher = createDecipheriv('aes-256-gcm', key('THE_CIRCLE_DATA_KEY'), Buffer.from(item.iv, 'hex'));
+  decipher.setAuthTag(Buffer.from(item.tag, 'hex'));
+  return JSON.parse(Buffer.concat([decipher.update(Buffer.from(item.data, 'hex')), decipher.final()]).toString('utf8'));
+}
+async function readBlob(blob) {
+  const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
+  if (!response.ok) throw new Error('Private storage read failed');
+  return decrypt(await response.text());
+}
+async function readPath(path) {
+  const found = await list({ prefix: path, limit: 1 });
+  const blob = found.blobs.find((item) => item.pathname === path);
+  return blob ? { blob, value: await readBlob(blob) } : null;
+}
+async function write(path, value) {
+  return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+}
+function cookie(req) {
+  const raw = req.headers.cookie || '';
+  const part = raw.split(';').map(x => x.trim()).find(x => x.startsWith(COOKIE + '='));
+  return part ? decodeURIComponent(part.slice(COOKIE.length + 1)) : '';
+}
+function sign(payload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = createHmac('sha256', key('THE_CIRCLE_SESSION_SECRET')).update(body).digest('base64url');
+  return body + '.' + sig;
+}
+function session(req) {
+  const token = cookie(req);
+  const [body, signature] = token.split('.');
+  if (!body || !signature) return null;
+  const expected = createHmac('sha256', key('THE_CIRCLE_SESSION_SECRET')).update(body).digest();
+  let actual;
+  try { actual = Buffer.from(signature, 'base64url'); } catch { return null; }
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return payload.exp > Date.now() ? payload : null;
+  } catch { return null; }
+}
+function setSession(res, memberId) {
+  const value = sign({ sub: memberId, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 });
+  res.setHeader('Set-Cookie', COOKIE + '=' + encodeURIComponent(value) + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000');
+}
+function clearSession(res) {
+  res.setHeader('Set-Cookie', COOKIE + '=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
+}
+function admin(req) {
+  const expected = process.env.THE_CIRCLE_ADMIN_KEY || '';
+  const supplied = req.headers['x-admin-key'] || '';
+  if (!expected || !supplied) return false;
+  const a = Buffer.from(String(expected)), b = Buffer.from(String(supplied));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function cleanText(value, max) {
+  return String(value || '').trim().slice(0, max);
+}
+async function memberFor(req) {
+  const auth = session(req);
+  if (!auth) return null;
+  const record = await readPath('community/members/' + auth.sub + '.json');
+  return record && record.value.status === 'active' ? record.value : null;
+}
+function json(res, status, data) {
+  return res.status(status).json(data);
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, private');
+  res.setHeader('Vary', 'Cookie');
+  const action = String(req.query?.action || '');
+  try {
+    if (action === 'invite' && req.method === 'POST') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const token = randomBytes(24).toString('base64url');
+      const hash = createHash('sha256').update(token).digest('hex');
+      await write('community/invites/' + hash + '.json', {
+        hash, createdAt: new Date().toISOString(), expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 14, usedAt: null
+      });
+      return json(res, 201, { ok: true, token, expiresInDays: 14 });
+    }
+
+    if (action === 'claim' && req.method === 'POST') {
+      const token = cleanText(req.body?.token, 200);
+      const alias = cleanText(req.body?.alias, 48);
+      if (!token || alias.length < 2) return json(res, 400, { error: 'Introduce el código de invitación y un alias de al menos 2 caracteres.' });
+      const hash = createHash('sha256').update(token).digest('hex');
+      const found = await readPath('community/invites/' + hash + '.json');
+      if (!found || found.value.usedAt || found.value.expiresAt < Date.now()) return json(res, 403, { error: 'El código no es válido, ya fue utilizado o venció.' });
+      const memberId = randomUUID();
+      const member = {
+        id: memberId, alias, bio: '', city: '', interests: [], avatarPath: null,
+        status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      };
+      await write('community/members/' + memberId + '.json', member);
+      found.value.usedAt = new Date().toISOString();
+      found.value.memberId = memberId;
+      await write(found.blob.pathname, found.value);
+      setSession(res, memberId);
+      return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
+    }
+
+    if (action === 'logout' && req.method === 'POST') {
+      clearSession(res);
+      return json(res, 200, { ok: true });
+    }
+
+    const member = await memberFor(req);
+    if (!member) return json(res, 401, { error: 'Necesitas una invitación válida para acceder.' });
+
+    if (action === 'me' && req.method === 'GET') {
+      return json(res, 200, { member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, hasAvatar: Boolean(member.avatarPath) } });
+    }
+
+    if (action === 'profile' && req.method === 'PATCH') {
+      member.alias = cleanText(req.body?.alias, 48) || member.alias;
+      member.bio = cleanText(req.body?.bio, 280);
+      member.city = cleanText(req.body?.city, 80);
+      member.interests = Array.isArray(req.body?.interests) ? req.body.interests.slice(0, 12).map(x => cleanText(x, 32)).filter(Boolean) : member.interests;
+      member.updatedAt = new Date().toISOString();
+      await write('community/members/' + member.id + '.json', member);
+      return json(res, 200, { ok: true, member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, hasAvatar: Boolean(member.avatarPath) } });
+    }
+
+    if (action === 'avatar' && req.method === 'POST') {
+      const mime = cleanText(req.body?.mime, 40);
+      const encoded = cleanText(req.body?.data, 2_200_000);
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime) || !encoded) return json(res, 400, { error: 'Formato no admitido. Usa JPG, PNG o WebP.' });
+      const bytes = Buffer.from(encoded, 'base64');
+      if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
+      const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
+      const path = 'community/avatars/' + member.id + '.' + ext;
+      await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
+      member.avatarPath = path;
+      member.updatedAt = new Date().toISOString();
+      await write('community/members/' + member.id + '.json', member);
+      return json(res, 200, { ok: true });
+    }
+
+    if (action === 'avatar' && req.method === 'GET') {
+      if (!member.avatarPath) return res.status(404).end();
+      const found = await list({ prefix: member.avatarPath, limit: 1 });
+      const blob = found.blobs.find(x => x.pathname === member.avatarPath);
+      if (!blob) return res.status(404).end();
+      const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
+      if (!response.ok) return res.status(404).end();
+      res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return response.body.pipe(res);
+    }
+
+    if (action === 'feed' && req.method === 'GET') {
+      const found = await list({ prefix: 'community/posts/', limit: 100 });
+      const posts = await Promise.all(found.blobs.map(async blob => {
+        const post = await readBlob(blob);
+        const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
+        const comments = await Promise.all(commentsFound.blobs.map(readBlob));
+        comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
+        return { ...post, comments };
+      }));
+      posts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { posts });
+    }
+
+    if (action === 'post' && req.method === 'POST') {
+      const body = cleanText(req.body?.body, MAX_POST);
+      const category = cleanText(req.body?.category, 32);
+      if (body.length < 2 || !CATEGORIES.has(category)) return json(res, 400, { error: 'Escribe una publicación y selecciona una categoría.' });
+      const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, createdAt: new Date().toISOString() };
+      await write('community/posts/' + post.id + '.json', post);
+      return json(res, 201, { ok: true, post });
+    }
+
+    if (action === 'comment' && req.method === 'POST') {
+      const postId = cleanText(req.body?.postId, 64);
+      const body = cleanText(req.body?.body, 600);
+      if (!postId || body.length < 2) return json(res, 400, { error: 'Escribe un comentario válido.' });
+      const post = await readPath('community/posts/' + postId + '.json');
+      if (!post) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const comment = { id: randomUUID(), postId, authorId: member.id, authorAlias: member.alias, body, createdAt: new Date().toISOString() };
+      await write('community/comments/' + postId + '/' + comment.id + '.json', comment);
+      return json(res, 201, { ok: true, comment });
+    }
+
+    return json(res, 405, { error: 'Acción o método no permitido.' });
+  } catch (error) {
+    console.error('Community API failed:', error instanceof Error ? error.message : 'unknown error');
+    return json(res, 500, { error: 'No se pudo completar la operación. Inténtalo nuevamente.' });
+  }
+}
