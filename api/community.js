@@ -227,6 +227,32 @@ export default async function handler(req, res) {
     const member = await memberFor(req);
     if (!member) return json(res, 401, { error: 'Inicia sesión para acceder a la comunidad.' });
 
+    if (action === 'partner-inquiry' && req.method === 'POST') {
+      const organization = cleanText(req.body?.organization, 100);
+      const type = cleanText(req.body?.type, 80);
+      const contact = cleanText(req.body?.contact, 80);
+      const email = normalizedEmail(req.body?.email);
+      const message = cleanText(req.body?.message, 1800);
+      if (!organization || !type || !contact || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || message.length < 20) {
+        return json(res, 400, { error: 'Completa los datos y describe la colaboración con al menos 20 caracteres.' });
+      }
+      const inquiry = {
+        id: randomUUID(), memberId: member.id, memberAlias: member.alias,
+        organization, type, contact, email, message,
+        status: 'new', createdAt: new Date().toISOString()
+      };
+      await write('community/partner-inquiries/' + inquiry.id + '.json', inquiry);
+      return json(res, 201, { ok: true, id: inquiry.id });
+    }
+
+    if (action === 'admin-partner-inquiries' && req.method === 'GET') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const found = await list({ prefix: 'community/partner-inquiries/', limit: 200 });
+      const inquiries = await Promise.all(found.blobs.map(readBlob));
+      inquiries.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { inquiries });
+    }
+
     if (action === 'delete-account' && req.method === 'POST') {
       const [credential, memberRecord] = await Promise.all([
         readPath('community/credentials/' + member.id + '.json'),
