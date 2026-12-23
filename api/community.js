@@ -233,7 +233,7 @@ export default async function handler(req, res) {
       const contact = cleanText(req.body?.contact, 80);
       const email = normalizedEmail(req.body?.email);
       const message = cleanText(req.body?.message, 1800);
-      if (!organization || !type || !contact || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || message.length < 20) {
+      if (!organization || !type || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 20) {
         return json(res, 400, { error: 'Completa los datos y describe la colaboración con al menos 20 caracteres.' });
       }
       const inquiry = {
