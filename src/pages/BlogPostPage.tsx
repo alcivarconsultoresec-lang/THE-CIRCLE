@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BLOG_POSTS } from '../data/circleData';
-import { EditorialPlate } from '../components/EditorialPlate';
 
 export function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -55,13 +54,12 @@ export function BlogPostPage() {
               </div>
 
               <div className="article-cover-wrap">
-                <EditorialPlate
-                  index={post.index}
-                  label={post.category}
-                  bg={post.coverBg}
-                  ink={post.coverInk}
-                  accent={post.coverAccent}
-                  motif={post.coverMotif}
+                <img
+                  src={post.coverImage}
+                  alt={post.coverAlt}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
             </div>
