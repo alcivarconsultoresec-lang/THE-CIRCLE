@@ -4,7 +4,7 @@ import { ArrowRight, ImagePlus, LockKeyhole, LogOut, MessageCircle, Send, Shield
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
 type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };
-type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };\ntype BlockedSummary = { id: string; alias: string; city: string };
 
 const categories = [
   ['conversacion', 'Conversación'], ['cultura', 'Cultura y conocimiento'],
@@ -42,7 +42,7 @@ export function MembersPage() {
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
-  const [directory, setDirectory] = useState<MemberSummary[]>([]);
+  const [directory, setDirectory] = useState<MemberSummary[]>([]);\n  const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
   const [category, setCategory] = useState('conversacion');
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
@@ -131,6 +131,19 @@ export function MembersPage() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo enviar la denuncia.'); }
     finally { setBusy(false); }
   }
+  async function blockMember(memberId: string) {
+    if (!window.confirm('¿Bloquear a esta persona? Sus publicaciones y comentarios dejarán de aparecer para ti y los tuyos para ella.')) return;
+    setBusy(true); setError('');
+    try { await api('block', 'POST', { memberId }); await refresh(); setNotice('La persona fue bloqueada.'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo bloquear a la persona.'); }
+    finally { setBusy(false); }
+  }
+  async function unblockMember(memberId: string) {
+    setBusy(true); setError('');
+    try { await api('unblock', 'POST', { memberId }); await refresh(); setNotice('La persona fue desbloqueada.'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo desbloquear a la persona.'); }
+    finally { setBusy(false); }
+  }
   async function logout() {
     await api('logout', 'POST'); setMember(null); setPosts([]); setNotice('Sesión cerrada.');
   }
@@ -194,10 +207,14 @@ export function MembersPage() {
                 <div style={{ display: 'grid', gap: 12 }}>
                   {directory.map(person => <div key={person.id} style={{ display: 'flex', gap: 11, alignItems: 'flex-start', borderTop: '1px solid #eee9e1', paddingTop: 12 }}>
                     {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId='+person.id} alt="" style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover' }}/> : <div style={{ width: 42, height: 42, borderRadius: '50%', background: '#e8e5de', display: 'grid', placeItems: 'center', flexShrink: 0 }}><UserRound size={18}/></div>}
-                    <div style={{ minWidth: 0 }}><strong style={{ color: '#303b58' }}>{person.alias}</strong>{person.city && <div style={{ color: '#77736b', fontSize: 11 }}>{person.city}</div>}{person.bio && <p style={{ margin: '4px 0', fontSize: 12, lineHeight: 1.5 }}>{person.bio}</p>}{person.interests.length>0 && <div style={{ color: '#52699b', fontSize: 11 }}>{person.interests.join(' · ')}</div>}</div>
+                    <div style={{ minWidth: 0 }}><strong style={{ color: '#303b58' }}>{person.alias}</strong>{person.city && <div style={{ color: '#77736b', fontSize: 11 }}>{person.city}</div>}{person.bio && <p style={{ margin: '4px 0', fontSize: 12, lineHeight: 1.5 }}>{person.bio}</p>}{person.interests.length>0 && <div style={{ color: '#52699b', fontSize: 11 }}>{person.interests.join(' · ')}</div>}<button type="button" disabled={busy} onClick={() => blockMember(person.id)} style={{ ...button, marginTop: 7, padding: '6px 11px', fontSize: 11, background: 'transparent', color: '#8a342c', border: '1px solid #d9aaa3' }}>Bloquear</button></div>
                   </div>)}
                   {directory.length===0 && <p style={{ color: '#77736b', fontSize: 13 }}>Aún no hay perfiles compartidos.</p>}
                 </div>
+                {blockedMembers.length>0 && <div style={{ borderTop: '1px solid #eee9e1', marginTop: 16, paddingTop: 12 }}>
+                  <strong style={{ fontSize: 12 }}>Personas bloqueadas</strong>
+                  {blockedMembers.map(person => <div key={person.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', marginTop: 8, fontSize: 12 }}><span>{person.alias}{person.city ? ' · '+person.city : ''}</span><button type="button" disabled={busy} onClick={() => unblockMember(person.id)} style={{ ...button, padding: '6px 10px', fontSize: 11 }}>Desbloquear</button></div>)}
+                </div>}
               </section>
             </aside>
 
