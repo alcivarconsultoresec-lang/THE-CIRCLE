@@ -2329,3 +2329,71 @@
 .circle-topic-image-card small{margin-top:0}
 .circle-upload-control input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 @media(max-width:680px){.circle-discovery-art{width:100%;min-width:0;max-height:180px}.circle-discovery-art img{min-height:160px;max-height:180px}.circle-topic-image-card img{height:104px}.circle-avatar-save-row{align-items:stretch}.circle-avatar-save-row .circle-primary-button{width:100%}}
+
+
+/* Responsive system v2 — desktop, tablet and mobile are distinct layouts. */
+.circle-brand-image{width:42px;height:42px;aspect-ratio:1;object-fit:contain;object-position:center;flex:0 0 42px}
+.circle-brand-lockup{min-width:0;align-items:center}
+.circle-brand-lockup>span{min-width:0;white-space:nowrap}
+.circle-mobile-brand{min-width:0;min-height:44px;display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1 1 auto}
+.circle-mobile-brand-mark{display:block;width:clamp(34px,8vw,40px);height:clamp(34px,8vw,40px);aspect-ratio:1;object-fit:contain;object-position:center;flex:0 0 auto}
+.circle-mobile-brand>span{display:block;min-width:0;font-size:clamp(10px,2.8vw,12px);line-height:1;letter-spacing:.17em;white-space:nowrap}
+.circle-mobile-header{gap:12px}
+.circle-mobile-header>button{flex:0 0 38px}
+
+/* Tablet: keep the desktop information architecture, but reduce its density. */
+@media (min-width:721px) and (max-width:1100px){
+  .circle-app-container{width:100%}
+  .circle-workspace{grid-template-columns:190px minmax(0,1fr);max-width:none}
+  .circle-sidebar{padding:24px 13px 18px}
+  .circle-brand-image{width:36px;height:36px;flex-basis:36px}
+  .circle-brand-lockup{gap:8px}
+  .circle-brand-lockup>span:last-child{font-size:10px;letter-spacing:.14em}
+  .circle-main-panel{padding:30px clamp(18px,3vw,34px) 24px}
+  .circle-section{max-width:850px}
+  .circle-section-heading h1{font-size:clamp(36px,4.6vw,48px)}
+  .circle-content-grid{grid-template-columns:minmax(0,1fr)}
+  .circle-explore-grid,.circle-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .circle-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Narrow tablet / landscape phone: compact desktop shell, not a stretched phone UI. */
+@media (min-width:721px) and (max-width:860px){
+  .circle-workspace{grid-template-columns:164px minmax(0,1fr)}
+  .circle-sidebar{padding-inline:10px}
+  .circle-main-panel{padding-inline:18px}
+  .circle-brand-image{width:32px;height:32px;flex-basis:32px}
+  .circle-brand-lockup{gap:7px}
+  .circle-brand-lockup>span:last-child{font-size:9px;letter-spacing:.1em}
+  .circle-main-nav button{padding-inline:9px;font-size:12px}
+  .circle-section-heading h1{font-size:36px}
+  .circle-stories-wrap{padding:14px}
+}
+
+/* Mobile: dedicated compact header and touch-first spacing. */
+@media (max-width:720px){
+  .circle-mobile-header{height:64px;min-height:64px;padding-inline:16px}
+  .circle-mobile-brand{gap:9px}
+  .circle-mobile-brand-mark{width:38px;height:38px;flex-basis:38px}
+  .circle-mobile-brand>span{font-size:11px;letter-spacing:.18em}
+  .circle-mobile-nav{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+  .circle-main-panel{padding-inline:15px}
+  .circle-section{width:100%;min-width:0}
+  .circle-section-heading{gap:12px}
+  .circle-section-heading h1{font-size:clamp(34px,9vw,42px);overflow-wrap:anywhere}
+  .circle-welcome-banner{overflow:hidden}
+  .circle-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .circle-post-card,.circle-surface,.circle-person-card,.circle-explore-card{min-width:0}
+  .circle-post-body,.circle-comment{overflow-wrap:anywhere}
+  .circle-stories-row{overscroll-behavior-x:contain}
+  .circle-composer,.circle-form{min-width:0}
+  .circle-form input,.circle-form textarea,.circle-composer textarea,.circle-composer select{max-width:100%;min-width:0}
+}
+@media (max-width:360px){
+  .circle-mobile-header{padding-inline:12px}
+  .circle-mobile-brand-mark{width:34px;height:34px;flex-basis:34px}
+  .circle-mobile-brand>span{font-size:10px;letter-spacing:.14em}
+  .circle-mobile-header{gap:8px}
+  .circle-main-panel{padding-inline:12px}
+  .circle-topic-card{padding:11px}
+}
