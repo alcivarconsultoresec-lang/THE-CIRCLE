@@ -1,4 +1,4 @@
-import { list, put } from '@vercel/blob';
+import { del, list, put } from '@vercel/blob';
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 
 const COOKIE = 'circle_session';
@@ -320,11 +320,27 @@ export default async function handler(req, res) {
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
         const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId));
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
-        return { ...post, comments };
+        const reactions = await list({ prefix: 'community/reactions/' + post.id + '/', limit: MAX_MEMBERS });
+        return { ...post, comments, reactionCount: reactions.blobs.length, reactedByMe: reactions.blobs.some(item => item.pathname === 'community/reactions/' + post.id + '/' + member.id + '.json') };
       }));
       const visiblePosts = posts.filter(item => item && !item.hidden);
       visiblePosts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { posts: visiblePosts });
+    }
+
+    if (action === 'react' && req.method === 'POST') {
+      const postId = cleanText(req.body?.postId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
+      const post = await readPath('community/posts/' + postId + '.json');
+      if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const reactionPath = 'community/reactions/' + postId + '/' + member.id + '.json';
+      const existing = await readPath(reactionPath);
+      if (existing) {
+        await del(existing.blob.url);
+        return json(res, 200, { ok: true, reacted: false });
+      }
+      await write(reactionPath, { postId, memberId: member.id, createdAt: new Date().toISOString() });
+      return json(res, 200, { ok: true, reacted: true });
     }
 
     if (action === 'post' && req.method === 'POST') {
