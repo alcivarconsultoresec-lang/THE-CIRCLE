@@ -219,17 +219,31 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true });
     }
 
+    if (action === 'members' && req.method === 'GET') {
+      const found = await list({ prefix: 'community/members/', limit: 500 });
+      const members = (await Promise.all(found.blobs.map(readBlob)))
+        .filter(item => item.status === 'active')
+        .map(item => ({
+          id: item.id, alias: item.alias, bio: item.bio || '', city: item.city || '',
+          interests: Array.isArray(item.interests) ? item.interests : [], hasAvatar: Boolean(item.avatarPath)
+        }))
+        .sort((a, b) => a.alias.localeCompare(b.alias, 'es'));
+      return json(res, 200, { members });
+    }
+
     if (action === 'avatar' && req.method === 'GET') {
-      if (!member.avatarPath) return res.status(404).end();
-      const found = await list({ prefix: member.avatarPath, limit: 1 });
-      const blob = found.blobs.find(x => x.pathname === member.avatarPath);
+      const targetId = cleanText(req.query?.memberId, 64) || member.id;
+      if (!/^[0-9a-f-]{36}$/i.test(targetId)) return res.status(400).end();
+      const target = targetId === member.id ? member : (await readPath('community/members/' + targetId + '.json'))?.value;
+      if (!target || target.status !== 'active' || !target.avatarPath) return res.status(404).end();
+      const found = await list({ prefix: target.avatarPath, limit: 1 });
+      const blob = found.blobs.find(x => x.pathname === target.avatarPath);
       if (!blob) return res.status(404).end();
       const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
       if (!response.ok) return res.status(404).end();
       res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
       res.setHeader('Cache-Control', 'private, no-store');
-      const imageBytes = Buffer.from(await response.arrayBuffer());
-      return res.status(200).send(imageBytes);
+      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
     }
 
     if (action === 'feed' && req.method === 'GET') {
