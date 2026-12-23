@@ -3,7 +3,7 @@ import { ArrowRight, ImagePlus, LockKeyhole, LogOut, MessageCircle, Send, Shield
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
-type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };
+type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };\ntype MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 
 const categories = [
   ['conversacion', 'Conversación'], ['cultura', 'Cultura y conocimiento'],
@@ -40,7 +40,7 @@ export function MembersPage() {
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);\n  const [directory, setDirectory] = useState<MemberSummary[]>([]);
   const [category, setCategory] = useState('conversacion');
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
@@ -183,6 +183,18 @@ export function MembersPage() {
                 <ShieldCheck size={22}/>
                 <h3 style={{ font: '400 23px Georgia, serif', margin: '12px 0 8px' }}>Privacidad y convivencia</h3>
                 <p style={{ fontSize: 13, lineHeight: 1.6, color: '#e2e7f1', margin: 0 }}>Tu perfil y publicaciones solo están disponibles tras iniciar sesión. No mostramos correos, teléfonos ni un directorio público. Respeto y consentimiento son condiciones de participación.</p>
+              </section>
+              <section style={panel}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9, color: '#52699b' }}><Users size={18}/><span style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}>Personas de la comunidad</span></div>
+                <h3 style={{ font: '400 23px Georgia, serif', margin: '12px 0 6px' }}>Conoce a otros miembros</h3>
+                <p style={{ color: '#77736b', fontSize: 12, lineHeight: 1.5 }}>Solo se muestran los datos que cada persona decide compartir. No aparecen correos ni teléfonos.</p>
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {directory.map(person => <div key={person.id} style={{ display: 'flex', gap: 11, alignItems: 'flex-start', borderTop: '1px solid #eee9e1', paddingTop: 12 }}>
+                    {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId='+person.id} alt="" style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover' }}/> : <div style={{ width: 42, height: 42, borderRadius: '50%', background: '#e8e5de', display: 'grid', placeItems: 'center', flexShrink: 0 }}><UserRound size={18}/></div>}
+                    <div style={{ minWidth: 0 }}><strong style={{ color: '#303b58' }}>{person.alias}</strong>{person.city && <div style={{ color: '#77736b', fontSize: 11 }}>{person.city}</div>}{person.bio && <p style={{ margin: '4px 0', fontSize: 12, lineHeight: 1.5 }}>{person.bio}</p>}{person.interests.length>0 && <div style={{ color: '#52699b', fontSize: 11 }}>{person.interests.join(' · ')}</div>}</div>
+                  </div>)}
+                  {directory.length===0 && <p style={{ color: '#77736b', fontSize: 13 }}>Aún no hay perfiles compartidos.</p>}
+                </div>
               </section>
             </aside>
 
