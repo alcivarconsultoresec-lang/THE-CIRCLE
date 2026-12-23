@@ -1,274 +1,217 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Download, Mail } from 'lucide-react';
-import { BRAND_ASSETS, CONTACT_EMAIL_DRAFT, INTEREST_OPTIONS, SECTION_PHOTOS } from '../data/circleData';
+import { Check, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { BRAND_ASSETS, SECTION_PHOTOS } from '../data/circleData';
+
+type Application = {
+  name: string;
+  age: string;
+  email: string;
+  phone: string;
+  city: string;
+  work: string;
+  motivation: string;
+  contribution: string;
+  expectation: string;
+};
+
+const INITIAL: Application = {
+  name: '',
+  age: '',
+  email: '',
+  phone: '',
+  city: 'Santiago de Chile',
+  work: '',
+  motivation: '',
+  contribution: '',
+  expectation: '',
+};
+
+const QUESTIONS: { key: keyof Application; label: string; placeholder: string; wide?: boolean; type?: string }[] = [
+  { key: 'name', label: '1. Nombre o alias', placeholder: 'Cómo prefieres presentarte' },
+  { key: 'age', label: '2. Edad', placeholder: 'Debes ser mayor de 18 años', type: 'number' },
+  { key: 'email', label: '3. Correo electrónico', placeholder: 'tu@correo.com', type: 'email' },
+  { key: 'phone', label: '4. Teléfono / WhatsApp', placeholder: 'Código de país + número' },
+  { key: 'city', label: '5. Ciudad o sector', placeholder: 'Santiago, Providencia, Ñuñoa…' },
+  { key: 'work', label: '6. Ocupación o actividad', placeholder: 'A qué te dedicas actualmente' },
+  { key: 'motivation', label: '7. ¿Qué te motiva a incorporarte?', placeholder: 'Cuéntanos qué te interesa de THE CIRCLE y qué afinidades te gustaría explorar.', wide: true },
+  { key: 'contribution', label: '8. ¿Qué te gustaría aportar a la comunidad?', placeholder: 'Ideas, conocimientos, experiencias, participación o simplemente tu disposición a convivir.', wide: true },
+  { key: 'expectation', label: '9. ¿Qué esperas encontrar en THE CIRCLE?', placeholder: 'Qué tipo de comunidad, conversaciones o experiencias esperas encontrar.', wide: true },
+];
+
+const CONSENTS = [
+  { key: 'consent_data', label: 'Autorizo el tratamiento de mis datos exclusivamente para gestionar esta solicitud y la membresía.' },
+  { key: 'consent_contact', label: 'Autorizo que THE CIRCLE me contacte respecto de mi solicitud y su resultado.' },
+  { key: 'consent_truth', label: 'Declaro que la información entregada es verdadera y corresponde a una persona adulta.' },
+  { key: 'consent_rules', label: 'He leído y acepto las normas de convivencia, consentimiento, privacidad y participación de THE CIRCLE.' },
+] as const;
+
+type ConsentKey = (typeof CONSENTS)[number]['key'];
+type Consents = Record<ConsentKey, boolean>;
+const EMPTY_CONSENTS: Consents = {
+  consent_data: false,
+  consent_contact: false,
+  consent_truth: false,
+  consent_rules: false,
+};
 
 export function JoinSection() {
-  const [alias, setAlias] = useState('');
-  const [city, setCity] = useState('Santiago de Chile');
-  const [email, setEmail] = useState('');
-  const [note, setNote] = useState('');
-  const [selected, setSelected] = useState<string[]>(['sensoriales']);
-  const [isAdult, setIsAdult] = useState(false);
-  const [acceptsNorms, setAcceptsNorms] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [form, setForm] = useState<Application>(INITIAL);
+  const [consents, setConsents] = useState<Consents>(EMPTY_CONSENTS);
+  const [submitting, setSubmitting] = useState(false);
+  const [reference, setReference] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
-  const toggleInterest = (id: string) => {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const buildSummary = () => {
-    const labels = selected
-      .map((id) => INTEREST_OPTIONS.find((opt) => opt.id === id)?.label ?? id)
-      .join(', ');
-    return [
-      'THE CIRCLE — Borrador de ficha de interés (+18)',
-      '-----------------------------------------------',
-      `Nombre o alias: ${alias.trim() || '(sin indicar)'}`,
-      `Ciudad / sector: ${city.trim() || 'Santiago de Chile'}`,
-      `Correo de contacto: ${email.trim() || '(sin indicar)'}`,
-      `Intereses: ${labels || '(ninguno seleccionado)'}`,
-      `Confirmación +18: Sí`,
-      `Acepta normas de convivencia y privacidad: Sí`,
-      note.trim() ? `Comentario:\n${note.trim()}` : '',
-      '',
-      'Generado localmente en el navegador. No enviado automáticamente a ningún servidor.',
-    ]
-      .filter((line) => line !== undefined)
-      .join('\n');
-  };
-
-  const validate = () => {
-    if (!isAdult) {
-      setError('Debes confirmar que eres mayor de 18 años.');
-      setFeedback('');
-      return false;
-    }
-    if (!acceptsNorms) {
-      setError('Debes aceptar las normas de convivencia, consentimiento y privacidad.');
-      setFeedback('');
-      return false;
-    }
-    if (selected.length === 0) {
-      setError('Selecciona al menos un interés o afinidad.');
-      setFeedback('');
-      return false;
-    }
+  const updateField = (key: keyof Application, value: string) => {
+    setForm((previous) => ({ ...previous, [key]: value }));
     setError('');
-    return true;
+    setSuccess(false);
   };
 
-  const handleCopy = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    const text = buildSummary();
-    try {
-      await navigator.clipboard.writeText(text);
-      setFeedback('Borrador copiado al portapapeles. No se envió ni guardó en ningún servidor.');
-    } catch {
-      setFeedback('No se pudo acceder al portapapeles. Usa la descarga en archivo .txt.');
+  const updateConsent = (key: ConsentKey, checked: boolean) => {
+    setConsents((previous) => ({ ...previous, [key]: checked }));
+    setError('');
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setSuccess(false);
+
+    if (Number(form.age) < 18 || Number(form.age) > 100) {
+      setError('La incorporación está reservada exclusivamente a personas mayores de 18 años.');
+      return;
     }
-  };
+    if (Object.values(consents).some((accepted) => !accepted)) {
+      setError('Para enviar la solicitud debes aceptar los cuatro consentimientos.');
+      return;
+    }
 
-  const handleDownload = () => {
-    if (!validate()) return;
-    const blob = new Blob([buildSummary()], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'the-circle-borrador-solicitud.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-    setFeedback('Borrador descargado en tu equipo (the-circle-borrador-solicitud.txt).');
-  };
-
-  const handleMailDraft = () => {
-    if (!validate()) return;
-    const subject = encodeURIComponent('Solicitud de ingreso — THE CIRCLE (+18)');
-    const body = encodeURIComponent(buildSummary());
-    window.location.href = `mailto:${CONTACT_EMAIL_DRAFT}?subject=${subject}&body=${body}`;
-    setFeedback('Borrador abierto en tu aplicación de correo local. El envío depende de tu propio cliente de correo.');
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, age: Number(form.age), ...consents }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || 'No fue posible registrar tu solicitud. Inténtalo nuevamente.');
+      }
+      setReference(String(result.reference || ''));
+      setSuccess(true);
+      setForm(INITIAL);
+      setConsents(EMPTY_CONSENTS);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Ocurrió un error de conexión. Inténtalo nuevamente.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <section id="incorporacion" className="join" aria-labelledby="join-heading">
       <div className="join-visual">
         <div className="join-bg-photo" aria-hidden="true">
-          <img
-            src={SECTION_PHOTOS.join}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
+          <img src={SECTION_PHOTOS.join} alt="" loading="lazy" decoding="async" />
           <div className="join-bg-scrim" />
         </div>
-
         <div className="join-visual-inner">
           <span className="label-micro" style={{ color: 'var(--coral-soft)' }}>
             Incorporación y admisión · Solo +18
           </span>
-
           <div className="join-lockup">
-            <img
-              src={BRAND_ASSETS.lockupPrincipal}
-              alt="Logotipo principal THE CIRCLE sobre carbón texturado"
-              loading="lazy"
-            />
+            <img src={BRAND_ASSETS.lockupPrincipal} alt="Logotipo principal THE CIRCLE" loading="lazy" />
           </div>
-
           <div>
             <h2 id="join-heading" className="join-heading">
-              Ingreso gratuito,
+              Un círculo de personas,
               <span className="serif-italic" style={{ display: 'block', color: 'var(--cream)' }}>
-                mediante solicitud.
+                no una lista de contactos.
               </span>
             </h2>
             <ul className="join-rules-list">
-              <li>Exclusivo para personas mayores de 18 años.</li>
-              <li>Membresía inicial gratuita sujeta a revisión y aprobación.</li>
-              <li>Requiere aceptar las normas de convivencia y privacidad.</li>
-              <li>La admisión no implica consentimiento a mensajes privados, invitaciones ni propuestas sexuales.</li>
-              <li>La privacidad es fundamental: no vendemos ni cedemos datos.</li>
+              <li>Ingreso inicial gratuito mediante solicitud y revisión.</li>
+              <li>Solo personas mayores de 18 años.</li>
+              <li>La admisión se basa en afinidad, respeto y compromiso con la convivencia.</li>
+              <li>Ser miembro no implica disponibilidad afectiva o sexual ni garantiza encuentros.</li>
+              <li>Tus datos no se venden ni se entregan a proveedores o terceros.</li>
             </ul>
           </div>
         </div>
       </div>
 
       <div className="join-panel">
-        <form className="join-form" onSubmit={handleCopy} noValidate>
-          <div className="form-honesty">
-            <strong>Estado técnico de este formulario:</strong> esta web estática todavía <strong>no cuenta con backend ni base de datos conectados</strong>. Esta herramienta no envía ni registra solicitudes automáticamente; únicamente prepara un borrador local para copiar, descargar o abrir en tu correo. La recepción automatizada requiere integración posterior.
+        {success ? (
+          <div className="join-form" role="status" aria-live="polite">
+            <div className="form-feedback" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <Check size={20} /> Solicitud recibida correctamente.
+            </div>
+            <h3>Tu solicitud ya está en revisión.</h3>
+            <p>Guardamos tu información de forma privada. Conserva este código para cualquier consulta:</p>
+            <p style={{ fontSize: '1.4rem', letterSpacing: '0.14em', fontWeight: 600 }}>{reference}</p>
+            <p>La recepción no significa admisión automática. Revisaremos tu solicitud de acuerdo con los principios de THE CIRCLE.</p>
+            <button type="button" className="btn-solid btn-dark" onClick={() => setSuccess(false)}>
+              Volver al formulario
+            </button>
           </div>
+        ) : (
+          <form className="join-form" onSubmit={handleSubmit} noValidate>
+            <div className="form-honesty">
+              <strong>Solicitud privada de incorporación.</strong> Responde las nueve preguntas. La información se envía al sistema de admisión y queda almacenada de forma privada para revisión administrativa.
+            </div>
 
-          <div className="form-row">
+            <div className="form-row">
+              {QUESTIONS.slice(0, 2).map((question) => (
+                <div className="field" key={question.key}>
+                  <label htmlFor={`join-${question.key}`}>{question.label}</label>
+                  <input id={`join-${question.key}`} type={question.type || 'text'} min={question.type === 'number' ? 18 : undefined} max={question.type === 'number' ? 100 : undefined} required value={form[question.key]} onChange={(event) => updateField(question.key, event.target.value)} placeholder={question.placeholder} />
+                </div>
+              ))}
+            </div>
+
+            <div className="form-row">
+              {QUESTIONS.slice(2, 4).map((question) => (
+                <div className="field" key={question.key}>
+                  <label htmlFor={`join-${question.key}`}>{question.label}</label>
+                  <input id={`join-${question.key}`} type={question.type || 'text'} required value={form[question.key]} onChange={(event) => updateField(question.key, event.target.value)} placeholder={question.placeholder} />
+                </div>
+              ))}
+            </div>
+
+            {QUESTIONS.slice(4).map((question) => (
+              <div className="field" key={question.key}>
+                <label htmlFor={`join-${question.key}`}>{question.label}</label>
+                {question.key === 'city' || question.key === 'work' ? (
+                  <input id={`join-${question.key}`} type="text" required value={form[question.key]} onChange={(event) => updateField(question.key, event.target.value)} placeholder={question.placeholder} />
+                ) : (
+                  <textarea id={`join-${question.key}`} rows={3} required value={form[question.key]} onChange={(event) => updateField(question.key, event.target.value)} placeholder={question.placeholder} />
+                )}
+              </div>
+            ))}
+
             <div className="field">
-              <label htmlFor="join-alias">Nombre o alias</label>
-              <input
-                id="join-alias"
-                type="text"
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                placeholder="Cómo prefieres presentarte"
-                autoComplete="name"
-              />
+              <label>Consentimientos obligatorios</label>
+              {CONSENTS.map((consent) => (
+                <label className="age-check" htmlFor={consent.key} key={consent.key}>
+                  <input id={consent.key} type="checkbox" checked={consents[consent.key]} onChange={(event) => updateConsent(consent.key, event.target.checked)} />
+                  <span>{consent.label}</span>
+                </label>
+              ))}
             </div>
 
-            <div className="field">
-              <label htmlFor="join-city">Ciudad o sector</label>
-              <input
-                id="join-city"
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Santiago, Providencia, Ñuñoa…"
-              />
+            {error && <p className="form-error" role="alert" style={{ margin: 0 }}>{error}</p>}
+
+            <div className="form-actions">
+              <button type="submit" id="join-submit-btn" className="btn-solid btn-dark" disabled={submitting}>
+                {submitting ? <><LoaderCircle size={15} /> Enviando solicitud…</> : <>Enviar solicitud privada</>}
+              </button>
             </div>
-          </div>
-
-          <div className="field">
-            <label htmlFor="join-email">Correo de contacto</label>
-            <input
-              id="join-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@correo.com"
-              autoComplete="email"
-            />
-          </div>
-
-          <div className="field">
-            <label>Intereses y afinidades</label>
-            <div className="chip-grid" role="group" aria-label="Selecciona tus intereses">
-              {INTEREST_OPTIONS.map((opt) => {
-                const active = selected.includes(opt.id);
-                return (
-                  <button
-                    key={opt.id}
-                    id={`chip-interest-${opt.id}`}
-                    type="button"
-                    aria-pressed={active}
-                    className={`chip-toggle ${active ? 'is-selected' : ''}`}
-                    onClick={() => toggleInterest(opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="field">
-            <label htmlFor="join-note">Presentación breve (opcional)</label>
-            <textarea
-              id="join-note"
-              rows={2}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Qué te interesa explorar, qué esperas de la comunidad…"
-            />
-          </div>
-
-          <label className="age-check" htmlFor="join-adult-confirm">
-            <input
-              id="join-adult-confirm"
-              type="checkbox"
-              checked={isAdult}
-              onChange={(e) => setIsAdult(e.target.checked)}
-            />
-            <span>
-              Confirmo que soy <strong>mayor de 18 años</strong>.
-            </span>
-          </label>
-
-          <label className="age-check" htmlFor="join-norms-confirm">
-            <input
-              id="join-norms-confirm"
-              type="checkbox"
-              checked={acceptsNorms}
-              onChange={(e) => setAcceptsNorms(e.target.checked)}
-            />
-            <span>
-              Acepto las <strong>normas de convivencia y privacidad</strong> y comprendo que este formulario solo genera un borrador local en mi navegador.
-            </span>
-          </label>
-
-          {error && (
-            <p className="form-error" role="alert" style={{ margin: 0 }}>
-              {error}
+            <p className="label-micro" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+              <ShieldCheck size={15} /> Conexión segura · Acceso administrativo restringido
             </p>
-          )}
-
-          {feedback && (
-            <p className="form-feedback" role="status" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Check size={16} /> {feedback}
-            </p>
-          )}
-
-          <div className="form-actions">
-            <button type="submit" id="join-copy-btn" className="btn-solid btn-dark">
-              <Copy size={14} /> Copiar borrador
-            </button>
-            <button
-              type="button"
-              id="join-download-btn"
-              className="btn-outline"
-              onClick={handleDownload}
-            >
-              <Download size={14} /> Descargar .txt
-            </button>
-            <button
-              type="button"
-              id="join-mail-btn"
-              className="btn-outline"
-              onClick={handleMailDraft}
-            >
-              <Mail size={14} /> Abrir borrador mail
-            </button>
-          </div>
-        </form>
+          </form>
+        )}
       </div>
     </section>
   );
