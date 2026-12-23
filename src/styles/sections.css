@@ -2307,3 +2307,5 @@
 .circle-person-info p strong{color:#f0a0b7}
 .circle-profile-heading img{object-fit:cover}
 .circle-check-label input{accent-color:#e99ab3}
+
+.circle-delete-account{display:inline-flex;margin-top:16px;padding:8px 0;background:transparent;border:0;font-size:11px;cursor:pointer}
