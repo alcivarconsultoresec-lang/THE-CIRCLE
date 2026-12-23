@@ -198,6 +198,35 @@ export default async function handler(req, res) {
     const member = await memberFor(req);
     if (!member) return json(res, 401, { error: 'Necesitas una invitación válida para acceder.' });
 
+    if (action === 'block' && req.method === 'POST') {
+      const targetId = cleanText(req.body?.memberId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === member.id) return json(res, 400, { error: 'Miembro no válido.' });
+      const target = await readPath('community/members/' + targetId + '.json');
+      if (!target || target.value.status !== 'active') return json(res, 404, { error: 'Miembro no encontrado.' });
+      const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      blocked.add(targetId);
+      member.blockedMemberIds = [...blocked];
+      member.updatedAt = new Date().toISOString();
+      await write('community/members/' + member.id + '.json', member);
+      return json(res, 200, { ok: true, blockedMemberIds: member.blockedMemberIds });
+    }
+
+    if (action === 'unblock' && req.method === 'POST') {
+      const targetId = cleanText(req.body?.memberId, 64);
+      member.blockedMemberIds = (Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []).filter(id => id !== targetId);
+      member.updatedAt = new Date().toISOString();
+      await write('community/members/' + member.id + '.json', member);
+      return json(res, 200, { ok: true, blockedMemberIds: member.blockedMemberIds });
+    }
+
+    if (action === 'blocked' && req.method === 'GET') {
+      const ids = Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : [];
+      const blocked = await Promise.all(ids.map(id => readPath('community/members/' + id + '.json')));
+      return json(res, 200, { members: blocked.filter(item => item && item.value.status === 'active').map(item => ({
+        id: item.value.id, alias: item.value.alias, city: item.value.city || ''
+      })) });
+    }
+
     if (action === 'report' && req.method === 'POST') {
       const type = cleanText(req.body?.type, 16);
       const id = cleanText(req.body?.id, 64);
@@ -244,13 +273,13 @@ export default async function handler(req, res) {
 
     if (action === 'members' && req.method === 'GET') {
       const found = await list({ prefix: 'community/members/', limit: 500 });
-      const members = (await Promise.all(found.blobs.map(readBlob)))
-        .filter(item => item.status === 'active')
-        .map(item => ({
-          id: item.id, alias: item.alias, bio: item.bio || '', city: item.city || '',
-          interests: Array.isArray(item.interests) ? item.interests : [], hasAvatar: Boolean(item.avatarPath)
-        }))
-        .sort((a, b) => a.alias.localeCompare(b.alias, 'es'));
+      const allMembers = (await Promise.all(found.blobs.map(readBlob))).filter(item => item.status === 'active');
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
+      const members = allMembers.filter(item => item.id !== member.id && !hiddenIds.has(item.id)).map(item => ({
+        id: item.id, alias: item.alias, bio: item.bio || '', city: item.city || '',
+        interests: Array.isArray(item.interests) ? item.interests : [], hasAvatar: Boolean(item.avatarPath)
+      })).sort((a, b) => a.alias.localeCompare(b.alias, 'es'));
       return json(res, 200, { members });
     }
 
@@ -270,15 +299,20 @@ export default async function handler(req, res) {
     }
 
     if (action === 'feed' && req.method === 'GET') {
+      const memberBlobs = await list({ prefix: 'community/members/', limit: 500 });
+      const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const found = await list({ prefix: 'community/posts/', limit: 100 });
       const posts = await Promise.all(found.blobs.map(async blob => {
         const post = await readBlob(blob);
+        if (hiddenIds.has(post.authorId)) return null;
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
-        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => !item.hidden);
+        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => !item.hidden && !hiddenIds.has(item.authorId));
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
         return { ...post, comments };
       }));
-      const visiblePosts = posts.filter(item => !item.hidden);
+      const visiblePosts = posts.filter(item => item && !item.hidden);
       visiblePosts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { posts: visiblePosts });
     }
