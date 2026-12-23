@@ -2064,6 +2064,7 @@
 .circle-post-body{white-space:pre-wrap;color:#39332e;font-size:14px;line-height:1.75;margin:7px 0 14px}
 .circle-post-actions{display:flex;justify-content:space-between;border-bottom:1px solid #eee9e2;padding-bottom:12px;color:#938a80;font-size:10px}
 .circle-post-actions button,.circle-comment button{background:transparent;border:0;color:#96877d;font-size:10px;cursor:pointer}
+.circle-post-actions button.is-reacted{color:#b94e62;font-weight:700}
 .circle-comments{display:grid;gap:10px;padding-top:12px}
 .circle-comment{display:flex;justify-content:space-between;gap:12px;color:#665e56;font-size:12px;line-height:1.6}
 .circle-comment strong{color:#3a332e}
