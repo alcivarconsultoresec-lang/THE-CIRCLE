@@ -103,6 +103,7 @@ export default async function handler(req, res) {
     if (action === 'claim' && req.method === 'POST') {
       const token = cleanText(req.body?.token, 200);
       const alias = cleanText(req.body?.alias, 48);
+      if (req.body?.adult !== true || req.body?.rules !== true) return json(res, 400, { error: 'Debes confirmar que eres mayor de 18 años y aceptar las reglas de convivencia.' });
       if (!token || alias.length < 2) return json(res, 400, { error: 'Introduce el código de invitación y un alias de al menos 2 caracteres.' });
       const hash = createHash('sha256').update(token).digest('hex');
       const found = await readPath('community/invites/' + hash + '.json');
