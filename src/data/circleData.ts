@@ -42,6 +42,7 @@ export interface BlogPost {
   coverAccent: string;
   coverMotif: 'rings' | 'horizon' | 'grid' | 'arch' | 'waves' | 'orbit';
   coverAlt: string;
+  coverImage: string;
   intro: string;
   sections: BlogSection[];
   closingNote: string;
@@ -325,7 +326,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#FAF4E1',
     coverAccent: '#1A1A1A',
     coverMotif: 'rings',
-    coverAlt: 'Portada editorial coral y marfil sobre consentimiento y placer compartido',
+    coverAlt: 'Manos adultas en contacto sereno, imagen editorial sobre acuerdos y consentimiento.',
+    coverImage: asset('/assets/editorial/cultura-manos.webp'),
     intro:
       'Durante años se redujo el consentimiento a una idea burocrática, casi como un permiso frío que interrumpe el deseo. En la experiencia adulta real ocurre lo contrario: cuando las personas saben qué quieren, qué prefieren evitar y cómo comunicarlo, la tensión innecesaria desaparece y el disfrute gana profundidad.',
     sections: [
@@ -365,7 +367,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#F0E8D8',
     coverAccent: '#E86348',
     coverMotif: 'orbit',
-    coverAlt: 'Portada editorial carbón y coral sobre diversidad de la sexualidad adulta',
+    coverAlt: 'Personas adultas diversas reunidas en un ambiente cálido y respetuoso.',
+    coverImage: asset('/assets/editorial/universe-ivory.webp'),
     intro:
       'La conversación pública sobre sexualidad suele oscilar entre dos extremos igualmente pobres: el silencio moralizante o la reducción comercial a un único estándar de cuerpo, edad y vínculo. Frente a eso, la vida adulta real es mucho más amplia y matizada.',
     sections: [
@@ -404,7 +407,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#FAF4E1',
     coverAccent: '#1A1A1A',
     coverMotif: 'grid',
-    coverAlt: 'Portada editorial naranja quemado sobre BDSM, acuerdos y responsabilidad',
+    coverAlt: 'Composición editorial de seda, cuero y elementos de atadura para un artículo sobre BDSM responsable.',
+    coverImage: asset('/assets/editorial/fetichismos-editorial.webp'),
     intro:
       'El interés por el BDSM —que abarca dinámicas de intercambio de poder, juegos sensoriales, ataduras como el shibari y distintas formas de exploración consensuada— suele despertar tanta curiosidad como dudas. Acercarse con seriedad empieza por entender que la estética nunca reemplaza al cuidado.',
     sections: [
@@ -444,7 +448,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#F0E8D8',
     coverAccent: '#D05010',
     coverMotif: 'arch',
-    coverAlt: 'Portada editorial carbón cálido sobre fetichismos y conversación honesta',
+    coverAlt: 'Detalle de seda y materiales táctiles para un artículo sobre fetichismos y expresión personal.',
+    coverImage: asset('/assets/editorial/cultura-seda.webp'),
     intro:
       'Muchas personas adultas pasan años guardando en silencio intereses estéticos, sensoriales o eróticos por temor al rechazo o a la burla. Sin embargo, poder nombrar aquello que nos despierta curiosidad es el primer paso para vivirlo de manera sana y compartida.',
     sections: [
@@ -482,7 +487,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#FAF4E1',
     coverAccent: '#E86348',
     coverMotif: 'horizon',
-    coverAlt: 'Portada editorial azul cobalto sobre nudismo, naturismo y convivencia',
+    coverAlt: 'Paisaje de dunas y océano como imagen editorial sobre nudismo y naturismo.',
+    coverImage: asset('/assets/editorial/nudismo-editorial.webp'),
     intro:
       'Aunque suelen usarse como sinónimos en el lenguaje cotidiano, nudismo y naturismo tienen matices importantes. Comprenderlos ayuda a evitar confusiones y a participar con respeto en espacios donde la desnudez es sinónimo de libertad y bienestar, no de invitación sexual.',
     sections: [
@@ -521,7 +527,8 @@ export const BLOG_POSTS: BlogPost[] = [
     coverInk: '#1A1A1A',
     coverAccent: '#BC470A',
     coverMotif: 'waves',
-    coverAlt: 'Portada editorial marfil y naranja quemado sobre comunidad adulta sin presión',
+    coverAlt: 'Adultos compartiendo una conversación social en un entorno cálido.',
+    coverImage: asset('/assets/editorial/comunidad-encuentro.webp'),
     intro:
       'Gran parte de las plataformas digitales actuales están diseñadas para acelerar el descarte: perfiles rápidos, promesas implícitas de encuentro inmediato y frustración cuando las expectativas no coinciden. Construir una comunidad adulta funciona bajo una lógica distinta.',
     sections: [
