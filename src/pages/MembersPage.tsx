@@ -37,7 +37,7 @@ export function MembersPage() {
               <img
                 src={BRAND_ASSETS.isotipoCobalto}
                 alt="Isotipo cobalto THE CIRCLE sobre marfil"
-                style={{ width: 120, height: 120, objectFit: 'cover' }}
+                style={{ width: 120, height: 120, objectFit: 'cover', mixBlendMode: 'multiply' }}
               />
               <p style={{ margin: 0, fontSize: '0.96rem', lineHeight: 1.6, color: 'var(--charcoal-ink)' }}>
                 Para no simular una funcionalidad inexistente, no se incluye un formulario falso de inicio de sesión ni cuentas activas. Cuando se conecte la capa de autenticación y base de datos, esta ruta alojará el acceso privado para miembros.

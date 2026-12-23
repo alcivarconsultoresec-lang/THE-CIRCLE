@@ -107,13 +107,13 @@ export function InterestShowcase() {
               onSlideChange={(s) => setActiveIndex(s.activeIndex)}
               aria-label="Galería de subgrupos de THE CIRCLE"
             >
-              {SUBGROUP_DIMENSIONS.map((dim) => (
+              {SUBGROUP_DIMENSIONS.map((dim, idx) => (
                 <SwiperSlide key={dim.id}>
                   <div className="interest-slide-media">
                     <img
                       src={dim.photoSrc}
                       alt={dim.photoAlt}
-                      loading="lazy"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   </div>

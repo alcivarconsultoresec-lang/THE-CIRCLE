@@ -14,22 +14,26 @@
   display: flex;
   align-items: center;
   color: var(--ivory);
+  background: linear-gradient(180deg, rgba(16, 14, 13, 0.58) 0%, rgba(16, 14, 13, 0) 100%);
   transition: background-color var(--t-med) var(--ease-editorial),
     color var(--t-med) var(--ease-editorial),
     border-color var(--t-med) var(--ease-editorial),
+    box-shadow var(--t-med) var(--ease-editorial),
     backdrop-filter var(--t-med) var(--ease-editorial);
   border-bottom: 1px solid transparent;
 }
 
 .nav.is-scrolled {
-  background-color: rgba(26, 26, 26, 0.96);
+  background: rgba(22, 20, 19, 0.97);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom-color: rgba(240, 232, 216, 0.14);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.22);
 }
 
 .nav.is-light-page:not(.is-scrolled) {
   color: var(--charcoal);
+  background: linear-gradient(180deg, rgba(250, 246, 238, 0.86) 0%, rgba(250, 246, 238, 0) 100%);
 }
 
 .nav-inner {
@@ -159,8 +163,15 @@
   height: 42px;
   border-radius: var(--r-pill);
   border: 1px solid currentColor;
+  background: rgba(22, 20, 19, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: inherit;
-  opacity: 0.9;
+  opacity: 0.94;
+}
+
+.nav.is-light-page:not(.is-scrolled) .nav-burger {
+  background: rgba(250, 246, 238, 0.72);
 }
 
 @media (min-width: 980px) {
@@ -428,6 +439,7 @@
   width: clamp(160px, 42%, 275px);
   aspect-ratio: 1 / 1;
   box-shadow: 0 28px 65px rgba(26, 26, 26, 0.24);
+  border: 1px solid rgba(240, 232, 216, 0.16);
   overflow: hidden;
   background: var(--espresso-warm);
 }
@@ -583,8 +595,8 @@
 .interests-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem 1.4rem;
-  padding-bottom: 1rem;
+  gap: 0.65rem 1.4rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid currentColor;
   border-color: var(--active-rule, rgba(26, 26, 26, 0.18));
   margin-bottom: clamp(2rem, 4vw, 3rem);
@@ -613,7 +625,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1rem;
+  bottom: 0;
   height: 2px;
   background: currentColor;
 }

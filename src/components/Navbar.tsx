@@ -21,7 +21,7 @@ export function Navbar() {
   const isLightPage = pathname === '/manifiesto' || pathname === '/partners' || pathname === '/miembros';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
