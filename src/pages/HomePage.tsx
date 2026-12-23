@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { BRAND_ASSETS } from '../data/circleData';
+import { asset, BRAND_ASSETS } from '../data/circleData';
 import { RevealImage } from '../components/RevealImage';
 import { InterestShowcase } from '../components/InterestShowcase';
 import { CommunityBand } from '../components/CommunityBand';
@@ -42,7 +42,7 @@ export function HomePage() {
       <section ref={heroRef} className="hero" aria-label="Portada THE CIRCLE Santiago">
         <motion.div className="hero-media" style={{ y: heroY, scale: heroScale }}>
           <img
-            src="/assets/editorial/hero-santiago.webp"
+            src={asset('/assets/editorial/hero-santiago.webp')}
             alt="Terraza contemporánea en Santiago de Chile al atardecer con cordillera de los Andes, cortinas de lino y adultos compartiendo vino"
             className="hero-img"
             loading="eager"
@@ -114,7 +114,7 @@ export function HomePage() {
           <div className="universe-grid">
             <div className="universe-visual">
               <RevealImage
-                src="/assets/editorial/universe-ivory.webp"
+                src={asset('/assets/editorial/universe-ivory.webp')}
                 alt="Manos y hombros diversos descansando sobre sábanas de lino marfil iluminadas por sol de tarde"
                 className="universe-main-photo"
                 parallaxOffset={28}

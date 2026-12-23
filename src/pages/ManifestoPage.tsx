@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { BRAND_ASSETS, SUBGROUP_DIMENSIONS } from '../data/circleData';
+import { asset, BRAND_ASSETS, SUBGROUP_DIMENSIONS } from '../data/circleData';
 import { RevealImage } from '../components/RevealImage';
 
 export function ManifestoPage() {
@@ -25,7 +25,7 @@ export function ManifestoPage() {
         <div className="container">
           <div className="universe-grid">
             <RevealImage
-              src="/assets/editorial/hero-santiago.webp"
+              src={asset('/assets/editorial/hero-santiago.webp')}
               alt="Atardecer en Santiago de Chile desde una terraza íntima"
               className="exp-media"
               parallaxOffset={22}

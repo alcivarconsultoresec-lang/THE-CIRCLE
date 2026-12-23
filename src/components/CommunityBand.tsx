@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { COMMUNITY_DIMENSIONS } from '../data/circleData';
+import { asset, COMMUNITY_DIMENSIONS } from '../data/circleData';
 import { RevealImage } from './RevealImage';
 
 export function CommunityBand() {
@@ -25,7 +25,7 @@ export function CommunityBand() {
         <div className="community-mosaic">
           <div>
             <RevealImage
-              src="/assets/editorial/swingers-editorial.webp"
+              src={asset('/assets/editorial/swingers-editorial.webp')}
               alt="Encuentro espontáneo entre adultos diversos compartiendo conversación y vino"
               className="mosaic-plate-a"
               parallaxOffset={22}
@@ -38,7 +38,7 @@ export function CommunityBand() {
 
           <div>
             <RevealImage
-              src="/assets/editorial/santiago-velas.webp"
+              src={asset('/assets/editorial/santiago-velas.webp')}
               alt="Atmósfera de atardecer andino y velas en una terraza en Santiago"
               className="mosaic-plate-b"
               parallaxOffset={34}
@@ -52,7 +52,7 @@ export function CommunityBand() {
 
           <div>
             <RevealImage
-              src="/assets/editorial/cultura-seda.webp"
+              src={asset('/assets/editorial/cultura-seda.webp')}
               alt="Pliegues de seda marfil y terracota con luz oblicua"
               className="mosaic-plate-c"
               parallaxOffset={26}

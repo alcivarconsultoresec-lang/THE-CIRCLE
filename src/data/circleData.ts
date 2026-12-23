@@ -42,13 +42,15 @@ export interface ExperienceSlot {
   imageAlt: string;
 }
 
+export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const BRAND_ASSETS = {
-  markCoral: '/assets/brand/the-circle-mark-coral.png',
-  markIvory: '/assets/brand/the-circle-mark-ivory.png',
-  lockupPrincipal: '/assets/brand/lockup-principal.webp',
-  lockupSantiago: '/assets/brand/lockup-santiago.webp',
-  isotipoAprobado: '/assets/brand/isotipo-aprobado.webp',
-  isotipoCobalto: '/assets/brand/isotipo-cobalto.webp',
+  markCoral: asset('/assets/brand/the-circle-mark-coral.png'),
+  markIvory: asset('/assets/brand/the-circle-mark-ivory.png'),
+  lockupPrincipal: asset('/assets/brand/lockup-principal.webp'),
+  lockupSantiago: asset('/assets/brand/lockup-santiago.webp'),
+  isotipoAprobado: asset('/assets/brand/isotipo-aprobado.webp'),
+  isotipoCobalto: asset('/assets/brand/isotipo-cobalto.webp'),
 };
 
 /**
@@ -66,8 +68,8 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     tagline: 'Deseo compartido sin máscaras ni prisa.',
     description:
       'Encuentros conversados, afinidad real y curiosidad entre parejas y personas abiertas a explorar dinámicas consensuadas desde la confianza y la calidez humana.',
-    logoSrc: '/assets/subgroups/swingers.webp',
-    photoSrc: '/assets/editorial/swingers-editorial.webp',
+    logoSrc: asset('/assets/subgroups/swingers.webp'),
+    photoSrc: asset('/assets/editorial/swingers-editorial.webp'),
     photoAlt: 'Dos parejas diversas compartiendo vino natural y risas en un living cálido con paredes terracota',
     surface: '#FBF3EA',
     ink: '#24211F',
@@ -85,8 +87,8 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     tagline: 'Quitarse capas para volver a habitar la piel.',
     description:
       'Espacios de respeto absoluto donde el cuerpo real —sin filtros ni moldes— respira al sol, al agua y al encuentro cotidiano con total naturalidad.',
-    logoSrc: '/assets/subgroups/nudismo.webp',
-    photoSrc: '/assets/editorial/nudismo-editorial.webp',
+    logoSrc: asset('/assets/subgroups/nudismo.webp'),
+    photoSrc: asset('/assets/editorial/nudismo-editorial.webp'),
     photoAlt: 'Persona sentada de espalda sobre lino marfil frente a dunas soleadas y océano azul cobalto',
     surface: '#00388B',
     ink: '#FAF4E1',
@@ -104,8 +106,8 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     tagline: 'El deseo también se esculpe en seda, cuero y sombra.',
     description:
       'Fantasías específicas, códigos claros y rituales sensoriales compartidos entre adultos que valoran la estética, la negociación explícita y la intensidad cuidada.',
-    logoSrc: '/assets/subgroups/fetichismos.webp',
-    photoSrc: '/assets/editorial/fetichismos-editorial.webp',
+    logoSrc: asset('/assets/subgroups/fetichismos.webp'),
+    photoSrc: asset('/assets/editorial/fetichismos-editorial.webp'),
     photoAlt: 'Seda marfil draped junto a guante de cuero carbón, hebilla de latón y cerámica sobre terracota',
     surface: '#BC470A',
     ink: '#FAF4E1',
@@ -123,8 +125,8 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     tagline: 'La tensión sutil entre ver, mostrar y elegir el límite.',
     description:
       'Curiosidad compartida alrededor del umbral, la sugerencia y la complicidad de la mirada —siempre bajo consentimiento mutuo y reglas claras.',
-    logoSrc: '/assets/subgroups/voyeurismo.webp',
-    photoSrc: '/assets/editorial/voyeurismo-editorial.webp',
+    logoSrc: asset('/assets/subgroups/voyeurismo.webp'),
+    photoSrc: asset('/assets/editorial/voyeurismo-editorial.webp'),
     photoAlt: 'Escena arquitectónica en tonos carbón y marfil con cortinas translúcidas abiertas al atardecer',
     surface: '#F9F2E5',
     ink: '#1A1A1A',
@@ -142,8 +144,8 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     tagline: 'El placer empieza en la mesa, la conversación y la noche.',
     description:
       'Vino natural, cenas largas, cultura erótica, música y nuevas formas de conectar. La sexualidad adulta convive aquí con el buen vivir y la curiosidad sin dogmas.',
-    logoSrc: '/assets/subgroups/exploracion.webp',
-    photoSrc: '/assets/editorial/hedonismo-mesa.webp',
+    logoSrc: asset('/assets/subgroups/exploracion.webp'),
+    photoSrc: asset('/assets/editorial/hedonismo-mesa.webp'),
     photoAlt: 'Mesa íntima con vino naranja, aceitunas y pan artesanal rodeada de manos relajadas',
     surface: '#1A1A1A',
     ink: '#F0E8D8',
@@ -184,7 +186,7 @@ export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
     summary:
       'En etapa de vinculación con restaurantes, bares de vino y chefs independientes que compartan nuestro respeto por el hedonismo adulto.',
     status: 'Próximamente · Sin fechas confirmadas',
-    imageSrc: '/assets/editorial/hedonismo-mesa.webp',
+    imageSrc: asset('/assets/editorial/hedonismo-mesa.webp'),
     imageAlt: 'Detalle de vino naranja, aceitunas y pan artesanal sobre madera cálida',
   },
   {
@@ -196,7 +198,7 @@ export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
     summary:
       'Buscamos alianzas con anfitriones de espacios al aire libre, termas y casas costeras compatibles con la privacidad y el respeto corporal.',
     status: 'Convocatoria de partners abierta',
-    imageSrc: '/assets/editorial/costa-cobalto.webp',
+    imageSrc: asset('/assets/editorial/costa-cobalto.webp'),
     imageAlt: 'Horizonte del Pacífico azul cobalto sobre dunas claras',
   },
   {
@@ -208,7 +210,7 @@ export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
     summary:
       'Espacios curados por terceros —fotógrafos, artistas y facilitadores— presentados siempre con autoría y responsabilidad de cada partner.',
     status: 'En evaluación · Sin reservas activas',
-    imageSrc: '/assets/editorial/cultura-seda.webp',
+    imageSrc: asset('/assets/editorial/cultura-seda.webp'),
     imageAlt: 'Pliegues de seda marfil sobre muro terracota bajo luz cálida',
   },
   {
@@ -220,7 +222,7 @@ export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
     summary:
       'Una vez consolidada la base de miembros y acuerdos de convivencia, THE CIRCLE podrá organizar instancias propias diseñadas desde adentro.',
     status: 'Etapa posterior · En construcción',
-    imageSrc: '/assets/editorial/santiago-velas.webp',
+    imageSrc: asset('/assets/editorial/santiago-velas.webp'),
     imageAlt: 'Velas encendidas junto a ventanal abierto hacia la cordillera al atardecer en Santiago',
   },
 ];
@@ -234,7 +236,7 @@ export const ESSAYS: EssayItem[] = [
     excerpt:
       'Por qué nombrar lo que queremos —y lo que no— enciende la complicidad en lugar de enfriarla.',
     readingTime: '4 min',
-    imageSrc: '/assets/editorial/cultura-manos.webp',
+    imageSrc: asset('/assets/editorial/cultura-manos.webp'),
     imageAlt: 'Manos y antebrazos diversos entrelazados suavemente sobre sábanas de lino marfil',
     accent: '#E86348',
     paragraphs: [
@@ -251,7 +253,7 @@ export const ESSAYS: EssayItem[] = [
     excerpt:
       'El alivio silencioso de compartir espacio con personas que no persiguen la simetría de una vitrina.',
     readingTime: '3 min',
-    imageSrc: '/assets/editorial/nudismo-editorial.webp',
+    imageSrc: asset('/assets/editorial/nudismo-editorial.webp'),
     imageAlt: 'Persona descansando libremente en las dunas frente al mar cobalto',
     accent: '#00388B',
     paragraphs: [
@@ -268,7 +270,7 @@ export const ESSAYS: EssayItem[] = [
     excerpt:
       'El sexo no vive aislado en un cuarto oscuro; dialoga con el vino, la arquitectura, la luz y el silencio.',
     readingTime: '4 min',
-    imageSrc: '/assets/editorial/fetichismos-editorial.webp',
+    imageSrc: asset('/assets/editorial/fetichismos-editorial.webp'),
     imageAlt: 'Seda marfil, guante de cuero carbón y cerámica iluminados con sombras marcadas sobre terracota',
     accent: '#BC470A',
     paragraphs: [
