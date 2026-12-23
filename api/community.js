@@ -274,7 +274,7 @@ export default async function handler(req, res) {
       const body = cleanText(req.body?.body, 600);
       if (!postId || body.length < 2) return json(res, 400, { error: 'Escribe un comentario válido.' });
       const post = await readPath('community/posts/' + postId + '.json');
-      if (!post) return json(res, 404, { error: 'Publicación no encontrada.' });
+      if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
       const comment = { id: randomUUID(), postId, authorId: member.id, authorAlias: member.alias, body, createdAt: new Date().toISOString() };
       await write('community/comments/' + postId + '/' + comment.id + '.json', comment);
       return json(res, 201, { ok: true, comment });
