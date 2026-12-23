@@ -121,7 +121,7 @@ export default async function handler(req, res) {
       const parentId = cleanText(req.body?.parentId, 64);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
         type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
-      if (!path) return json(res, 400, { error: 'Contenido no válido.' });
+      if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId))) return json(res, 400, { error: 'Contenido no válido.' });
       const target = await readPath(path);
       if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
       target.value.hidden = true;
@@ -182,7 +182,7 @@ export default async function handler(req, res) {
       const reason = cleanText(req.body?.reason, 240);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
         type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
-      if (!path || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo para la denuncia.' });
+      if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId)) || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo válido para la denuncia.' });
       const target = await readPath(path);
       if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
       const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, createdAt: new Date().toISOString(), status: 'open' };
