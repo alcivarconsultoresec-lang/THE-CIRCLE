@@ -176,7 +176,7 @@ export default async function handler(req, res) {
       const password = String(req.body?.password || '');
       const alias = cleanText(req.body?.alias, 40);
       if (req.body?.adultConfirmed !== true) return json(res, 400, { error: 'Debes confirmar que tienes 18 años o más.' });
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo electrónico válido.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo electrónico válido.' });
       if (password.length < 10 || password.length > 128) return json(res, 400, { error: 'La contraseña debe tener entre 10 y 128 caracteres.' });
       if (alias.length < 2) return json(res, 400, { error: 'Elige un alias de al menos 2 caracteres.' });
       const indexPath = emailIndexPath(email);
@@ -206,7 +206,7 @@ export default async function handler(req, res) {
     if (action === 'login' && req.method === 'POST') {
       const email = normalizedEmail(req.body?.email);
       const password = String(req.body?.password || '');
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !password) return json(res, 400, { error: 'Revisa tu correo y contraseña.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) return json(res, 400, { error: 'Revisa tu correo y contraseña.' });
       const indexed = await readPath(emailIndexPath(email));
       if (!indexed) return json(res, 401, { error: 'Correo o contraseña incorrectos.' });
       const memberRecord = await readPath('community/members/' + indexed.value.memberId + '.json');
