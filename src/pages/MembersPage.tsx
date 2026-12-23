@@ -8,8 +8,12 @@ type MemberSummary = { id: string; alias: string; bio: string; city: string; int
 type BlockedSummary = { id: string; alias: string; city: string };
 
 const categories = [
-  ['conversacion', 'Conversación'], ['cultura', 'Cultura y conocimiento'],
-  ['exploracion', 'Exploración'], ['experiencias', 'Experiencias'], ['preguntas', 'Preguntas']
+  ['deseo', 'Deseo y preferencias'], ['fantasias', 'Fantasías'],
+  ['exploracion', 'Exploración sexual'], ['fetichismos', 'Fetichismos'],
+  ['bdsm', 'BDSM y shibari'], ['swinging', 'Swinging y parejas'],
+  ['nudismo', 'Nudismo y naturismo'], ['experiencias', 'Experiencias'],
+  ['preguntas', 'Preguntas sin tabú'], ['conversacion', 'Conversación libre'],
+  ['cultura', 'Cultura y conocimiento']
 ];
 const panel: React.CSSProperties = { background: '#fff', border: '1px solid #e7e2d9', borderRadius: 18, padding: 24 };
 const field: React.CSSProperties = { width: '100%', padding: '12px 14px', border: '1px solid #d8d2c8', borderRadius: 10, background: '#fff', color: '#252525', font: 'inherit', boxSizing: 'border-box' };
@@ -45,7 +49,7 @@ export function MembersPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [directory, setDirectory] = useState<MemberSummary[]>([]);
   const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
-  const [category, setCategory] = useState('conversacion');
+  const [category, setCategory] = useState('deseo');
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [avatarVersion, setAvatarVersion] = useState(0);
@@ -156,9 +160,9 @@ export function MembersPage() {
       <div style={{ width: 'min(1120px, calc(100% - 40px))', margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 30 }}>
           <div>
-            <div style={{ color: '#52699b', fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase' }}>THE CIRCLE · espacio reservado</div>
-            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 'clamp(34px, 5vw, 54px)', margin: '12px 0 6px' }}>La comunidad</h1>
-            <p style={{ margin: 0, color: '#6f6b64' }}>Un espacio privado para conversar, compartir y construir convivencia.</p>
+            <div style={{ color: '#52699b', fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase' }}>THE CIRCLE · deseo, placer y exploración</div>
+            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 'clamp(34px, 5vw, 54px)', margin: '12px 0 6px' }}>Donde el deseo tiene espacio.</h1>
+            <p style={{ margin: 0, color: '#6f6b64' }}>Sexualidad, placer, fantasías, curiosidad y experiencias. Participa sin vergüenza; explora sin prejuicios.</p>
           </div>
           {member && <button onClick={logout} style={{ ...button, background: 'transparent', color: '#303b58', border: '1px solid #bfc4ce' }}><LogOut size={15}/> Cerrar sesión</button>}
         </div>
@@ -223,14 +227,14 @@ export function MembersPage() {
 
             <section style={{ display: 'grid', gap: 18 }}>
               <form onSubmit={publish} style={panel}>
-                <div style={{ display: 'flex', gap: 9, alignItems: 'center', color: '#52699b', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}><Users size={17}/> Muro privado</div>
-                <h2 style={{ font: '400 27px Georgia, serif', margin: '12px 0 16px' }}>Abre una conversación.</h2>
+                <div style={{ display: 'flex', gap: 9, alignItems: 'center', color: '#52699b', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}><Users size={17}/> Conversaciones de la comunidad</div>
+                <h2 style={{ font: '400 27px Georgia, serif', margin: '12px 0 16px' }}>¿Qué te gustaría compartir?</h2>
                 <select value={category} onChange={e => setCategory(e.target.value)} style={{ ...field, marginBottom: 10 }}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-                <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Comparte una idea, una pregunta o una experiencia…" style={{ ...field, resize: 'vertical' }}/>
+                <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Comparte una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…" style={{ ...field, resize: 'vertical' }}/>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 12 }}><span style={{ fontSize: 11, color: '#817c73' }}>{draft.length}/2400</span><button disabled={busy || !draft.trim()} style={{ ...button, opacity: busy || !draft.trim() ? .55 : 1 }}>Publicar <Send size={15}/></button></div>
               </form>
 
-              {posts.length === 0 && <div style={{ ...panel, textAlign: 'center', padding: 42 }}><MessageCircle size={28} color="#52699b"/><h3 style={{ font: '400 24px Georgia, serif' }}>La primera conversación puede ser tuya.</h3><p style={{ color: '#77736b', fontSize: 14 }}>Todavía no hay publicaciones en el espacio privado.</p></div>}
+              {posts.length === 0 && <div style={{ ...panel, textAlign: 'center', padding: 42 }}><MessageCircle size={28} color="#52699b"/><h3 style={{ font: '400 24px Georgia, serif' }}>Aquí empieza la conversación.</h3><p style={{ color: '#77736b', fontSize: 14 }}>Todavía no hay publicaciones. Rompe el hielo: comparte qué te interesa explorar o plantea una pregunta.</p></div>}
               {posts.map(post => <article key={post.id} style={panel}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#77736b' }}><strong style={{ color: '#303b58' }}>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
                 <div style={{ display: 'inline-block', margin: '12px 0', padding: '5px 9px', borderRadius: 999, background: '#edf0f6', color: '#52699b', fontSize: 11 }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</div>
