@@ -176,15 +176,21 @@ export default async function handler(req, res) {
       if (!token || alias.length < 2) return json(res, 400, { error: 'Introduce el código de invitación y un alias de al menos 2 caracteres.' });
       const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
       if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa. La incorporación está cerrada temporalmente.' });
+      const accessExpected = String(process.env.THE_CIRCLE_ACCESS_KEY || '');
+      const accessA = Buffer.from(accessExpected);
+      const accessB = Buffer.from(token);
+      const sharedAccess = Boolean(accessExpected && accessA.length === accessB.length && timingSafeEqual(accessA, accessB));
       const hash = createHash('sha256').update(token).digest('hex');
-      const found = await readPath('community/invites/' + hash + '.json');
-      if (!found || found.value.usedAt || found.value.expiresAt < Date.now()) return json(res, 403, { error: 'El código no es válido, ya fue utilizado o venció.' });
-      try {
-        await put('community/claims/' + hash + '.json', JSON.stringify({ claimedAt: new Date().toISOString() }), {
-          access: 'private', addRandomSuffix: false, contentType: 'application/json'
-        });
-      } catch {
-        return json(res, 403, { error: 'Este código ya fue utilizado.' });
+      const found = sharedAccess ? null : await readPath('community/invites/' + hash + '.json');
+      if (!sharedAccess && (!found || found.value.usedAt || found.value.expiresAt < Date.now())) return json(res, 403, { error: 'La clave no es válida o el código individual ya fue utilizado o venció.' });
+      if (!sharedAccess) {
+        try {
+          await put('community/claims/' + hash + '.json', JSON.stringify({ claimedAt: new Date().toISOString() }), {
+            access: 'private', addRandomSuffix: false, contentType: 'application/json'
+          });
+        } catch {
+          return json(res, 403, { error: 'Este código ya fue utilizado.' });
+        }
       }
       const memberId = randomUUID();
       const member = {
@@ -192,9 +198,11 @@ export default async function handler(req, res) {
         status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
       };
       await write('community/members/' + memberId + '.json', member);
-      found.value.usedAt = new Date().toISOString();
-      found.value.memberId = memberId;
-      await write(found.blob.pathname, found.value);
+      if (found) {
+        found.value.usedAt = new Date().toISOString();
+        found.value.memberId = memberId;
+        await write(found.blob.pathname, found.value);
+      }
       setSession(res, memberId);
       return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
     }
