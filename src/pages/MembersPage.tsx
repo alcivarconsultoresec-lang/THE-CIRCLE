@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ArrowRight, ImagePlus, LockKeyhole, LogOut, MessageCircle, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Compass, Home, ImagePlus, LockKeyhole, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
@@ -34,6 +35,9 @@ function dateLabel(value: string) {
 }
 
 export function MembersPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentSection = location.pathname.split('/').filter(Boolean).at(-1) || 'descubrir';
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -82,6 +86,10 @@ export function MembersPage() {
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/descubrir', { replace: true });
+  }, [member, location.pathname, navigate]);
 
   async function claim(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
@@ -157,104 +165,122 @@ export function MembersPage() {
     await api('logout', 'POST'); setMember(null); setPosts([]); setNotice('Sesión cerrada.');
   }
 
-  return (
-    <main style={{ background: '#f5f2ec', minHeight: '75vh', padding: 'clamp(32px, 6vw, 76px) 0 90px', color: '#242424' }}>
-      <div style={{ width: 'min(1120px, calc(100% - 40px))', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 30 }}>
-          <div>
-            <div style={{ color: '#52699b', fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase' }}>THE CIRCLE · deseo, placer y exploración</div>
-            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 'clamp(34px, 5vw, 54px)', margin: '12px 0 6px' }}>Donde el deseo tiene espacio.</h1>
-            <p style={{ margin: 0, color: '#6f6b64' }}>Sexualidad, placer, fantasías, curiosidad y experiencias. Participa sin vergüenza; explora sin prejuicios.</p>
-          </div>
-          {member && <button onClick={logout} style={{ ...button, background: 'transparent', color: '#303b58', border: '1px solid #bfc4ce' }}><LogOut size={15}/> Cerrar sesión</button>}
+  const postCards = (items: Post[]) => items.map(post => (
+    <article key={post.id} className="circle-post-card">
+      <div className="circle-post-meta"><strong>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
+      <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
+      <p className="circle-post-body">{post.body}</p>
+      <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
+      <div className="circle-comments">
+        {post.comments.map(item => <div className="circle-comment" key={item.id}><span><strong>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)}>Denunciar</button></div>)}
+        <div className="circle-comment-compose"><input value={commentDrafts[post.id] || ''} onChange={e => setCommentDrafts(old => ({ ...old, [post.id]: e.target.value }))} maxLength={600} placeholder="Responder a la conversación…"/><button type="button" onClick={() => comment(post.id)} disabled={busy || !(commentDrafts[post.id] || '').trim()} aria-label="Enviar respuesta"><Send size={16}/></button></div>
+      </div>
+    </article>
+  ));
+
+  const profileEditor = (
+    <div className="circle-content-grid">
+      <section className="circle-surface">
+        <div className="circle-profile-heading">
+          {member?.hasAvatar ? <img src={'/api/community?action=avatar&v=' + avatarVersion} alt="Imagen de perfil"/> : <div className="circle-avatar-placeholder"><UserRound size={27}/></div>}
+          <div><span className="circle-eyebrow">Tu identidad en la comunidad</span><h2>{member?.alias}</h2><p>Tu perfil, bajo tu control.</p></div>
         </div>
+        <form onSubmit={saveProfile} className="circle-form">
+          <label>Alias<input value={alias} onChange={e => setAlias(e.target.value)} maxLength={48}/></label>
+          <label>Presentación<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Cuéntale algo a la comunidad…"/></label>
+          <label>Ciudad (opcional)<input value={city} onChange={e => setCity(e.target.value)} maxLength={80}/></label>
+          <label>Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Arte, conversación, viajes…"/></label>
+          <button disabled={busy} className="circle-primary-button">Guardar perfil</button>
+        </form>
+        <label className="circle-upload-control"><ImagePlus size={17}/> Añadir o cambiar imagen<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar}/></label>
+        <p className="circle-muted-note">Imagen opcional: foto, ilustración u otra imagen que te represente. Máximo 1,5 MB.</p>
+      </section>
+      <aside className="circle-surface circle-privacy-card"><ShieldCheck size={24}/><h3>Privacidad y convivencia</h3><p>Tu perfil y publicaciones solo están disponibles tras iniciar sesión. No mostramos correos ni teléfonos. Puedes bloquear y denunciar desde la comunidad.</p><button type="button" className="circle-secondary-button" onClick={logout}><LogOut size={15}/> Cerrar sesión</button></aside>
+      {blockedMembers.length > 0 && <section className="circle-surface"><span className="circle-eyebrow">Control personal</span><h3>Personas bloqueadas</h3>{blockedMembers.map(person => <div className="circle-blocked-row" key={person.id}><span>{person.alias}{person.city ? ' · ' + person.city : ''}</span><button type="button" className="circle-text-button" disabled={busy} onClick={() => unblockMember(person.id)}>Desbloquear</button></div>)}</section>}
+    </div>
+  );
 
-        {error && <div role="alert" style={{ ...panel, borderColor: '#d9aaa3', color: '#8a342c', marginBottom: 18 }}>{error}</div>}
-        {notice && <div role="status" style={{ ...panel, borderColor: '#b8c9b7', color: '#315c3b', marginBottom: 18 }}>{notice}</div>}
+  const directoryView = (
+    <section className="circle-directory-grid">
+      {directory.map(person => <article className="circle-person-card" key={person.id}>
+        {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId=' + person.id} alt="" className="circle-person-avatar"/> : <div className="circle-person-avatar circle-avatar-placeholder"><UserRound size={23}/></div>}
+        <div className="circle-person-info"><h3>{person.alias}</h3>{person.city && <span>{person.city}</span>}{person.bio && <p>{person.bio}</p>}{person.interests.length > 0 && <div className="circle-interest-list">{person.interests.map(item => <span key={item}>{item}</span>)}</div>}</div>
+        <button type="button" className="circle-text-button circle-danger-text" disabled={busy} onClick={() => blockMember(person.id)}>Bloquear</button>
+      </article>)}
+      {directory.length === 0 && <div className="circle-surface circle-empty-state"><Users size={28}/><h3>La comunidad está tomando forma.</h3><p>Los perfiles de las personas que decidan compartir información aparecerán aquí.</p></div>}
+    </section>
+  );
 
-        {loading ? <div style={panel}>Comprobando acceso privado…</div> : !member ? (
-          <div style={{ ...panel, maxWidth: 560, margin: '28px auto' }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#52699b' }}><LockKeyhole size={19}/><span style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}>Acceso por invitación</span></div>
-            <h2 style={{ font: '400 30px Georgia, serif', margin: '18px 0 10px' }}>Tu lugar comienza aquí.</h2>
-            <p style={{ color: '#6f6b64', lineHeight: 1.65 }}>Introduce el código de invitación que recibiste y elige un alias. La comunidad no publica tu correo ni tu teléfono.</p>
-            <form onSubmit={claim} style={{ display: 'grid', gap: 13, marginTop: 22 }}>
-              <label style={{ fontSize: 13 }}>Código de invitación<input required value={invite} onChange={e => setInvite(e.target.value)} style={{ ...field, marginTop: 6 }} autoComplete="one-time-code"/></label>
-              <label style={{ fontSize: 13 }}>Alias para la comunidad<input required minLength={2} maxLength={48} value={alias} onChange={e => setAlias(e.target.value)} style={{ ...field, marginTop: 6 }} placeholder="Cómo quieres que te vean"/></label>
-              <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.5, color: '#5f5a52' }}><input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} style={{ width: 16, marginTop: 2 }}/> Confirmo que tengo 18 años o más.</label>
-              <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.5, color: '#5f5a52' }}><input type="checkbox" required checked={rulesAccepted} onChange={e => setRulesAccepted(e.target.checked)} style={{ width: 16, marginTop: 2 }}/> Acepto las reglas de privacidad, respeto, consentimiento y convivencia de THE CIRCLE.</label>
-              <button disabled={busy} style={{ ...button, justifyContent: 'center', opacity: busy ? .6 : 1 }}>{busy ? 'Activando…' : 'Activar mi acceso'} <ArrowRight size={16}/></button>
-            </form>
-            <p style={{ fontSize: 12, color: '#817c73', marginTop: 18 }}>Solo personas mayores de 18 años con invitación. Los códigos vencen a los 14 días y se utilizan una sola vez.</p>
-          </div>
-        ) : (
-          <div className="circle-member-layout">
-            <aside style={{ display: 'grid', gap: 18 }}>
-              <section style={panel}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-                  {member.hasAvatar ? <img src={'/api/community?action=avatar&v=' + avatarVersion} alt="Imagen de perfil" style={{ width: 62, height: 62, objectFit: 'cover', borderRadius: '50%' }}/> : <div style={{ width: 62, height: 62, borderRadius: '50%', background: '#e8e5de', display: 'grid', placeItems: 'center', color: '#52699b' }}><UserRound size={25}/></div>}
-                  <div><div style={{ font: '400 23px Georgia, serif' }}>{member.alias}</div><div style={{ fontSize: 12, color: '#77736b' }}>Miembro de THE CIRCLE</div></div>
-                </div>
-                <form onSubmit={saveProfile} style={{ display: 'grid', gap: 12 }}>
-                  <label style={{ fontSize: 13 }}>Alias<input value={alias} onChange={e => setAlias(e.target.value)} maxLength={48} style={{ ...field, marginTop: 5 }}/></label>
-                  <label style={{ fontSize: 13 }}>Presentación<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} style={{ ...field, marginTop: 5, resize: 'vertical' }} placeholder="Cuéntale algo a la comunidad…"/></label>
-                  <label style={{ fontSize: 13 }}>Ciudad (opcional)<input value={city} onChange={e => setCity(e.target.value)} maxLength={80} style={{ ...field, marginTop: 5 }}/></label>
-                  <label style={{ fontSize: 13 }}>Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} style={{ ...field, marginTop: 5 }} placeholder="Arte, conversación, viajes…"/></label>
-                  <button disabled={busy} style={{ ...button, justifyContent: 'center' }}>Guardar perfil</button>
-                </form>
-                <label style={{ display: 'flex', gap: 9, alignItems: 'center', marginTop: 16, fontSize: 13, color: '#52699b', cursor: 'pointer' }}><ImagePlus size={17}/> Añadir o cambiar imagen<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar} style={{ display: 'none' }}/></label>
-                <p style={{ fontSize: 11, color: '#817c73', lineHeight: 1.5, marginBottom: 0 }}>Imagen opcional: puede ser una foto personal, una ilustración u otra imagen que te represente. Máximo 1,5 MB.</p>
-              </section>
-              <section style={{ ...panel, background: '#263e78', color: '#fff', border: 0 }}>
-                <ShieldCheck size={22}/>
-                <h3 style={{ font: '400 23px Georgia, serif', margin: '12px 0 8px' }}>Privacidad y convivencia</h3>
-                <p style={{ fontSize: 13, lineHeight: 1.6, color: '#e2e7f1', margin: 0 }}>Tu perfil y publicaciones solo están disponibles tras iniciar sesión. No mostramos correos, teléfonos ni un directorio público. Respeto y consentimiento son condiciones de participación.</p>
-              </section>
-              <section style={panel}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9, color: '#52699b' }}><Users size={18}/><span style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}>Personas de la comunidad</span></div>
-                <h3 style={{ font: '400 23px Georgia, serif', margin: '12px 0 6px' }}>Conoce a otros miembros</h3>
-                <p style={{ color: '#77736b', fontSize: 12, lineHeight: 1.5 }}>Solo se muestran los datos que cada persona decide compartir. No aparecen correos ni teléfonos.</p>
-                <div style={{ display: 'grid', gap: 12 }}>
-                  {directory.map(person => <div key={person.id} style={{ display: 'flex', gap: 11, alignItems: 'flex-start', borderTop: '1px solid #eee9e1', paddingTop: 12 }}>
-                    {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId='+person.id} alt="" style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover' }}/> : <div style={{ width: 42, height: 42, borderRadius: '50%', background: '#e8e5de', display: 'grid', placeItems: 'center', flexShrink: 0 }}><UserRound size={18}/></div>}
-                    <div style={{ minWidth: 0 }}><strong style={{ color: '#303b58' }}>{person.alias}</strong>{person.city && <div style={{ color: '#77736b', fontSize: 11 }}>{person.city}</div>}{person.bio && <p style={{ margin: '4px 0', fontSize: 12, lineHeight: 1.5 }}>{person.bio}</p>}{person.interests.length>0 && <div style={{ color: '#52699b', fontSize: 11 }}>{person.interests.join(' · ')}</div>}<button type="button" disabled={busy} onClick={() => blockMember(person.id)} style={{ ...button, marginTop: 7, padding: '6px 11px', fontSize: 11, background: 'transparent', color: '#8a342c', border: '1px solid #d9aaa3' }}>Bloquear</button></div>
-                  </div>)}
-                  {directory.length===0 && <p style={{ color: '#77736b', fontSize: 13 }}>Aún no hay perfiles compartidos.</p>}
-                </div>
-                {blockedMembers.length>0 && <div style={{ borderTop: '1px solid #eee9e1', marginTop: 16, paddingTop: 12 }}>
-                  <strong style={{ fontSize: 12 }}>Personas bloqueadas</strong>
-                  {blockedMembers.map(person => <div key={person.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', marginTop: 8, fontSize: 12 }}><span>{person.alias}{person.city ? ' · '+person.city : ''}</span><button type="button" disabled={busy} onClick={() => unblockMember(person.id)} style={{ ...button, padding: '6px 10px', fontSize: 11 }}>Desbloquear</button></div>)}
-                </div>}
-              </section>
-            </aside>
-
-            <section style={{ display: 'grid', gap: 18 }}>
-              <form onSubmit={publish} style={panel}>
-                <div style={{ display: 'flex', gap: 9, alignItems: 'center', color: '#52699b', fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase' }}><Users size={17}/> Conversaciones de la comunidad</div>
-                <h2 style={{ font: '400 27px Georgia, serif', margin: '12px 0 16px' }}>¿Qué te gustaría compartir?</h2>
-                <select value={category} onChange={e => setCategory(e.target.value)} style={{ ...field, marginBottom: 10 }}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-                <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Comparte una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…" style={{ ...field, resize: 'vertical' }}/>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 12 }}><span style={{ fontSize: 11, color: '#817c73' }}>{draft.length}/2400</span><button disabled={busy || !draft.trim()} style={{ ...button, opacity: busy || !draft.trim() ? .55 : 1 }}>Publicar <Send size={15}/></button></div>
+  return (
+    <main className="circle-app">
+      <div className="circle-app-container">
+        {loading ? <div className="circle-surface circle-loading">Comprobando tu acceso privado…</div> : !member ? (
+          <div className="circle-access-layout">
+            <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · acceso privado · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad privada para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias sin prejuicios.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
+            <section className="circle-surface circle-access-card">
+              <div className="circle-access-icon"><LockKeyhole size={20}/></div><span className="circle-eyebrow">Acceso por invitación</span><h2>Tu lugar comienza aquí.</h2><p>Introduce el código de invitación que recibiste y elige un alias. La comunidad no publica tu correo ni tu teléfono.</p>
+              <form onSubmit={claim} className="circle-form">
+                <label>Código de invitación<input required value={invite} onChange={e => setInvite(e.target.value)} autoComplete="one-time-code"/></label>
+                <label>Alias para la comunidad<input required minLength={2} maxLength={48} value={alias} onChange={e => setAlias(e.target.value)} placeholder="Cómo quieres que te vean"/></label>
+                <label className="circle-check-label"><input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más.</label>
+                <label className="circle-check-label"><input type="checkbox" required checked={rulesAccepted} onChange={e => setRulesAccepted(e.target.checked)}/> Acepto las reglas de privacidad, respeto, consentimiento y convivencia.</label>
+                <button disabled={busy} className="circle-primary-button">{busy ? 'Activando…' : 'Activar mi acceso'} <ArrowRight size={16}/></button>
               </form>
-
-              {posts.length === 0 && <div style={{ ...panel, textAlign: 'center', padding: 42 }}><MessageCircle size={28} color="#52699b"/><h3 style={{ font: '400 24px Georgia, serif' }}>Aquí empieza la conversación.</h3><p style={{ color: '#77736b', fontSize: 14 }}>Todavía no hay publicaciones. Rompe el hielo: comparte qué te interesa explorar o plantea una pregunta.</p></div>}
-              {posts.length > 0 && <nav aria-label="Filtrar conversaciones" style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '2px 0 8px' }}>
-                {[['todas', 'Todo'], ...categories].map(([value, label]) => <button key={value} type="button" onClick={() => setFeedFilter(value)} style={{ ...button, flexShrink: 0, padding: '8px 13px', fontSize: 12, background: feedFilter === value ? '#263e78' : '#fff', color: feedFilter === value ? '#fff' : '#52699b', border: '1px solid #cbd1df' }}>{label}</button>)}
-              </nav>}
-              {posts.length > 0 && visiblePosts.length === 0 && <div style={{ ...panel, textAlign: 'center' }}>Todavía no hay publicaciones en esta categoría. Puedes iniciar la conversación.</div>}
-              {visiblePosts.map(post => <article key={post.id} style={panel}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#77736b' }}><strong style={{ color: '#303b58' }}>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
-                <div style={{ display: 'inline-block', margin: '12px 0', padding: '5px 9px', borderRadius: 999, background: '#edf0f6', color: '#52699b', fontSize: 11 }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</div>
-                <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, margin: '0 0 10px' }}>{post.body}</p>
-                <div style={{ textAlign: 'right', marginBottom: 12 }}><button type="button" onClick={() => reportContent('post', post.id)} style={{ border: 0, background: 'transparent', color: '#77736b', fontSize: 11, cursor: 'pointer' }}>Denunciar publicación</button></div>
-                <div style={{ borderTop: '1px solid #eee9e1', paddingTop: 14, display: 'grid', gap: 12 }}>
-                  {post.comments.map(item => <div key={item.id} style={{ fontSize: 13, lineHeight: 1.55, display: 'flex', justifyContent: 'space-between', gap: 10 }}><span><strong style={{ color: '#303b58' }}>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)} style={{ border: 0, background: 'transparent', color: '#77736b', fontSize: 10, cursor: 'pointer', flexShrink: 0 }}>Denunciar</button></div>)}
-                  <div style={{ display: 'flex', gap: 8 }}><input value={commentDrafts[post.id] || ''} onChange={e => setCommentDrafts(old => ({ ...old, [post.id]: e.target.value }))} maxLength={600} placeholder="Escribe un comentario…" style={field}/><button type="button" onClick={() => comment(post.id)} disabled={busy || !(commentDrafts[post.id] || '').trim()} aria-label="Enviar comentario" style={{ ...button, padding: '10px 13px' }}><Send size={15}/></button></div>
-                </div>
-              </article>)}
+              <p className="circle-muted-note">Solo personas mayores de 18 años con invitación. Los códigos vencen a los 14 días y se utilizan una sola vez.</p>
             </section>
           </div>
+        ) : (
+          <div className="circle-workspace">
+            <aside className="circle-sidebar">
+              <a href="/miembros/descubrir" className="circle-brand-lockup"><span className="circle-brand-symbol">C</span><span>THE CIRCLE<small>PRIVATE COMMUNITY</small></span></a>
+              <div className="circle-sidebar-member"><span className="circle-sidebar-avatar">{member.alias.slice(0,1).toUpperCase()}</span><span><strong>{member.alias}</strong><small>Miembro · +18</small></span></div>
+              <nav className="circle-main-nav" aria-label="Espacios de THE CIRCLE">
+                <button className={currentSection === 'descubrir' ? 'is-current' : ''} onClick={() => navigate('/miembros/descubrir')}><Compass size={18}/> Descubrir</button>
+                <button className={currentSection === 'comunidad' ? 'is-current' : ''} onClick={() => navigate('/miembros/comunidad')}><Home size={18}/> Comunidad</button>
+                <button className={currentSection === 'explorar' ? 'is-current' : ''} onClick={() => navigate('/miembros/explorar')}><Search size={18}/> Explorar</button>
+                <button className={currentSection === 'conectar' ? 'is-current' : ''} onClick={() => navigate('/miembros/conectar')}><Users size={18}/> Conectar <span className="circle-nav-count">{directory.length}</span></button>
+              </nav>
+              <button className="circle-profile-link" onClick={() => navigate('/miembros/perfil')}><span className="circle-mini-avatar">{member.alias.slice(0,1).toUpperCase()}</span> Mi perfil <ArrowRight size={15}/></button>
+              <div className="circle-sidebar-foot"><span>PRIVADO · +18</span><button onClick={logout}><LogOut size={14}/> Salir</button></div>
+            </aside>
+            <section className="circle-main-panel">
+              <header className="circle-mobile-header"><span>THE CIRCLE</span><button onClick={() => navigate('/miembros/perfil')}><UserRound size={18}/></button></header>
+              {(error || notice) && <div className={error ? 'circle-feedback is-error' : 'circle-feedback'} role={error ? 'alert' : 'status'}>{error || notice}<button onClick={() => {setError('');setNotice('');}} aria-label="Cerrar aviso">×</button></div>}
+              {currentSection === 'descubrir' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD PRIVADA</span></div>
+                <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-orbit-art" aria-hidden="true"><span/><span/><span/><b>C</b></div></div>
+                <div className="circle-section-subhead"><div><span className="circle-eyebrow">LO QUE SE ESTÁ CONVERSANDO</span><h2>Actividad reciente</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/comunidad')}>Ver comunidad <ArrowRight size={14}/></button></div>
+                {posts.length ? <div className="circle-post-list">{postCards(posts.slice(0,3))}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>La primera conversación puede ser tuya.</h3><p>Abre un tema, plantea una pregunta o comparte una curiosidad.</p><button className="circle-primary-button" onClick={() => navigate('/miembros/comunidad')}>Crear una publicación <ArrowRight size={15}/></button></div>}
+                <div className="circle-section-subhead"><div><span className="circle-eyebrow">RUTAS DE EXPLORACIÓN</span><h2>Temas para descubrir</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/explorar')}>Ver todos <ArrowRight size={14}/></button></div>
+                <div className="circle-topic-grid">{categories.slice(0,4).map(([value,label],i) => <button key={value} className="circle-topic-card" onClick={() => {setFeedFilter(value);navigate('/miembros/comunidad');}}><span>0{i+1}</span><strong>{label}</strong><small>{posts.filter(p=>p.category===value).length} conversaciones</small></button>)}</div>
+              </div>}
+              {currentSection === 'comunidad' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">EL ESPACIO COMÚN</span><h1>Comunidad</h1><p>Conversaciones reales, experiencias y preguntas sin tabú.</p></div></div>
+                <form onSubmit={publish} className="circle-surface circle-composer"><span className="circle-eyebrow">ABRE UNA CONVERSACIÓN</span><h2>¿Qué te gustaría compartir?</h2><select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…"/><div className="circle-composer-footer"><span>{draft.length}/2400</span><button disabled={busy || !draft.trim()} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
+                <div className="circle-filter-row"><button className={feedFilter==='todas'?'is-selected':''} onClick={()=>setFeedFilter('todas')}>Todo</button>{categories.map(([value,label])=><button key={value} className={feedFilter===value?'is-selected':''} onClick={()=>setFeedFilter(value)}>{label}</button>)}</div>
+                {visiblePosts.length ? <div className="circle-post-list">{postCards(visiblePosts)}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>{posts.length ? 'Todavía no hay publicaciones en este tema.' : 'Aquí empieza la conversación.'}</h3><p>Participa a tu ritmo. No hay contenido de relleno ni actividad simulada.</p></div>}
+              </div>}
+              {currentSection === 'explorar' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">TUS CURIOSIDADES, TUS RUTAS</span><h1>Explorar</h1><p>Elige un tema y encuentra conversaciones relacionadas.</p></div></div>
+                <div className="circle-explore-intro"><h2>No hay una sola manera de vivir el deseo.</h2><p>Explora libremente. Los temas son puertas de entrada, no etiquetas que definan quién eres.</p></div>
+                <div className="circle-explore-grid">{categories.map(([value,label],i)=><button key={value} className="circle-explore-card" onClick={()=>{setFeedFilter(value);navigate('/miembros/comunidad');}}><span className="circle-explore-index">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong><span>{posts.filter(p=>p.category===value).length} publicaciones</span><ArrowRight size={17}/></button>)}</div>
+              </div>}
+              {currentSection === 'conectar' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">PERSONAS, NO PERFILES PÚBLICOS</span><h1>Conectar</h1><p>Conoce a quienes han decidido compartir algo de sí mismos.</p></div><span className="circle-private-chip">{directory.length} MIEMBROS VISIBLES</span></div>
+                {directoryView}
+              </div>}
+              {currentSection === 'perfil' && <div className="circle-section"><div className="circle-section-heading"><div><span className="circle-eyebrow">TU CUENTA</span><h1>Mi perfil</h1><p>Administra lo que compartes y tus controles personales.</p></div></div>{profileEditor}</div>}
+              {!['descubrir','comunidad','explorar','conectar','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
+              <footer className="circle-app-footer">THE CIRCLE · SEXO · PLACER · HEDONISMO <span>Tu libertad termina donde comienza el consentimiento de otra persona.</span></footer>
+            </section>
+            <nav className="circle-mobile-nav" aria-label="Navegación móvil">
+              <button className={currentSection==='descubrir'?'is-current':''} onClick={()=>navigate('/miembros/descubrir')}><Compass size={19}/><span>Descubrir</span></button>
+              <button className={currentSection==='comunidad'?'is-current':''} onClick={()=>navigate('/miembros/comunidad')}><Home size={19}/><span>Comunidad</span></button>
+              <button className={currentSection==='explorar'?'is-current':''} onClick={()=>navigate('/miembros/explorar')}><Search size={19}/><span>Explorar</span></button>
+              <button className={currentSection==='conectar'?'is-current':''} onClick={()=>navigate('/miembros/conectar')}><Users size={19}/><span>Conectar</span></button>
+            </nav>
+          </div>
         )}
-        <div style={{ marginTop: 28, textAlign: 'center', color: '#8a857c', fontSize: 11 }}>THE CIRCLE · +18 · Privado · Consentimiento · Respeto</div>
       </div>
     </main>
   );
