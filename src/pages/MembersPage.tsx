@@ -16,9 +16,6 @@ const categories = [
   ['preguntas', 'Preguntas sin tabú'], ['conversacion', 'Conversación libre'],
   ['cultura', 'Cultura y conocimiento']
 ];
-const panel: React.CSSProperties = { background: '#fff', border: '1px solid #e7e2d9', borderRadius: 18, padding: 24 };
-const field: React.CSSProperties = { width: '100%', padding: '12px 14px', border: '1px solid #d8d2c8', borderRadius: 10, background: '#fff', color: '#252525', font: 'inherit', boxSizing: 'border-box' };
-const button: React.CSSProperties = { border: 0, borderRadius: 999, padding: '12px 18px', background: '#263e78', color: '#fff', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 };
 
 async function api(action: string, method = 'GET', body?: unknown) {
   const response = await fetch('/api/community?action=' + action, {
