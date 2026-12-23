@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, Download, Mail } from 'lucide-react';
-import { BRAND_ASSETS, CONTACT_EMAIL_DRAFT, INTEREST_OPTIONS } from '../data/circleData';
+import { BRAND_ASSETS, CONTACT_EMAIL_DRAFT, INTEREST_OPTIONS, SECTION_PHOTOS } from '../data/circleData';
 
 export function JoinSection() {
   const [alias, setAlias] = useState('');
   const [city, setCity] = useState('Santiago de Chile');
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
-  const [selected, setSelected] = useState<string[]>(['exploracion']);
+  const [selected, setSelected] = useState<string[]>(['sensoriales']);
   const [isAdult, setIsAdult] = useState(false);
+  const [acceptsNorms, setAcceptsNorms] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
 
@@ -23,16 +24,17 @@ export function JoinSection() {
       .map((id) => INTEREST_OPTIONS.find((opt) => opt.id === id)?.label ?? id)
       .join(', ');
     return [
-      'THE CIRCLE — Ficha de interés (+18)',
-      '------------------------------------',
+      'THE CIRCLE — Borrador de ficha de interés (+18)',
+      '-----------------------------------------------',
       `Nombre o alias: ${alias.trim() || '(sin indicar)'}`,
       `Ciudad / sector: ${city.trim() || 'Santiago de Chile'}`,
       `Correo de contacto: ${email.trim() || '(sin indicar)'}`,
       `Intereses: ${labels || '(ninguno seleccionado)'}`,
       `Confirmación +18: Sí`,
+      `Acepta normas de convivencia y privacidad: Sí`,
       note.trim() ? `Comentario:\n${note.trim()}` : '',
       '',
-      'Generado localmente desde la web de THE CIRCLE (sin envío automático a servidor).',
+      'Generado localmente en el navegador. No enviado automáticamente a ningún servidor.',
     ]
       .filter((line) => line !== undefined)
       .join('\n');
@@ -40,12 +42,17 @@ export function JoinSection() {
 
   const validate = () => {
     if (!isAdult) {
-      setError('Confirma que eres mayor de 18 años para preparar tu ficha.');
+      setError('Debes confirmar que eres mayor de 18 años.');
+      setFeedback('');
+      return false;
+    }
+    if (!acceptsNorms) {
+      setError('Debes aceptar las normas de convivencia, consentimiento y privacidad.');
       setFeedback('');
       return false;
     }
     if (selected.length === 0) {
-      setError('Selecciona al menos un interés o subgrupo.');
+      setError('Selecciona al menos un interés o afinidad.');
       setFeedback('');
       return false;
     }
@@ -59,7 +66,7 @@ export function JoinSection() {
     const text = buildSummary();
     try {
       await navigator.clipboard.writeText(text);
-      setFeedback('Ficha copiada al portapapeles. No se envió ningún dato a un servidor.');
+      setFeedback('Borrador copiado al portapapeles. No se envió ni guardó en ningún servidor.');
     } catch {
       setFeedback('No se pudo acceder al portapapeles. Usa la descarga en archivo .txt.');
     }
@@ -71,52 +78,68 @@ export function JoinSection() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'the-circle-ficha-interes.txt';
+    a.download = 'the-circle-borrador-solicitud.txt';
     a.click();
     URL.revokeObjectURL(url);
-    setFeedback('Archivo descargado en tu equipo (the-circle-ficha-interes.txt).');
+    setFeedback('Borrador descargado en tu equipo (the-circle-borrador-solicitud.txt).');
   };
 
   const handleMailDraft = () => {
     if (!validate()) return;
-    const subject = encodeURIComponent('Interés en THE CIRCLE Santiago (+18)');
+    const subject = encodeURIComponent('Solicitud de ingreso — THE CIRCLE (+18)');
     const body = encodeURIComponent(buildSummary());
     window.location.href = `mailto:${CONTACT_EMAIL_DRAFT}?subject=${subject}&body=${body}`;
-    setFeedback('Borrador abierto en tu aplicación de correo. Tú decides a quién enviarlo.');
+    setFeedback('Borrador abierto en tu aplicación de correo local. El envío depende de tu propio cliente de correo.');
   };
 
   return (
     <section id="incorporacion" className="join" aria-labelledby="join-heading">
       <div className="join-visual">
-        <span className="label-micro" style={{ color: 'var(--coral-soft)' }}>
-          Incorporación · Solo adultos (+18)
-        </span>
-
-        <div className="join-lockup">
+        <div className="join-bg-photo" aria-hidden="true">
           <img
-            src={BRAND_ASSETS.lockupPrincipal}
-            alt="Logotipo principal THE CIRCLE sobre carbón texturado"
+            src={SECTION_PHOTOS.join}
+            alt=""
             loading="lazy"
+            decoding="async"
           />
+          <div className="join-bg-scrim" />
         </div>
 
-        <div>
-          <h2 id="join-heading" className="join-heading">
-            Entra al círculo
-            <span className="serif-italic" style={{ display: 'block', color: 'var(--cream)' }}>
-              a tu propio ritmo.
-            </span>
-          </h2>
-          <p style={{ margin: '1rem 0 0', color: 'var(--ink-muted-on-dark)', maxWidth: '34ch', fontSize: '0.95rem' }}>
-            Prepara tu perfil de intereses según tus afinidades. Sin algoritmos intrusivos ni promesas vacías.
-          </p>
+        <div className="join-visual-inner">
+          <span className="label-micro" style={{ color: 'var(--coral-soft)' }}>
+            Incorporación y admisión · Solo +18
+          </span>
+
+          <div className="join-lockup">
+            <img
+              src={BRAND_ASSETS.lockupPrincipal}
+              alt="Logotipo principal THE CIRCLE sobre carbón texturado"
+              loading="lazy"
+            />
+          </div>
+
+          <div>
+            <h2 id="join-heading" className="join-heading">
+              Ingreso gratuito,
+              <span className="serif-italic" style={{ display: 'block', color: 'var(--cream)' }}>
+                mediante solicitud.
+              </span>
+            </h2>
+            <ul className="join-rules-list">
+              <li>Exclusivo para personas mayores de 18 años.</li>
+              <li>Membresía inicial gratuita sujeta a revisión y aprobación.</li>
+              <li>Requiere aceptar las normas de convivencia y privacidad.</li>
+              <li>La admisión no implica consentimiento a mensajes privados, invitaciones ni propuestas sexuales.</li>
+              <li>La privacidad es fundamental: no vendemos ni cedemos datos.</li>
+            </ul>
+          </div>
         </div>
       </div>
 
       <div className="join-panel">
         <form className="join-form" onSubmit={handleCopy} noValidate>
           <div className="form-honesty">
-            <strong>Transparencia técnica:</strong> esta versión todavía no tiene base de datos ni backend conectado. Tus datos <strong>no se transmiten ni se guardan</strong> en ningún servidor: aquí puedes armar tu ficha local para copiarla, descargarla o abrir un borrador de correo.
+            <strong>Estado técnico de este formulario:</strong> esta web estática todavía <strong>no cuenta con backend ni base de datos conectados</strong>. Esta herramienta no envía ni registra solicitudes automáticamente; únicamente prepara un borrador local para copiar, descargar o abrir en tu correo. La recepción automatizada requiere integración posterior.
           </div>
 
           <div className="form-row">
@@ -145,7 +168,7 @@ export function JoinSection() {
           </div>
 
           <div className="field">
-            <label htmlFor="join-email">Correo (opcional para tu ficha)</label>
+            <label htmlFor="join-email">Correo de contacto</label>
             <input
               id="join-email"
               type="email"
@@ -157,7 +180,7 @@ export function JoinSection() {
           </div>
 
           <div className="field">
-            <label>Intereses y subgrupos</label>
+            <label>Intereses y afinidades</label>
             <div className="chip-grid" role="group" aria-label="Selecciona tus intereses">
               {INTEREST_OPTIONS.map((opt) => {
                 const active = selected.includes(opt.id);
@@ -178,13 +201,13 @@ export function JoinSection() {
           </div>
 
           <div className="field">
-            <label htmlFor="join-note">Qué te despierta curiosidad (opcional)</label>
+            <label htmlFor="join-note">Presentación breve (opcional)</label>
             <textarea
               id="join-note"
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Solo, pareja, interés en gastronomía, propuesta de partner…"
+              placeholder="Qué te interesa explorar, qué esperas de la comunidad…"
             />
           </div>
 
@@ -196,7 +219,19 @@ export function JoinSection() {
               onChange={(e) => setIsAdult(e.target.checked)}
             />
             <span>
-              Confirmo que soy <strong>mayor de 18 años</strong> y que comprendo que esta ficha se genera únicamente en mi navegador.
+              Confirmo que soy <strong>mayor de 18 años</strong>.
+            </span>
+          </label>
+
+          <label className="age-check" htmlFor="join-norms-confirm">
+            <input
+              id="join-norms-confirm"
+              type="checkbox"
+              checked={acceptsNorms}
+              onChange={(e) => setAcceptsNorms(e.target.checked)}
+            />
+            <span>
+              Acepto las <strong>normas de convivencia y privacidad</strong> y comprendo que este formulario solo genera un borrador local en mi navegador.
             </span>
           </label>
 
@@ -214,7 +249,7 @@ export function JoinSection() {
 
           <div className="form-actions">
             <button type="submit" id="join-copy-btn" className="btn-solid btn-dark">
-              <Copy size={14} /> Copiar ficha
+              <Copy size={14} /> Copiar borrador
             </button>
             <button
               type="button"
@@ -230,7 +265,7 @@ export function JoinSection() {
               className="btn-outline"
               onClick={handleMailDraft}
             >
-              <Mail size={14} /> Borrador mail
+              <Mail size={14} /> Abrir borrador mail
             </button>
           </div>
         </form>

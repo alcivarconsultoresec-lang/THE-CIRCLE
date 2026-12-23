@@ -6,7 +6,8 @@ import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { ManifestoPage } from './pages/ManifestoPage';
 import { PartnersPage } from './pages/PartnersPage';
-import { CulturePage } from './pages/CulturePage';
+import { BlogPage } from './pages/BlogPage';
+import { BlogPostPage } from './pages/BlogPostPage';
 import { MembersPage } from './pages/MembersPage';
 
 export function App() {
@@ -19,7 +20,9 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/manifiesto" element={<ManifestoPage />} />
             <Route path="/partners" element={<PartnersPage />} />
-            <Route path="/cultura" element={<CulturePage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/cultura" element={<BlogPage />} />
             <Route path="/miembros" element={<MembersPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

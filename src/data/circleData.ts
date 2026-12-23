@@ -6,7 +6,7 @@ export interface SubgroupDimension {
   tagline: string;
   description: string;
   logoSrc: string;
-  photoSrc: string;
+  photoSrc?: string;
   photoAlt: string;
   surface: string;
   ink: string;
@@ -17,17 +17,34 @@ export interface SubgroupDimension {
   moodLabel: string;
 }
 
-export interface EssayItem {
-  id: string;
-  category: string;
+export type BlogCategory =
+  | 'Consentimiento'
+  | 'Sexualidad'
+  | 'Exploración'
+  | 'Cultura'
+  | 'Comunidad'
+  | 'Experiencias';
+
+export interface BlogSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface BlogPost {
+  slug: string;
   index: string;
+  category: BlogCategory;
   title: string;
   excerpt: string;
   readingTime: string;
-  imageSrc: string;
-  imageAlt: string;
-  accent: string;
-  paragraphs: string[];
+  coverBg: string;
+  coverInk: string;
+  coverAccent: string;
+  coverMotif: 'rings' | 'horizon' | 'grid' | 'arch' | 'waves' | 'orbit';
+  coverAlt: string;
+  intro: string;
+  sections: BlogSection[];
+  closingNote: string;
 }
 
 export interface ExperienceSlot {
@@ -38,11 +55,14 @@ export interface ExperienceSlot {
   title: string;
   summary: string;
   status: string;
-  imageSrc: string;
+  imageSrc?: string;
   imageAlt: string;
+  plateBg: string;
+  plateAccent: string;
 }
 
-export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+export const asset = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
 
 export const BRAND_ASSETS = {
   markCoral: asset('/assets/brand/the-circle-mark-coral.png'),
@@ -51,6 +71,17 @@ export const BRAND_ASSETS = {
   lockupSantiago: asset('/assets/brand/lockup-santiago.webp'),
   isotipoAprobado: asset('/assets/brand/isotipo-aprobado.webp'),
   isotipoCobalto: asset('/assets/brand/isotipo-cobalto.webp'),
+};
+
+export const SECTION_PHOTOS = {
+  hero: asset('/assets/editorial/hero-santiago.webp'),
+  universe: asset('/assets/editorial/universe-ivory.webp'),
+  communityPrimary: asset('/assets/editorial/comunidad-encuentro.webp'),
+  communitySecondary: asset('/assets/editorial/comunidad-movimiento.webp'),
+  coexistence: asset('/assets/editorial/convivencia-respeto.webp'),
+  whatsapp: asset('/assets/editorial/whatsapp-dialogo.webp'),
+  join: asset('/assets/editorial/incorporacion-bienvenida.webp'),
+  manifesto: asset('/assets/editorial/manifiesto-editorial.webp'),
 };
 
 /**
@@ -65,28 +96,28 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     index: '01',
     title: 'Swingers',
     subtitle: 'Parejas & complicidad',
-    tagline: 'Deseo compartido sin máscaras ni prisa.',
+    tagline: 'Deseo compartido con acuerdos claros y sin apuro.',
     description:
-      'Encuentros conversados, afinidad real y curiosidad entre parejas y personas abiertas a explorar dinámicas consensuadas desde la confianza y la calidez humana.',
+      'Espacio para parejas y personas adultas abiertas a conversar, conocerse y explorar dinámicas consensuadas desde la transparencia, el respeto mutuo y la afinidad real.',
     logoSrc: asset('/assets/subgroups/swingers.webp'),
     photoSrc: asset('/assets/editorial/swingers-editorial.webp'),
-    photoAlt: 'Dos parejas diversas compartiendo vino natural y risas en un living cálido con paredes terracota',
+    photoAlt: 'Adultos diversos compartiendo conversación y vino en un ambiente cálido y relajado',
     surface: '#FBF3EA',
     ink: '#24211F',
     mutedInk: '#63564D',
     accent: '#D05010',
     ruleColor: 'rgba(36, 33, 31, 0.16)',
     logoBlend: 'multiply',
-    moodLabel: 'Calidez · Vínculo · Complicidad',
+    moodLabel: 'Calidez · Acuerdos · Complicidad',
   },
   {
     id: 'nudismo',
     index: '02',
-    title: 'Nudismo',
-    subtitle: 'Naturalismo & cuerpo libre',
-    tagline: 'Quitarse capas para volver a habitar la piel.',
+    title: 'Nudismo & Naturismo',
+    subtitle: 'Cuerpo libre & convivencia',
+    tagline: 'Habitar el cuerpo real sin juicio ni vitrina.',
     description:
-      'Espacios de respeto absoluto donde el cuerpo real —sin filtros ni moldes— respira al sol, al agua y al encuentro cotidiano con total naturalidad.',
+      'Interés centrado en la naturalidad corporal, el respeto absoluto por los espacios y la convivencia adulta libre de presiones estéticas o miradas invasivas.',
     logoSrc: asset('/assets/subgroups/nudismo.webp'),
     photoSrc: asset('/assets/editorial/nudismo-editorial.webp'),
     photoAlt: 'Persona sentada de espalda sobre lino marfil frente a dunas soleadas y océano azul cobalto',
@@ -96,83 +127,123 @@ export const SUBGROUP_DIMENSIONS: SubgroupDimension[] = [
     accent: '#F06848',
     ruleColor: 'rgba(250, 244, 225, 0.24)',
     logoBlend: 'normal',
-    moodLabel: 'Luz · Costa · Libertad corporal',
+    moodLabel: 'Naturalismo · Respeto · Libertad',
   },
   {
     id: 'fetichismos',
     index: '03',
-    title: 'Fetichismos',
-    subtitle: 'Textura, juego & estética',
-    tagline: 'El deseo también se esculpe en seda, cuero y sombra.',
+    title: 'BDSM, Shibari & Fetichismos',
+    subtitle: 'Prácticas, estética & negociación',
+    tagline: 'Intensidad sensorial sostenida por límites explícitos.',
     description:
-      'Fantasías específicas, códigos claros y rituales sensoriales compartidos entre adultos que valoran la estética, la negociación explícita y la intensidad cuidada.',
+      'Lugar de encuentro e intercambio informativo sobre BDSM, shibari, fetichismos y juegos sensoriales, priorizando la formación, la negociación previa y la responsabilidad.',
     logoSrc: asset('/assets/subgroups/fetichismos.webp'),
     photoSrc: asset('/assets/editorial/fetichismos-editorial.webp'),
-    photoAlt: 'Seda marfil draped junto a guante de cuero carbón, hebilla de latón y cerámica sobre terracota',
+    photoAlt: 'Seda marfil junto a guante de cuero carbón, hebilla de latón y cerámica sobre terracota',
     surface: '#BC470A',
     ink: '#FAF4E1',
     mutedInk: '#F2D8C7',
     accent: '#FAF4E1',
     ruleColor: 'rgba(250, 244, 225, 0.28)',
     logoBlend: 'normal',
-    moodLabel: 'Materia · Ritual · Intensidad',
+    moodLabel: 'Shibari · BDSM · Negociación',
   },
   {
     id: 'voyeurismo',
     index: '04',
-    title: 'Voyeurismo',
-    subtitle: 'Exhibicionismo & mirada',
-    tagline: 'La tensión sutil entre ver, mostrar y elegir el límite.',
+    title: 'Voyeurismo & Exhibicionismo',
+    subtitle: 'Mirada, umbral & consentimiento',
+    tagline: 'Ver y mostrarse solo cuando ambas partes eligen el límite.',
     description:
-      'Curiosidad compartida alrededor del umbral, la sugerencia y la complicidad de la mirada —siempre bajo consentimiento mutuo y reglas claras.',
+      'Exploración de la curiosidad visual, la sugerencia y la complicidad compartida bajo reglas explícitas de privacidad y consentimiento previo en todo momento.',
     logoSrc: asset('/assets/subgroups/voyeurismo.webp'),
-    photoSrc: asset('/assets/editorial/voyeurismo-editorial.webp'),
-    photoAlt: 'Escena arquitectónica en tonos carbón y marfil con cortinas translúcidas abiertas al atardecer',
+    photoAlt: 'Composición editorial de luz, umbral y geometría para Voyeurismo y Exhibicionismo',
     surface: '#F9F2E5',
     ink: '#1A1A1A',
     mutedInk: '#5B554F',
     accent: '#1A1A1A',
     ruleColor: 'rgba(26, 26, 26, 0.16)',
     logoBlend: 'multiply',
-    moodLabel: 'Umbral · Sombra · Juego visual',
+    moodLabel: 'Umbral · Mirada · Consentimiento',
   },
   {
     id: 'exploracion',
     index: '05',
-    title: 'Exploración',
-    subtitle: 'Hedonismo & gastronomía',
-    tagline: 'El placer empieza en la mesa, la conversación y la noche.',
+    title: 'Hedonismo & Educación Sexual',
+    subtitle: 'Experiencias sensoriales & encuentros',
+    tagline: 'Placer cotidiano, conversación adulta y cultura compartida.',
     description:
-      'Vino natural, cenas largas, cultura erótica, música y nuevas formas de conectar. La sexualidad adulta convive aquí con el buen vivir y la curiosidad sin dogmas.',
+      'Espacio amplio para quienes buscan educación sexual, experiencias sensoriales, gastronomía, encuentros sociales y conversación honesta sobre el deseo sin dogmas.',
     logoSrc: asset('/assets/subgroups/exploracion.webp'),
-    photoSrc: asset('/assets/editorial/hedonismo-mesa.webp'),
-    photoAlt: 'Mesa íntima con vino naranja, aceitunas y pan artesanal rodeada de manos relajadas',
+    photoAlt: 'Composición editorial en carbón, coral y marfil para Hedonismo y Educación Sexual',
     surface: '#1A1A1A',
     ink: '#F0E8D8',
     mutedInk: '#B8AEA0',
     accent: '#F06848',
     ruleColor: 'rgba(240, 232, 216, 0.2)',
     logoBlend: 'lighten',
-    moodLabel: 'Mesa · Noche · Hedonismo',
+    moodLabel: 'Placer · Cultura · Encuentro social',
   },
 ];
 
 export const COMMUNITY_DIMENSIONS = [
   {
-    label: 'Todos los cuerpos',
-    note: 'Sin cánones rígidos ni jerarquías estéticas.',
+    label: 'Membresía inicial gratuita',
+    note: 'El ingreso se realiza mediante solicitud y revisión. No hay cobros de entrada en esta etapa.',
   },
   {
-    label: 'Vínculos plurales',
-    note: 'Solos, parejas, tríos, relaciones abiertas y vínculos queer.',
+    label: 'Diversidad adulta (+18)',
+    note: 'Personas solas, parejas, vínculos abiertos, identidades diversas y cuerpos reales sin molde único.',
   },
   {
-    label: 'Consentimiento vivo',
-    note: 'Preguntar, escuchar y cambiar de idea con libertad.',
+    label: 'Sin garantías forzadas',
+    note: 'Formar parte de THE CIRCLE no garantiza citas, pareja, contacto sexual ni acceso automático a actividades.',
   },
   {
-    label: 'Santiago & allá',
-    note: 'Nacida en Santiago de Chile, abierta a quienes vibran igual.',
+    label: 'Participación voluntaria',
+    note: 'Cada miembro decide su ritmo: conversar, informarse, asistir a encuentros sociales o proponer afinidades.',
+  },
+];
+
+export const COEXISTENCE_PRINCIPLES = [
+  {
+    index: '01',
+    title: 'Consentimiento explícito y reversible',
+    text: 'El interés se conversa y se acuerda. Un sí siempre puede cambiar de opinión en cualquier momento, y un no se respeta sin pedir explicaciones.',
+  },
+  {
+    index: '02',
+    title: 'Autonomía y cero presiones',
+    text: 'Ser parte de la comunidad no autoriza a nadie a insistir, invadir límites ni asumir disponibilidad sexual o afectiva de otras personas.',
+  },
+  {
+    index: '03',
+    title: 'Privacidad como principio fundamental',
+    text: 'La discreción es mutua. THE CIRCLE no vende ni entrega bases de datos de sus miembros, y exige reserva absoluta sobre quienes participan.',
+  },
+  {
+    index: '04',
+    title: 'Responsabilidad compartida',
+    text: 'Cualquier conducta de acoso, difusión no autorizada de información o transgresión de límites conlleva la salida de la comunidad.',
+  },
+];
+
+export const WHATSAPP_NORMS = [
+  {
+    title: 'Acceso posterior a la admisión',
+    detail: 'Los espacios oficiales de diálogo se habilitan únicamente para personas mayores de 18 años cuya solicitud de ingreso haya sido aprobada.',
+  },
+  {
+    title: 'Normas generales de participación',
+    detail: 'Conversación adulta respetuosa, ausencia de spam o autopromoción no autorizada, y respeto irrestricto por las diferencias de intereses y ritmos.',
+  },
+  {
+    title: 'Prohibición de mensajes privados no consentidos',
+    detail: 'Compartir un espacio oficial en WhatsApp no implica consentimiento para escribir por privado, enviar material íntimo ni hacer propuestas sexuales.',
+  },
+  {
+    title: 'Reserva fuera de línea',
+    detail: 'Está prohibido capturar pantallas, reenviar mensajes o divulgar nombres, teléfonos e identidades de participantes fuera de la comunidad.',
   },
 ];
 
@@ -180,114 +251,311 @@ export const EXPERIENCE_SLOTS: ExperienceSlot[] = [
   {
     id: 'slot-gastronomia',
     origin: 'partner',
-    originLabel: 'Experiencia de partner',
-    category: 'Gastronomía & vino',
-    title: 'Mesas privadas y catas sensoriales',
+    originLabel: 'Proveedor externo',
+    category: 'Gastronomía & sensorial',
+    title: 'Mesas privadas y experiencias sensoriales',
     summary:
-      'En etapa de vinculación con restaurantes, bares de vino y chefs independientes que compartan nuestro respeto por el hedonismo adulto.',
-    status: 'Próximamente · Sin fechas confirmadas',
-    imageSrc: asset('/assets/editorial/hedonismo-mesa.webp'),
-    imageAlt: 'Detalle de vino naranja, aceitunas y pan artesanal sobre madera cálida',
+      'Cuando se formalicen acuerdos con terceros, THE CIRCLE podrá difundir actividades gastronómicas y sensoriales organizadas y operadas íntegramente por proveedores externos.',
+    status: 'En exploración · Sin eventos publicados',
+    imageSrc: asset('/assets/editorial/exp-gastronomia.webp'),
+    imageAlt: 'Mesa sensorial con vino naranja, higos, pan artesanal y velas de cera en luz cálida',
+    plateBg: '#24211F',
+    plateAccent: '#E86348',
+  },
+  {
+    id: 'slot-talleres',
+    origin: 'partner',
+    originLabel: 'Proveedor externo',
+    category: 'Formación · Shibari & BDSM',
+    title: 'Talleres de técnica, cuidado y acuerdos',
+    summary:
+      'Espacios formativos impartidos por facilitadores independientes. THE CIRCLE difunde la oportunidad entre miembros sin atribuirse su organización ni prometer certificación externa.',
+    status: 'Convocatoria de alianzas abierta',
+    imageAlt: 'Lámina editorial sobre formación y talleres de terceros',
+    plateBg: '#BC470A',
+    plateAccent: '#FAF4E1',
   },
   {
     id: 'slot-naturalismo',
     origin: 'partner',
-    originLabel: 'Experiencia de partner',
-    category: 'Bienestar & costa',
-    title: 'Encuentros de naturalismo y descanso',
+    originLabel: 'Proveedor externo',
+    category: 'Naturalismo & bienestar',
+    title: 'Espacios al aire libre y descanso',
     summary:
-      'Buscamos alianzas con anfitriones de espacios al aire libre, termas y casas costeras compatibles con la privacidad y el respeto corporal.',
-    status: 'Convocatoria de partners abierta',
-    imageSrc: asset('/assets/editorial/costa-cobalto.webp'),
-    imageAlt: 'Horizonte del Pacífico azul cobalto sobre dunas claras',
-  },
-  {
-    id: 'slot-estetica',
-    origin: 'partner',
-    originLabel: 'Experiencia de partner',
-    category: 'Cultura & estética',
-    title: 'Talleres de tacto, foto y expresión',
-    summary:
-      'Espacios curados por terceros —fotógrafos, artistas y facilitadores— presentados siempre con autoría y responsabilidad de cada partner.',
-    status: 'En evaluación · Sin reservas activas',
-    imageSrc: asset('/assets/editorial/cultura-seda.webp'),
-    imageAlt: 'Pliegues de seda marfil sobre muro terracota bajo luz cálida',
+      'Posibles vínculos futuros con anfitriones externos compatibles con la privacidad adulta. Cada proveedor mantiene la responsabilidad directa sobre su recinto y condiciones.',
+    status: 'Etapa previa · Sin reservas activas',
+    imageAlt: 'Lámina editorial cobalto sobre espacios de naturalismo',
+    plateBg: '#00388B',
+    plateAccent: '#FAF4E1',
   },
   {
     id: 'slot-comunidad',
     origin: 'propia',
     originLabel: 'Actividad THE CIRCLE',
-    category: 'Comunidad · Etapa futura',
-    title: 'Encuentros propios de la comunidad',
+    category: 'Comunidad · Etapa posterior',
+    title: 'Encuentros sociales propios de la comunidad',
     summary:
-      'Una vez consolidada la base de miembros y acuerdos de convivencia, THE CIRCLE podrá organizar instancias propias diseñadas desde adentro.',
-    status: 'Etapa posterior · En construcción',
-    imageSrc: asset('/assets/editorial/santiago-velas.webp'),
-    imageAlt: 'Velas encendidas junto a ventanal abierto hacia la cordillera al atardecer en Santiago',
+      'Una vez consolidada la base de miembros y el funcionamiento cotidiano, THE CIRCLE podrá convocar reuniones sociales propias pensadas desde las necesidades reales del grupo.',
+    status: 'Etapa futura · En preparación',
+    imageAlt: 'Lámina editorial carbón sobre futuros encuentros de THE CIRCLE',
+    plateBg: '#1A1A1A',
+    plateAccent: '#F06848',
   },
 ];
 
-export const ESSAYS: EssayItem[] = [
+export const BLOG_CATEGORIES: BlogCategory[] = [
+  'Consentimiento',
+  'Sexualidad',
+  'Exploración',
+  'Cultura',
+  'Comunidad',
+  'Experiencias',
+];
+
+export const BLOG_POSTS: BlogPost[] = [
   {
-    id: 'consentimiento-como-deseo',
-    category: 'Educación sexual',
+    slug: 'consentimiento-base-del-placer',
     index: '01',
-    title: 'El consentimiento como deseo, no como trámite',
+    category: 'Consentimiento',
+    title: 'El consentimiento no es una formalidad: es la base del placer compartido.',
     excerpt:
-      'Por qué nombrar lo que queremos —y lo que no— enciende la complicidad en lugar de enfriarla.',
-    readingTime: '4 min',
-    imageSrc: asset('/assets/editorial/cultura-manos.webp'),
-    imageAlt: 'Manos y antebrazos diversos entrelazados suavemente sobre sábanas de lino marfil',
-    accent: '#E86348',
-    paragraphs: [
-      'Durante demasiado tiempo se habló del consentimiento como si fuera un formulario legal al pie de un momento íntimo. En la práctica adulta ocurre lo contrario: escuchar con atención y preguntar sin ansiedad multiplica el placer.',
-      'En una comunidad diversa —donde conviven curiosidades de swinging, naturalismo, fetichismos o exploración social— la claridad es hospitalidad. Nadie tiene que adivinar límites ni fingir comodidad para encajar.',
-      'El respeto real incluye celebrar un sí entusiasta con la misma naturalidad con que se recibe un no sin explicaciones. Cuando ambas respuestas tienen el mismo valor, el juego se vuelve verdaderamente libre.',
+      'Por qué conversar límites, deseos y cambios de opinión construye confianza real y vuelve más libre cualquier encuentro adulto.',
+    readingTime: '5 min',
+    coverBg: '#E86348',
+    coverInk: '#FAF4E1',
+    coverAccent: '#1A1A1A',
+    coverMotif: 'rings',
+    coverAlt: 'Portada editorial coral y marfil sobre consentimiento y placer compartido',
+    intro:
+      'Durante años se redujo el consentimiento a una idea burocrática, casi como un permiso frío que interrumpe el deseo. En la experiencia adulta real ocurre lo contrario: cuando las personas saben qué quieren, qué prefieren evitar y cómo comunicarlo, la tensión innecesaria desaparece y el disfrute gana profundidad.',
+    sections: [
+      {
+        heading: 'Nombrar el deseo y el límite en el mismo idioma',
+        paragraphs: [
+          'En una comunidad donde conviven intereses diversos —desde encuentros sociales hasta prácticas de BDSM, swinging o naturalismo—, nadie debería tener que adivinar qué está permitido. Preguntar con naturalidad evita malentendidos y demuestra respeto por la otra persona.',
+          'El consentimiento no es solo decir que sí a una propuesta amplia; también consiste en conversar ritmos, contextos, privacidad y expectativas antes de dar un paso.',
+        ],
+      },
+      {
+        heading: 'Reversible, específico y sin presión',
+        paragraphs: [
+          'Un acuerdo válido siempre puede revisarse. Cambiar de opinión a mitad de una conversación o de un encuentro no es una falta de palabra, sino un ejercicio básico de autonomía personal.',
+          'Del mismo modo, recibir un "no" o una pausa con serenidad —sin exigir justificaciones ni hacer sentir culpable a quien lo expresa— es lo que diferencia a una comunidad madura de un espacio hostil.',
+        ],
+      },
+      {
+        heading: 'Cómo se traduce en THE CIRCLE',
+        paragraphs: [
+          'En nuestra comunidad, ser admitido o compartir un espacio de diálogo no equivale a consentir mensajes privados, invitaciones ni propuestas sexuales. Cada interacción requiere apertura mutua explícita.',
+        ],
+      },
     ],
+    closingNote:
+      'Texto editorial informativo de THE CIRCLE. No sustituye asesoría legal ni clínica.',
   },
   {
-    id: 'cuerpo-sin-molde',
-    category: 'Naturalismo',
+    slug: 'diversidad-sexualidad-adulta',
     index: '02',
-    title: 'Desarmar la mirada: habitar el cuerpo real',
+    category: 'Sexualidad',
+    title: 'Más allá de los prejuicios: la diversidad de la sexualidad adulta.',
     excerpt:
-      'El alivio silencioso de compartir espacio con personas que no persiguen la simetría de una vitrina.',
-    readingTime: '3 min',
-    imageSrc: asset('/assets/editorial/nudismo-editorial.webp'),
-    imageAlt: 'Persona descansando libremente en las dunas frente al mar cobalto',
-    accent: '#00388B',
-    paragraphs: [
-      'La cultura visual contemporánea suele vender erotismo con un único molde corporal. Sin embargo, el deseo vivo se reconoce en las marcas, los ritmos, las risas y las diferencias reales de cada persona.',
-      'El naturalismo —más allá de quitarse la ropa— propone suspender el juicio estético. Al mirar y ser visto sin armadura, el cuerpo deja de ser un examen y vuelve a ser un territorio de sensibilidad.',
-      'THE CIRCLE nace precisamente para dar espacio a esa diversidad: cuerpos distintos, edades adultas plurales y maneras propias de expresar sensualidad sin pedir permiso.',
+      'Por qué no existe una única manera válida de vivir el deseo, el cuerpo ni los vínculos entre personas adultas.',
+    readingTime: '5 min',
+    coverBg: '#1A1A1A',
+    coverInk: '#F0E8D8',
+    coverAccent: '#E86348',
+    coverMotif: 'orbit',
+    coverAlt: 'Portada editorial carbón y coral sobre diversidad de la sexualidad adulta',
+    intro:
+      'La conversación pública sobre sexualidad suele oscilar entre dos extremos igualmente pobres: el silencio moralizante o la reducción comercial a un único estándar de cuerpo, edad y vínculo. Frente a eso, la vida adulta real es mucho más amplia y matizada.',
+    sections: [
+      {
+        heading: 'Deseos distintos, misma dignidad',
+        paragraphs: [
+          'Hay quienes buscan conexión emocional profunda, quienes disfrutan explorar dinámicas en pareja o en grupo, quienes encuentran calma en el naturismo y quienes sienten curiosidad por prácticas sensoriales o estéticas específicas.',
+          'Reconocer esa pluralidad no significa obligar a nadie a experimentar todo, sino aceptar que el deseo adulto tiene múltiples formas legítimas cuando existe acuerdo libre entre participantes.',
+        ],
+      },
+      {
+        heading: 'Cuerpos reales fuera de la vitrina',
+        paragraphs: [
+          'Buena parte de la ansiedad al conocer personas nace de compararse con modelos irreales. Una comunidad saludable no exige simetría ni juventud eterna: valora la presencia, el cuidado mutuo y la honestidad con uno mismo.',
+        ],
+      },
+      {
+        heading: 'Curiosidad sin imposiciones',
+        paragraphs: [
+          'En THE CIRCLE entendemos la educación y el intercambio respetuoso como herramientas para desmontar estigmas. Hablar de sexualidad con claridad permite elegir mejor y acompañar el propio ritmo.',
+        ],
+      },
     ],
+    closingNote:
+      'Contenido cultural y educativo de THE CIRCLE orientado a reflexión comunitaria.',
   },
   {
-    id: 'mapa-sensorial',
-    category: 'Hedonismo & cultura',
+    slug: 'bdsm-curiosidad-responsabilidad',
     index: '03',
-    title: 'Del tacto a la mesa: el placer como conversación',
+    category: 'Exploración',
+    title: 'BDSM: curiosidad, comunicación y responsabilidad.',
     excerpt:
-      'El sexo no vive aislado en un cuarto oscuro; dialoga con el vino, la arquitectura, la luz y el silencio.',
-    readingTime: '4 min',
-    imageSrc: asset('/assets/editorial/fetichismos-editorial.webp'),
-    imageAlt: 'Seda marfil, guante de cuero carbón y cerámica iluminados con sombras marcadas sobre terracota',
-    accent: '#BC470A',
-    paragraphs: [
-      'Algunas personas reducen el hedonismo a un impulso fugaz. Nosotros lo entendemos como una atención refinada hacia lo que nos hace sentir despiertos: una textura inesperada, un buen pan partido con las manos, una charla honesta a medianoche.',
-      'Por eso la comunidad no separa lo erótico de lo cultural. Una sobremesa larga puede ser tan eléctrica como una fantasía compartida, porque ambas nacen del mismo ingrediente: presencia real.',
-      'Este archivo editorial crecerá junto a la comunidad con aportes sobre sexualidad, bienestar, estética, gastronomía y cuidado colectivo.',
+      'Una introducción clara a los conceptos esenciales, la negociación previa y el valor de la formación antes de practicar.',
+    readingTime: '6 min',
+    coverBg: '#BC470A',
+    coverInk: '#FAF4E1',
+    coverAccent: '#1A1A1A',
+    coverMotif: 'grid',
+    coverAlt: 'Portada editorial naranja quemado sobre BDSM, acuerdos y responsabilidad',
+    intro:
+      'El interés por el BDSM —que abarca dinámicas de intercambio de poder, juegos sensoriales, ataduras como el shibari y distintas formas de exploración consensuada— suele despertar tanta curiosidad como dudas. Acercarse con seriedad empieza por entender que la estética nunca reemplaza al cuidado.',
+    sections: [
+      {
+        heading: 'Negociación previa y palabras de seguridad',
+        paragraphs: [
+          'Antes de cualquier práctica, las personas involucradas acuerdan qué les interesa explorar, cuáles son sus límites duros (lo que queda completamente fuera) y qué señales usarán para pausar o detener la actividad de inmediato.',
+          'Esta conversación previa no quita intensidad al encuentro; al contrario, crea el marco de confianza necesario para relajarse dentro de la dinámica.',
+        ],
+      },
+      {
+        heading: 'Formación técnica y cuidado físico',
+        paragraphs: [
+          'Prácticas como el shibari o el uso de elementos de impacto o sujeción requieren conocimiento anatómico básico y técnica responsable para evitar lesiones nerviosas o circulatorias.',
+          'Por eso es recomendable formarse con fuentes serias, talleres presenciales responsables y práctica gradual, sin improvisar sobre la base de imágenes aisladas.',
+        ],
+      },
+      {
+        heading: 'El cuidado posterior',
+        paragraphs: [
+          'Después de una sesión intensa, muchas personas valoran un espacio tranquilo para hidratarse, conversar y volver gradualmente a la cotidianidad. Escuchar cómo se siente cada participante forma parte esencial de la responsabilidad.',
+        ],
+      },
     ],
+    closingNote:
+      'Artículo introductorio con fines informativos. Ante dudas físicas o de salud, consulta siempre a profesionales capacitados.',
+  },
+  {
+    slug: 'fetichismos-y-deseos',
+    index: '04',
+    category: 'Cultura',
+    title: 'Fetichismos y deseos: cómo hablar de lo que nos interesa sin sentirnos juzgados.',
+    excerpt:
+      'Claves prácticas para expresar fantasías y afinidades específicas con honestidad, tacto y respeto por los tiempos de cada persona.',
+    readingTime: '5 min',
+    coverBg: '#24211F',
+    coverInk: '#F0E8D8',
+    coverAccent: '#D05010',
+    coverMotif: 'arch',
+    coverAlt: 'Portada editorial carbón cálido sobre fetichismos y conversación honesta',
+    intro:
+      'Muchas personas adultas pasan años guardando en silencio intereses estéticos, sensoriales o eróticos por temor al rechazo o a la burla. Sin embargo, poder nombrar aquello que nos despierta curiosidad es el primer paso para vivirlo de manera sana y compartida.',
+    sections: [
+      {
+        heading: 'Separar fantasía de imposición',
+        paragraphs: [
+          'Tener un fetiche o una fantasía particular no es un defecto ni una obligación para la otra persona. Expresarlo con claridad implica aceptar de antemano que la otra parte puede sentir curiosidad, necesitar más información o simplemente no compartir ese interés.',
+        ],
+      },
+      {
+        heading: 'Elegir el momento y el contexto adecuados',
+        paragraphs: [
+          'No es lo mismo conversar sobre gustos en una charla relajada fuera de la cama que lanzar una exigencia en medio de un encuentro. Hablar en un contexto tranquilo permite hacer preguntas y construir acuerdos sin incomodidad.',
+        ],
+      },
+      {
+        heading: 'Respeto por la privacidad ajena',
+        paragraphs: [
+          'Cuando alguien confía un deseo personal, esa información le pertenece. En una comunidad adulta de confianza, escuchar sin juzgar y guardar reserva es parte elemental de la convivencia.',
+        ],
+      },
+    ],
+    closingNote:
+      'Reflexión editorial de THE CIRCLE sobre comunicación adulta y respeto mutuo.',
+  },
+  {
+    slug: 'nudismo-y-naturismo',
+    index: '05',
+    category: 'Experiencias',
+    title: 'Nudismo y naturismo: cuerpo, libertad y convivencia.',
+    excerpt:
+      'Qué distingue ambas prácticas, por qué no equivalen a disponibilidad sexual y cómo funcionan las normas de respeto en cada espacio.',
+    readingTime: '5 min',
+    coverBg: '#00388B',
+    coverInk: '#FAF4E1',
+    coverAccent: '#E86348',
+    coverMotif: 'horizon',
+    coverAlt: 'Portada editorial azul cobalto sobre nudismo, naturismo y convivencia',
+    intro:
+      'Aunque suelen usarse como sinónimos en el lenguaje cotidiano, nudismo y naturismo tienen matices importantes. Comprenderlos ayuda a evitar confusiones y a participar con respeto en espacios donde la desnudez es sinónimo de libertad y bienestar, no de invitación sexual.',
+    sections: [
+      {
+        heading: 'Matices entre nudismo y naturismo',
+        paragraphs: [
+          'El nudismo se refiere principalmente a la práctica de estar sin ropa en entornos privados o habilitados para ello. El naturismo, además, suele vincular esa desnudez con una filosofía de respeto por la naturaleza, el bienestar corporal y la igualdad social sin distinciones de vestimenta.',
+        ],
+      },
+      {
+        heading: 'Desnudez no significa consentimiento',
+        paragraphs: [
+          'Esta es una regla central en cualquier entorno naturista serio: que una persona esté desnuda no autoriza miradas invasivas, comentarios sobre su cuerpo, fotografías ni acercamientos sexuales.',
+          'La comodidad colectiva depende de que cada participante sienta que su cuerpo es tratado con absoluta naturalidad y discreción.',
+        ],
+      },
+      {
+        heading: 'Higiene, toalla y normas del anfitrión',
+        paragraphs: [
+          'Cuando se asiste a espacios organizados por terceros o anfitriones externos, cada lugar define reglas concretas —como el uso obligatorio de toalla al sentarse o la prohibición total de cámaras— que deben respetarse sin excepción.',
+        ],
+      },
+    ],
+    closingNote:
+      'Guía cultural general de THE CIRCLE. Consulta siempre las reglas específicas de cada espacio o proveedor.',
+  },
+  {
+    slug: 'comunidad-adulta-sin-presion',
+    index: '06',
+    category: 'Comunidad',
+    title: 'Conocer personas sin presión: cómo construir una comunidad adulta de confianza.',
+    excerpt:
+      'Por qué bajar la ansiedad del resultado inmediato permite crear vínculos más genuinos, seguros y duraderos entre adultos.',
+    readingTime: '5 min',
+    coverBg: '#FBF3EA',
+    coverInk: '#1A1A1A',
+    coverAccent: '#BC470A',
+    coverMotif: 'waves',
+    coverAlt: 'Portada editorial marfil y naranja quemado sobre comunidad adulta sin presión',
+    intro:
+      'Gran parte de las plataformas digitales actuales están diseñadas para acelerar el descarte: perfiles rápidos, promesas implícitas de encuentro inmediato y frustración cuando las expectativas no coinciden. Construir una comunidad adulta funciona bajo una lógica distinta.',
+    sections: [
+      {
+        heading: 'Expectativas realistas desde el primer día',
+        paragraphs: [
+          'Entrar a una comunidad curada no es adquirir un servicio de citas ni una garantía de acceso sexual. Es sumarse a un espacio donde las personas comparten afinidades, conversan, aprenden y, cuando hay sintonía mutua, deciden conocerse.',
+        ],
+      },
+      {
+        heading: 'El valor de los encuentros sociales previos',
+        paragraphs: [
+          'Compartir una mesa, una charla o un evento cultural sin la presión de que "tenga que pasar algo" permite observar cómo se comporta cada quien en la vida real: si escucha, si respeta límites y si transmite confianza.',
+        ],
+      },
+      {
+        heading: 'Cuidar el espacio entre todos',
+        paragraphs: [
+          'Una comunidad solo se sostiene cuando sus integrantes cuidan la privacidad ajena, respetan los procesos de admisión y entienden que el ritmo de cada persona vale tanto como el propio.',
+        ],
+      },
+    ],
+    closingNote:
+      'Principios comunitarios de THE CIRCLE · Santiago de Chile.',
   },
 ];
 
 export const INTEREST_OPTIONS = [
   { id: 'swingers', label: 'Swingers / Parejas' },
-  { id: 'nudismo', label: 'Nudismo / Naturalismo' },
+  { id: 'nudismo', label: 'Nudismo / Naturismo' },
+  { id: 'bdsm-shibari', label: 'BDSM & Shibari' },
   { id: 'fetichismos', label: 'Fetichismos & estética' },
   { id: 'voyeurismo', label: 'Voyeurismo / Exhibicionismo' },
-  { id: 'exploracion', label: 'Exploración & hedonismo' },
-  { id: 'gastronomia', label: 'Gastronomía & vino' },
-  { id: 'cultura', label: 'Educación sexual & cultura' },
-  { id: 'partners', label: 'Soy partner / propongo experiencia' },
+  { id: 'sensoriales', label: 'Experiencias sensoriales & hedonismo' },
+  { id: 'educacion', label: 'Educación sexual & cultura' },
+  { id: 'partners', label: 'Proveedor externo / propongo experiencia' },
 ];

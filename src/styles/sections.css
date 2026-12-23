@@ -1570,3 +1570,432 @@
   flex-direction: column;
   gap: 1.2rem;
 }
+
+/* ---------- Reconstructed Sections: Editorial Plates, Convivencia, WhatsApp, Blog & Join ---------- */
+
+.editorial-plate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.25rem 1.4rem;
+}
+
+.editorial-plate-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.editorial-plate-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  border-top: 1px solid currentColor;
+  padding-top: 0.7rem;
+  opacity: 0.85;
+}
+
+/* Two-photo asymmetric mosaic for Comunidad */
+.community-mosaic-two {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 820px) {
+  .community-mosaic-two {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    align-items: end;
+  }
+}
+
+/* D. Convivencia y Privacidad */
+.coexistence {
+  background: var(--ivory);
+  color: var(--ink-on-light);
+  padding: var(--section-py) 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.coexistence-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.4rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .coexistence-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+}
+
+.coexistence-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.coexistence-caption {
+  margin: 0.9rem 0 0;
+  color: var(--charcoal-ink);
+}
+
+.coexistence-title {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  font-weight: 300;
+  line-height: 0.98;
+}
+
+.coexistence-lead {
+  margin: 1.25rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--charcoal-ink);
+  max-width: 52ch;
+}
+
+.coexistence-list {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.coexistence-item {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 0.9rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule-light);
+}
+
+.coexistence-idx {
+  color: var(--burnt);
+  padding-top: 0.2rem;
+}
+
+.coexistence-item h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.coexistence-item p {
+  margin: 0.35rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--charcoal-ink);
+}
+
+/* E. WhatsApp y Espacios Oficiales */
+.whatsapp {
+  background: var(--espresso-warm);
+  color: var(--ivory);
+  padding: var(--section-py) 0;
+}
+
+.whatsapp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.4rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .whatsapp-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  }
+}
+
+.whatsapp-title {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  font-weight: 300;
+  line-height: 0.98;
+}
+
+.whatsapp-lead {
+  margin: 1.2rem 0 0;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--ink-muted-on-dark);
+  max-width: 52ch;
+}
+
+.whatsapp-norms {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.whatsapp-norm-item {
+  padding: 1.05rem 1.2rem;
+  background: rgba(240, 232, 216, 0.05);
+  border-left: 2px solid var(--coral);
+}
+
+.whatsapp-norm-item h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--ivory);
+}
+
+.whatsapp-norm-item p {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-muted-on-dark);
+}
+
+.whatsapp-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.whatsapp-note {
+  margin-top: 1.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(240, 232, 216, 0.16);
+}
+
+.whatsapp-note p {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-muted-on-dark);
+}
+
+/* Join visual background photo & explicit rules list */
+.join-visual {
+  position: relative;
+  overflow: hidden;
+}
+
+.join-bg-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.join-bg-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.38;
+}
+
+.join-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(26, 26, 26, 0.72) 0%, rgba(26, 26, 26, 0.88) 100%);
+}
+
+.join-visual-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  height: 100%;
+}
+
+.join-rules-list {
+  margin: 1.2rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-muted-on-dark);
+  max-width: 40ch;
+}
+
+/* Blog index filter & individual article page */
+.blog-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.blog-filter-btn {
+  padding: 0.48rem 1rem;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(240, 232, 216, 0.24);
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  opacity: 0.75;
+  transition: opacity var(--t-fast), background-color var(--t-fast), border-color var(--t-fast);
+}
+
+.blog-filter-btn:hover,
+.blog-filter-btn.is-active {
+  opacity: 1;
+  background: var(--coral);
+  border-color: var(--coral);
+}
+
+.article-hero-band {
+  padding: calc(var(--nav-h) + clamp(2.5rem, 5vw, 4.5rem)) 0 clamp(3rem, 6vw, 4.5rem);
+}
+
+.article-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.85;
+  margin-bottom: 2rem;
+}
+
+.article-back-link:hover {
+  opacity: 1;
+}
+
+.article-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .article-hero-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+
+.article-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  opacity: 0.85;
+}
+
+.article-title {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.6vw, 3.8rem);
+  font-weight: 300;
+  line-height: 1.04;
+}
+
+.article-excerpt {
+  margin: 1.2rem 0 0;
+  font-size: 1.12rem;
+  line-height: 1.55;
+  opacity: 0.9;
+  max-width: 52ch;
+}
+
+.article-cover-wrap {
+  aspect-ratio: 4 / 3;
+  border: 1px solid currentColor;
+}
+
+.article-body-band {
+  background: var(--ivory);
+  color: var(--ink-on-light);
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+}
+
+.article-container {
+  max-width: 74ch;
+}
+
+.article-intro {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  line-height: 1.45;
+  color: var(--charcoal);
+}
+
+.article-section {
+  margin-top: 2.5rem;
+}
+
+.article-section h2 {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+  font-weight: 400;
+  color: var(--burnt);
+}
+
+.article-section p {
+  margin: 0 0 1.05rem;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--charcoal-ink);
+}
+
+.article-closing-note {
+  margin-top: 2.8rem;
+  padding: 1.15rem 1.35rem;
+  background: var(--ivory-soft);
+  border-left: 2px solid var(--cobalt);
+}
+
+.article-closing-note p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--charcoal-ink);
+}
+
+.article-nav {
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule-light);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.2rem;
+}
+
+@media (min-width: 720px) {
+  .article-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.article-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.2rem;
+  border: 1px solid var(--rule-light);
+  background: var(--ivory-soft);
+  transition: border-color var(--t-fast), transform var(--t-fast);
+}
+
+.article-nav-card:hover {
+  border-color: var(--burnt);
+  transform: translateY(-2px);
+}
+
+.article-nav-card.is-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.article-nav-card strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.25;
+}

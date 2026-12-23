@@ -6,10 +6,10 @@ import { BRAND_ASSETS } from '../data/circleData';
 
 const NAV_ITEMS = [
   { label: 'Universo', to: '/#universo', idx: '01' },
-  { label: 'Intereses', to: '/#intereses', idx: '02' },
-  { label: 'Comunidad', to: '/#comunidad', idx: '03' },
-  { label: 'Partners', to: '/partners', idx: '04' },
-  { label: 'Cultura', to: '/cultura', idx: '05' },
+  { label: 'Comunidad', to: '/#comunidad', idx: '02' },
+  { label: 'Convivencia', to: '/#convivencia', idx: '03' },
+  { label: 'Experiencias', to: '/partners', idx: '04' },
+  { label: 'Blog', to: '/blog', idx: '05' },
   { label: 'Área privada', to: '/miembros', idx: '06' },
 ];
 
@@ -56,7 +56,9 @@ export function Navbar() {
           <nav aria-label="Navegación principal">
             <ul className="nav-links">
               {NAV_ITEMS.map((item) => {
-                const isActive = item.to === pathname;
+                const isActive =
+                  item.to === pathname ||
+                  (item.to === '/blog' && (pathname.startsWith('/blog') || pathname === '/cultura'));
                 return (
                   <li key={item.to}>
                     <Link
@@ -73,7 +75,7 @@ export function Navbar() {
 
           <div className="nav-actions">
             <Link to="/#incorporacion" className="nav-cta" id="nav-join-cta">
-              Unirse +18
+              Ingreso +18
             </Link>
             <button
               type="button"
@@ -151,7 +153,7 @@ export function Navbar() {
                 className="btn-solid"
                 onClick={() => setMenuOpen(false)}
               >
-                Preparar solicitud +18
+                Solicitar ingreso +18
               </Link>
               <p className="label-micro" style={{ margin: 0 }}>
                 Santiago de Chile · Comunidad privada de adultos (+18)

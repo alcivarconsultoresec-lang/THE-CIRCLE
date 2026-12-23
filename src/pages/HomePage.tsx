@@ -2,25 +2,27 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { asset, BRAND_ASSETS } from '../data/circleData';
+import { BRAND_ASSETS, SECTION_PHOTOS } from '../data/circleData';
 import { RevealImage } from '../components/RevealImage';
 import { InterestShowcase } from '../components/InterestShowcase';
 import { CommunityBand } from '../components/CommunityBand';
+import { CoexistenceSection } from '../components/CoexistenceSection';
+import { WhatsAppSection } from '../components/WhatsAppSection';
 import { PartnersSection } from '../components/PartnersSection';
-import { CultureSection } from '../components/CultureSection';
+import { BlogPreviewSection } from '../components/BlogPreviewSection';
 import { JoinSection } from '../components/JoinSection';
 
 const RIBBON_WORDS = [
-  'Libertad',
-  'Placer',
-  'Swinging',
+  'Sexualidad adulta',
+  'Consentimiento',
+  'BDSM & Shibari',
   'Nudismo',
   'Fetichismos',
-  'Diversidad',
-  'Gastronomía',
-  'Consentimiento',
+  'Swinging',
   'Hedonismo',
-  'Santiago +18',
+  'Privacidad',
+  'Educación sexual',
+  'Comunidad +18',
 ];
 
 export function HomePage() {
@@ -38,12 +40,12 @@ export function HomePage() {
 
   return (
     <main>
-      {/* A. PORTADA / HERO */}
-      <section ref={heroRef} className="hero" aria-label="Portada THE CIRCLE Santiago">
+      {/* A. INICIO / HERO */}
+      <section ref={heroRef} className="hero" aria-label="Inicio THE CIRCLE">
         <motion.div className="hero-media" style={{ y: heroY, scale: heroScale }}>
           <img
-            src={asset('/assets/editorial/hero-santiago.webp')}
-            alt="Terraza contemporánea en Santiago de Chile al atardecer con cordillera de los Andes, cortinas de lino y adultos compartiendo vino"
+            src={SECTION_PHOTOS.hero}
+            alt="Terraza contemporánea en Santiago de Chile al atardecer con adultos compartiendo vino y conversación"
             className="hero-img"
             loading="eager"
             decoding="sync"
@@ -60,7 +62,7 @@ export function HomePage() {
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="hero-eyebrow-rule" aria-hidden="true" />
-              <span>Santiago de Chile · Comunidad privada +18</span>
+              <span>Comunidad adulta curada · +18 · Santiago de Chile</span>
             </motion.div>
 
             <motion.h1
@@ -70,7 +72,7 @@ export function HomePage() {
               transition={{ duration: 0.95, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             >
               THE CIRCLE
-              <span className="hero-title-italic">deseo, libertad y pertenencia</span>
+              <span className="hero-title-italic">sexualidad, placer y comunidad</span>
             </motion.h1>
           </div>
 
@@ -81,21 +83,21 @@ export function HomePage() {
             transition={{ duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             <p className="hero-sub">
-              Un punto de encuentro adulto para conectar afinidades, explorar el placer y descubrir experiencias compatibles.
+              Comunidad participativa para adultos (+18) donde el deseo, el hedonismo, la exploración y los vínculos honestos se viven con consentimiento y privacidad. Membresía inicial gratuita mediante solicitud y aprobación.
             </p>
             <div className="hero-cta-row">
               <a href="#incorporacion" className="btn-solid" id="hero-join-btn">
-                Entrar al círculo
+                Solicitar ingreso +18
               </a>
-              <a href="#intereses" className="btn-outline" id="hero-explore-btn">
-                Explorar
+              <a href="#universo" className="btn-outline" id="hero-explore-btn">
+                Cómo funciona
               </a>
             </div>
           </motion.div>
         </div>
 
         <div className="hero-scroll label-micro">
-          <span>01 — Sexualidad · Diversidad · Hedonismo</span>
+          <span>01 — Comunidad curada · Consentimiento · Autonomía</span>
           <button
             type="button"
             id="hero-scroll-cue"
@@ -103,7 +105,7 @@ export function HomePage() {
             onClick={scrollToUniverse}
             aria-label="Desplazarse hacia El Universo"
           >
-            Deslizar <ArrowDown size={14} />
+            Explorar <ArrowDown size={14} />
           </button>
         </div>
       </section>
@@ -114,8 +116,8 @@ export function HomePage() {
           <div className="universe-grid">
             <div className="universe-visual">
               <RevealImage
-                src={asset('/assets/editorial/universe-ivory.webp')}
-                alt="Manos y hombros diversos descansando sobre sábanas de lino marfil iluminadas por sol de tarde"
+                src={SECTION_PHOTOS.universe}
+                alt="Manos y hombros diversos descansando sobre lino marfil iluminado por sol cálido"
                 className="universe-main-photo"
                 parallaxOffset={28}
                 priority
@@ -144,26 +146,26 @@ export function HomePage() {
             >
               <span className="label-micro section-kicker">El universo THE CIRCLE</span>
               <h2 id="universe-heading" className="universe-heading">
-                El deseo no es
+                Por qué existe
                 <span className="serif-italic" style={{ display: 'block', color: 'var(--burnt)' }}>
-                  un tema secundario.
+                  y qué tiene cabida aquí.
                 </span>
               </h2>
               <p className="universe-lead">
-                No somos una revista de lujo, ni una discoteca, ni una vitrina pornográfica. Somos una comunidad adulta que reúne intereses compartidos alrededor de la sexualidad, el cuerpo, la mesa y el encuentro.
+                No somos una revista de lujo, ni una app de citas rápidas, ni una productora de fiestas. Existimos para ofrecer a personas adultas un entorno confiable donde hablar de sexualidad, explorar afinidades y construir conexiones reales sin prejuicios.
               </p>
               <p className="universe-note">
-                Aquí el respeto y el consentimiento no enfrían la energía: hacen posible que la libertad sea real.
+                Aquí conviven intereses como BDSM, shibari, fetichismos, nudismo y naturismo, swinging, experiencias sensoriales, educación sexual y encuentros sociales —siempre bajo consentimiento, respeto y autonomía personal.
               </p>
 
-              <div className="universe-pillars" aria-label="Dimensiones del universo">
-                <span className="universe-pillar">Libertad</span>
+              <div className="universe-pillars" aria-label="Ejes de THE CIRCLE">
+                <span className="universe-pillar">BDSM & Shibari</span>
                 <span className="universe-pillar">·</span>
-                <span className="universe-pillar">Complicidad</span>
+                <span className="universe-pillar">Nudismo & Naturismo</span>
                 <span className="universe-pillar">·</span>
-                <span className="universe-pillar">Diversidad</span>
+                <span className="universe-pillar">Fetichismos</span>
                 <span className="universe-pillar">·</span>
-                <span className="universe-pillar">Consentimiento</span>
+                <span className="universe-pillar">Educación sexual</span>
               </div>
 
               <div style={{ paddingTop: '0.4rem' }}>
@@ -188,19 +190,25 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* C. INTERESES Y EXPLORACIÓN (5 Subgrupos con paletas originales) */}
+      {/* B2. INTERESES Y EXPLORACIÓN */}
       <InterestShowcase />
 
-      {/* D. COMUNIDAD */}
+      {/* C. COMUNIDAD */}
       <CommunityBand />
 
-      {/* E. EXPERIENCIAS Y PARTNERS (Modelo honesto en dos etapas) */}
+      {/* D. CONVIVENCIA Y PRIVACIDAD */}
+      <CoexistenceSection />
+
+      {/* E. WHATSAPP Y ESPACIOS DE DIÁLOGO */}
+      <WhatsAppSection />
+
+      {/* F. EXPERIENCIAS Y PROVEEDORES EXTERNOS */}
       <PartnersSection compact />
 
-      {/* F. CULTURA Y CONTENIDO */}
-      <CultureSection />
+      {/* G. BLOG EDITORIAL */}
+      <BlogPreviewSection />
 
-      {/* G. INCORPORACIÓN (+18, ficha local honesta) */}
+      {/* H. INCORPORACIÓN (+18) */}
       <JoinSection />
     </main>
   );

@@ -22,37 +22,38 @@ export function Footer() {
               </span>
             </div>
             <p style={{ margin: 0, color: 'var(--ink-muted-on-dark)', fontSize: '0.93rem', lineHeight: 1.55 }}>
-              Comunidad privada de adultos (+18) nacida en Santiago de Chile. Libertad, deseo, diversidad y cultura del consentimiento.
+              Comunidad adulta (+18), curada y participativa nacida en Santiago de Chile. Sexualidad, placer, consentimiento, privacidad y conexiones humanas.
             </p>
             <span className="label-micro" style={{ color: 'var(--coral-soft)' }}>
-              Santiago · Chile · +18
+              Membresía inicial gratuita · Solo +18
             </span>
           </div>
 
           <div>
-            <h3 className="label-micro footer-col-title">Explorar</h3>
+            <h3 className="label-micro footer-col-title">Comunidad</h3>
             <ul className="footer-list">
               <li><Link to="/#universo">El universo</Link></li>
-              <li><Link to="/#intereses">Intereses y subgrupos</Link></li>
               <li><Link to="/#comunidad">Comunidad</Link></li>
+              <li><Link to="/#convivencia">Convivencia y privacidad</Link></li>
+              <li><Link to="/#whatsapp">Espacios WhatsApp</Link></li>
               <li><Link to="/manifiesto">Manifiesto e identidad</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="label-micro footer-col-title">Estructura</h3>
+            <h3 className="label-micro footer-col-title">Contenido y acceso</h3>
             <ul className="footer-list">
-              <li><Link to="/partners">Experiencias y partners</Link></li>
-              <li><Link to="/cultura">Cultura y ensayos</Link></li>
-              <li><Link to="/#incorporacion">Preparar solicitud</Link></li>
-              <li><Link to="/miembros">Área privada (próximamente)</Link></li>
+              <li><Link to="/blog">Blog editorial (6 artículos)</Link></li>
+              <li><Link to="/partners">Experiencias y proveedores</Link></li>
+              <li><Link to="/#incorporacion">Incorporación y admisión</Link></li>
+              <li><Link to="/miembros">Área privada (en preparación)</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="label-micro footer-col-title">Transparencia</h3>
+            <h3 className="label-micro footer-col-title">Principios</h3>
             <p style={{ margin: '0 0 1.2rem', fontSize: '0.88rem', color: 'var(--ink-muted-on-dark)', lineHeight: 1.55 }}>
-              Etapa 01: organización de la comunidad. No somos propietarios de recintos ni atribuimos como propios eventos de terceros.
+              No vendemos ni entregamos bases de datos. Las actividades de terceros pertenecen a sus respectivos proveedores externos y la admisión no garantiza contacto ni acceso particular.
             </p>
             <button
               type="button"
@@ -67,8 +68,8 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} THE CIRCLE · Santiago de Chile. Solo mayores de 18 años.</span>
-          <span>Las experiencias de terceros pertenecen a sus respectivos partners.</span>
+          <span>© {new Date().getFullYear()} THE CIRCLE · Santiago de Chile. Exclusivo mayores de 18 años.</span>
+          <span>Privacidad, consentimiento y autonomía en cada espacio.</span>
         </div>
       </div>
     </footer>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { EXPERIENCE_SLOTS } from '../data/circleData';
+import { EditorialPlate } from './EditorialPlate';
 
 type OriginFilter = 'todas' | 'partner' | 'propia';
 
@@ -23,11 +24,11 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
       <div className="container">
         <div className="partners-head">
           <div>
-            <span className="label-micro section-kicker">Experiencias & partners</span>
+            <span className="label-micro section-kicker">Experiencias y proveedores externos</span>
             <h2 id="partners-heading" className="partners-title">
               Primero la comunidad.
               <span className="serif-italic" style={{ display: 'block', color: 'var(--cobalt)' }}>
-                Después el acceso compartido.
+                Después el puente con terceros.
               </span>
             </h2>
           </div>
@@ -35,11 +36,11 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
           <div className="partners-model-box">
             <div className="model-stage-line">
               <strong>Etapa 01</strong>
-              <span>Construimos y organizamos la comunidad en Santiago de Chile. No operamos locales ni vendemos entradas hoy.</span>
+              <span>Consolidamos la comunidad y sus normas de convivencia. Hoy no operamos recintos propios ni vendemos entradas.</span>
             </div>
             <div className="model-stage-line">
               <strong>Etapa 02</strong>
-              <span>Facilitaremos el descubrimiento de actividades de <em>partners externos</em>, distinguiendo siempre quién las organiza.</span>
+              <span>Conectaremos a miembros con actividades de <em>proveedores externos</em>, dejando siempre clara su autoría y responsabilidad independiente.</span>
             </div>
           </div>
         </div>
@@ -49,7 +50,7 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
             {(
               [
                 { id: 'todas', label: 'Todas las líneas' },
-                { id: 'partner', label: 'Experiencias de partners' },
+                { id: 'partner', label: 'Proveedores externos' },
                 { id: 'propia', label: 'Actividades THE CIRCLE' },
               ] as const
             ).map((tab) => (
@@ -87,12 +88,23 @@ export function PartnersSection({ compact = false }: PartnersSectionProps) {
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="exp-media">
-                  <img
-                    src={slot.imageSrc}
-                    alt={slot.imageAlt}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {slot.imageSrc ? (
+                    <img
+                      src={slot.imageSrc}
+                      alt={slot.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <EditorialPlate
+                      index={slot.origin === 'partner' ? 'EXT' : 'TC'}
+                      label={slot.category}
+                      bg={slot.plateBg}
+                      ink="#FAF4E1"
+                      accent={slot.plateAccent}
+                      motif={slot.origin === 'partner' ? 'arch' : 'orbit'}
+                    />
+                  )}
                   <span
                     className={`exp-tag ${slot.origin === 'partner' ? 'is-partner' : 'is-propia'}`}
                   >

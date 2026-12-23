@@ -7,6 +7,7 @@ import type { Swiper as SwiperInstance } from 'swiper';
 import 'swiper/css';
 import 'swiper/css/effect-creative';
 import { SUBGROUP_DIMENSIONS } from '../data/circleData';
+import { EditorialPlate } from './EditorialPlate';
 
 export function InterestShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -110,12 +111,23 @@ export function InterestShowcase() {
               {SUBGROUP_DIMENSIONS.map((dim, idx) => (
                 <SwiperSlide key={dim.id}>
                   <div className="interest-slide-media">
-                    <img
-                      src={dim.photoSrc}
-                      alt={dim.photoAlt}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                    />
+                    {dim.photoSrc ? (
+                      <img
+                        src={dim.photoSrc}
+                        alt={dim.photoAlt}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    ) : (
+                      <EditorialPlate
+                        index={dim.index}
+                        label={dim.title}
+                        bg={dim.surface === '#1A1A1A' ? '#24211F' : '#1A1A1A'}
+                        ink="#FAF4E1"
+                        accent={dim.id === 'voyeurismo' ? '#E86348' : '#F06848'}
+                        motif={dim.id === 'voyeurismo' ? 'arch' : 'orbit'}
+                      />
+                    )}
                   </div>
                 </SwiperSlide>
               ))}
