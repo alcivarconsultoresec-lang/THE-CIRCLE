@@ -363,11 +363,96 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, reacted: true });
     }
 
+    if (action === 'stories' && req.method === 'GET') {
+      const found = await list({ prefix: 'community/stories/', limit: 500 });
+      const stories = (await Promise.all(found.blobs.map(async blob => ({ blob, value: await readBlob(blob) }))))
+        .filter(({value}) => value.expiresAt > Date.now() && value.status !== 'hidden' && value.authorId !== member.id ? true : value.expiresAt > Date.now() && value.status !== 'hidden')
+        .map(({value}) => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
+      stories.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { stories });
+    }
+
+    if (action === 'story' && req.method === 'POST') {
+      const body = cleanText(req.body?.body, 420);
+      const mime = cleanText(req.body?.mime, 40);
+      const encoded = cleanText(req.body?.data, 2_200_000);
+      let mediaId = null;
+      if (encoded) {
+        if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
+        const bytes = Buffer.from(encoded,'base64');
+        if (!bytes.length || bytes.length > 1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
+        mediaId = randomUUID();
+        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+      }
+      if (!body && !mediaId) return json(res,400,{error:'Añade un texto o una imagen a tu historia.'});
+      const story = {id:randomUUID(),authorId:member.id,authorAlias:member.alias,body,mediaId,createdAt:new Date().toISOString(),expiresAt:Date.now()+86400000,status:'active'};
+      await write('community/stories/'+story.id+'.json',story);
+      return json(res,201,{ok:true,story:{...story}});
+    }
+
+    if (action === 'media' && req.method === 'GET') {
+      const mediaId = cleanText(req.query?.id,64);
+      if (!/^[0-9a-f-]{36}$/i.test(mediaId)) return res.status(404).end();
+      const postId = cleanText(req.query?.postId,64);
+      const storyId = cleanText(req.query?.storyId,64);
+      let allowed = false;
+      if (postId) { const post = await readPath('community/posts/'+postId+'.json'); allowed = Boolean(post && !post.value.hidden && post.value.mediaId===mediaId); }
+      if (storyId) { const story = await readPath('community/stories/'+storyId+'.json'); allowed = Boolean(story && story.value.expiresAt>Date.now() && story.value.mediaId===mediaId); }
+      if (!allowed) return res.status(404).end();
+      const found = await list({prefix:'community/media/'+mediaId,limit:1});
+      const blob = found.blobs.find(x=>x.pathname==='community/media/'+mediaId);
+      if (!blob) return res.status(404).end();
+      const response=await fetch(blob.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});
+      if (!response.ok) return res.status(404).end();
+      res.setHeader('Content-Type',response.headers.get('content-type')||'image/jpeg');
+      res.setHeader('Cache-Control','private, no-store');
+      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
+    }
+
+    if (action === 'inbox' && req.method === 'GET') {
+      const found=await list({prefix:'community/messages/',limit:1000});
+      const all=(await Promise.all(found.blobs.map(readBlob))).filter(m=>m.fromId===member.id||m.toId===member.id);
+      const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
+      const threads=new Map();
+      for (const message of all) {
+        const otherId=message.fromId===member.id?message.toId:message.fromId;
+        if (blocked.has(otherId)) continue;
+        const current=threads.get(otherId)||{memberId:otherId,alias:message.fromId===member.id?message.toAlias:message.fromAlias,messages:[]};
+        current.messages.push({id:message.id,fromId:message.fromId,toId:message.toId,body:message.body,createdAt:message.createdAt});
+        threads.set(otherId,current);
+      }
+      const result=[...threads.values()].map(t=>({...t,messages:t.messages.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(-50)})).sort((a,b)=>(b.messages.at(-1)?.createdAt||'').localeCompare(a.messages.at(-1)?.createdAt||''));
+      return json(res,200,{threads:result});
+    }
+
+    if (action === 'message' && req.method === 'POST') {
+      const toId=cleanText(req.body?.toId,64);
+      const body=cleanText(req.body?.body,1200);
+      if (!/^[0-9a-f-]{36}$/i.test(toId)||toId===member.id||body.length<1) return json(res,400,{error:'Destinatario o mensaje no válido.'});
+      const target=await readPath('community/members/'+toId+'.json');
+      if (!target||target.value.status!=='active') return json(res,404,{error:'Esta persona no está disponible.'});
+      const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
+      if(blocked.has(toId)||(Array.isArray(target.value.blockedMemberIds)&&target.value.blockedMemberIds.includes(member.id))) return json(res,403,{error:'No puedes enviar mensajes a esta persona.'});
+      const msg={id:randomUUID(),fromId:member.id,toId,fromAlias:member.alias,toAlias:target.value.alias,body,createdAt:new Date().toISOString()};
+      await write('community/messages/'+msg.id+'.json',msg);
+      return json(res,201,{ok:true,message:{id:msg.id,fromId:msg.fromId,toId:msg.toId,body:msg.body,createdAt:msg.createdAt}});
+    }
+
     if (action === 'post' && req.method === 'POST') {
       const body = cleanText(req.body?.body, MAX_POST);
       const category = cleanText(req.body?.category, 32);
-      if (body.length < 2 || !CATEGORIES.has(category)) return json(res, 400, { error: 'Escribe una publicación y selecciona una categoría.' });
-      const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, createdAt: new Date().toISOString() };
+      const mime = cleanText(req.body?.mime, 40);
+      const encoded = cleanText(req.body?.data, 2_200_000);
+      let mediaId = null;
+      if (encoded) {
+        if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
+        const bytes=Buffer.from(encoded,'base64');
+        if (!bytes.length||bytes.length>1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
+        mediaId=randomUUID();
+        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+      }
+      if ((!body||body.length<2) && !mediaId || !CATEGORIES.has(category)) return json(res, 400, { error: 'Escribe una publicación o añade una imagen y selecciona una categoría.' });
+      const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
       await write('community/posts/' + post.id + '.json', post);
       return json(res, 201, { ok: true, post });
     }
