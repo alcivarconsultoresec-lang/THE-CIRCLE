@@ -1,10 +1,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, Home, ImagePlus, LockKeyhole, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { ArrowRight, Compass, Heart, Home, ImagePlus, LockKeyhole, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
-type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };
+type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
 type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type BlockedSummary = { id: string; alias: string; city: string };
 
@@ -134,6 +134,12 @@ export function MembersPage() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo publicar.'); }
     finally { setBusy(false); }
   }
+  async function react(postId: string) {
+    setBusy(true); setError('');
+    try { await api('react', 'POST', { postId }); const feed = await api('feed'); setPosts(feed.posts || []); }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo actualizar la reacción.'); }
+    finally { setBusy(false); }
+  }
   async function comment(postId: string) {
     const body = (commentDrafts[postId] || '').trim(); if (!body) return;
     setBusy(true); setError('');
@@ -171,7 +177,7 @@ export function MembersPage() {
       <div className="circle-post-meta"><strong>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
       <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
       <p className="circle-post-body">{post.body}</p>
-      <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
+      <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" className={post.reactedByMe ? 'is-reacted' : ''} aria-pressed={Boolean(post.reactedByMe)} disabled={busy} onClick={() => react(post.id)}><Heart size={15} fill={post.reactedByMe ? 'currentColor' : 'none'}/> {post.reactionCount || 0}</button><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
       <div className="circle-comments">
         {post.comments.map(item => <div className="circle-comment" key={item.id}><span><strong>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)}>Denunciar</button></div>)}
         <div className="circle-comment-compose"><input value={commentDrafts[post.id] || ''} onChange={e => setCommentDrafts(old => ({ ...old, [post.id]: e.target.value }))} maxLength={600} placeholder="Responder a la conversación…"/><button type="button" onClick={() => comment(post.id)} disabled={busy || !(commentDrafts[post.id] || '').trim()} aria-label="Enviar respuesta"><Send size={16}/></button></div>
