@@ -106,9 +106,13 @@ document.querySelector('#loadReports').addEventListener('click',async()=>{
       if(report.status==='open'){
         const hide=document.createElement('button');hide.textContent='Ocultar contenido';hide.type='button';
         hide.addEventListener('click',async()=>{
-          const result=await fetch('/api/community?action=moderate',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({type:report.type,id:report.targetId,parentId:report.parentId,reportId:report.id})});
-          if(!result.ok){message.textContent='No se pudo moderar el contenido.';return;}
-          message.textContent='Contenido ocultado.';hide.disabled=true;hide.textContent='Ocultado';
+          hide.disabled=true;hide.textContent='Procesando…';
+          try{
+            const result=await fetch('/api/community?action=moderate',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({type:report.type,id:report.targetId,parentId:report.parentId,reportId:report.id})});
+            const payload=await result.json();if(!result.ok)throw new Error(payload.error||'No se pudo moderar el contenido.');
+            message.textContent='Contenido ocultado y denuncia actualizada.';hide.textContent='Ocultado';
+            document.querySelector('#loadReports').click();
+          }catch(error){message.textContent=error.message;hide.disabled=false;hide.textContent='Ocultar contenido';}
         });
         card.append(hide);
       }
