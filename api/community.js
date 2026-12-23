@@ -227,6 +227,55 @@ export default async function handler(req, res) {
     const member = await memberFor(req);
     if (!member) return json(res, 401, { error: 'Inicia sesión para acceder a la comunidad.' });
 
+    if (action === 'delete-account' && req.method === 'POST') {
+      const [credential, memberRecord] = await Promise.all([
+        readPath('community/credentials/' + member.id + '.json'),
+        readPath('community/members/' + member.id + '.json')
+      ]);
+      const [postsFound, storiesFound, messagesFound, commentsFound, reactionsFound, reportsFound] = await Promise.all([
+        list({prefix:'community/posts/',limit:1000}),
+        list({prefix:'community/stories/',limit:1000}),
+        list({prefix:'community/messages/',limit:2000}),
+        list({prefix:'community/comments/',limit:3000}),
+        list({prefix:'community/reactions/',limit:3000}),
+        list({prefix:'community/reports/',limit:1000})
+      ]);
+      const posts = await Promise.all(postsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const stories = await Promise.all(storiesFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const messages = await Promise.all(messagesFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const comments = await Promise.all(commentsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const reactions = await Promise.all(reactionsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const reports = await Promise.all(reportsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
+      const ownPostIds = new Set(posts.filter(x=>x.value.authorId===member.id).map(x=>x.value.id));
+      const ownStoryMedia = stories.filter(x=>x.value.authorId===member.id && x.value.mediaId).map(x=>x.value.mediaId);
+      const ownPostMedia = posts.filter(x=>x.value.authorId===member.id && x.value.mediaId).map(x=>x.value.mediaId);
+      const remove = new Set([
+        ...posts.filter(x=>x.value.authorId===member.id).map(x=>x.blob.url),
+        ...stories.filter(x=>x.value.authorId===member.id).map(x=>x.blob.url),
+        ...messages.filter(x=>x.value.fromId===member.id||x.value.toId===member.id).map(x=>x.blob.url),
+        ...comments.filter(x=>x.value.authorId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
+        ...reactions.filter(x=>x.value.memberId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
+        ...reports.filter(x=>x.value.reporterId===member.id).map(x=>x.blob.url),
+        ...ownPostMedia.map(id=>'community/media/'+id),
+        ...ownStoryMedia.map(id=>'community/media/'+id)
+      ]);
+      const mediaBlobs = await list({prefix:'community/media/',limit:3000});
+      for (const blob of mediaBlobs.blobs) if (remove.has(blob.pathname)) remove.add(blob.url);
+      await Promise.all([...remove].map(value=>del(value).catch(()=>{})));
+      if (credential) await del(credential.blob.url).catch(()=>{});
+      if (memberRecord?.value?.avatarPath) {
+        const avatar=await list({prefix:memberRecord.value.avatarPath,limit:1});
+        for(const blob of avatar.blobs) if(blob.pathname===memberRecord.value.avatarPath) await del(blob.url).catch(()=>{});
+      }
+      if (credential?.value?.email) {
+        const index=await readPath(emailIndexPath(credential.value.email));
+        if(index) await del(index.blob.url).catch(()=>{});
+      }
+      if (memberRecord) await del(memberRecord.blob.url).catch(()=>{});
+      clearSession(res);
+      return json(res,200,{ok:true,deleted:true});
+    }
+
     if (action === 'block' && req.method === 'POST') {
       const targetId = cleanText(req.body?.memberId, 64);
       if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === member.id) return json(res, 400, { error: 'Miembro no válido.' });
