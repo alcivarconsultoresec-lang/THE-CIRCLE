@@ -1,11 +1,13 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users, Camera, Mail, X } from 'lucide-react';
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
 type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
 type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type Story = { id:string; authorId:string; authorAlias:string; body:string; mediaId:string|null; createdAt:string; expiresAt:number };
+type Thread = { memberId:string; alias:string; messages:{id:string;fromId:string;toId:string;body:string;createdAt:string}[] };
 type BlockedSummary = { id: string; alias: string; city: string };
 
 const categories = [
@@ -51,6 +53,13 @@ export function MembersPage() {
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
+  const [stories,setStories]=useState<Story[]>([]);
+  const [threads,setThreads]=useState<Thread[]>([]);
+  const [selectedRecipient,setSelectedRecipient]=useState('');
+  const [messageDraft,setMessageDraft]=useState('');
+  const [postImage,setPostImage]=useState<{mime:string;data:string}|null>(null);
+  const [storyDraft,setStoryDraft]=useState('');
+  const [storyImage,setStoryImage]=useState<{mime:string;data:string}|null>(null);
   const [directory, setDirectory] = useState<MemberSummary[]>([]);
   const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
   const [category, setCategory] = useState('deseo');
@@ -67,10 +76,8 @@ export function MembersPage() {
     setBio(result.member.bio || '');
     setCity(result.member.city || '');
     setInterests((result.member.interests || []).join(', '));
-    const [feed, people, blocked] = await Promise.all([api('feed'), api('members'), api('blocked')]);
-    setPosts(feed.posts || []);
-    setDirectory(people.members || []);
-    setBlockedMembers(blocked.members || []);
+    const [feed, people, blocked, storyResult, inbox] = await Promise.all([api('feed'), api('members'), api('blocked'), api('stories'), api('inbox')]);
+    setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); setStories(storyResult.stories||[]); setThreads(inbox.threads||[]);
   }
   useEffect(() => {
     let active = true;
@@ -81,8 +88,8 @@ export function MembersPage() {
       setBio(result.member.bio || '');
       setCity(result.member.city || '');
       setInterests((result.member.interests || []).join(', '));
-      const [feed, people, blocked] = await Promise.all([api('feed'), api('members'), api('blocked')]);
-      if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); }
+      const [feed, people, blocked, storyResult, inbox] = await Promise.all([api('feed'), api('members'), api('blocked'), api('stories'), api('inbox')]);
+      if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); setStories(storyResult.stories||[]); setThreads(inbox.threads||[]); }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -134,7 +141,7 @@ export function MembersPage() {
   async function publish(event: FormEvent) {
     event.preventDefault(); if (!draft.trim()) return;
     setBusy(true); setError('');
-    try { await api('post', 'POST', { category, body: draft }); setDraft(''); const feed = await api('feed'); setPosts(feed.posts || []); }
+    try { await api('post', 'POST', { category, body: draft, ...(postImage||{}) }); setDraft(''); setPostImage(null); const feed = await api('feed'); setPosts(feed.posts || []); }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo publicar.'); }
     finally { setBusy(false); }
   }
@@ -172,6 +179,17 @@ export function MembersPage() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo desbloquear a la persona.'); }
     finally { setBusy(false); }
   }
+
+  async function readImage(file:File) {
+    if(file.size>1_500_000) throw new Error('La imagen debe pesar como máximo 1,5 MB.');
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Usa una imagen JPG, PNG o WebP.');
+    const data=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file);});
+    return {mime:file.type,data};
+  }
+  async function uploadPostImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;try{setPostImage(await readImage(file));}catch(e){setError(e instanceof Error?e.message:'No se pudo leer la imagen.');}event.target.value='';}
+  async function publishStory(event:FormEvent){event.preventDefault();if(!storyDraft.trim()&&!storyImage)return;setBusy(true);setError('');try{await api('story','POST',{body:storyDraft,...(storyImage||{})});setStoryDraft('');setStoryImage(null);const result=await api('stories');setStories(result.stories||[]);setNotice('Historia publicada. Estará disponible durante 24 horas.');}catch(e){setError(e instanceof Error?e.message:'No se pudo publicar la historia.');}finally{setBusy(false);}}
+  async function sendMessage(event:FormEvent){event.preventDefault();if(!selectedRecipient||!messageDraft.trim())return;setBusy(true);setError('');try{await api('message','POST',{toId:selectedRecipient,body:messageDraft});setMessageDraft('');const result=await api('inbox');setThreads(result.threads||[]);setNotice('Mensaje enviado.');}catch(e){setError(e instanceof Error?e.message:'No se pudo enviar el mensaje.');}finally{setBusy(false);}}
+
   async function logout() {
     await api('logout', 'POST'); setMember(null); setPosts([]); setNotice('Sesión cerrada.');
   }
@@ -180,7 +198,7 @@ export function MembersPage() {
     <article key={post.id} className="circle-post-card">
       <div className="circle-post-meta"><strong>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
       <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
-      <p className="circle-post-body">{post.body}</p>
+      {post.body && <p className="circle-post-body">{post.body}</p>}{post.mediaId && <img className="circle-post-image" src={'/api/community?action=media&id='+post.mediaId+'&postId='+post.id} alt="Imagen compartida en la publicación" loading="lazy"/>}
       <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" className={post.reactedByMe ? 'is-reacted' : ''} aria-pressed={Boolean(post.reactedByMe)} disabled={busy} onClick={() => react(post.id)}><Heart size={15} fill={post.reactedByMe ? 'currentColor' : 'none'}/> {post.reactionCount || 0}</button><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
       <div className="circle-comments">
         {post.comments.map(item => <div className="circle-comment" key={item.id}><span><strong>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)}>Denunciar</button></div>)}
@@ -253,6 +271,7 @@ export function MembersPage() {
                 <button className={currentSection === 'comunidad' ? 'is-current' : ''} onClick={() => navigate('/miembros/comunidad')}><Home size={18}/> Comunidad</button>
                 <button className={currentSection === 'explorar' ? 'is-current' : ''} onClick={() => navigate('/miembros/explorar')}><Search size={18}/> Explorar</button>
                 <button className={currentSection === 'conectar' ? 'is-current' : ''} onClick={() => navigate('/miembros/conectar')}><Users size={18}/> Conectar <span className="circle-nav-count">{directory.length}</span></button>
+                <button className={currentSection === 'mensajes' ? 'is-current' : ''} onClick={() => navigate('/miembros/mensajes')}><Mail size={18}/> Mensajes</button>
               </nav>
               <button className="circle-profile-link" onClick={() => navigate('/miembros/perfil')}><span className="circle-mini-avatar">{member.alias.slice(0,1).toUpperCase()}</span> Mi perfil <ArrowRight size={15}/></button>
               <div className="circle-sidebar-foot"><span>ABIERTO · +18</span><button onClick={logout}><LogOut size={14}/> Salir</button></div>
@@ -261,6 +280,7 @@ export function MembersPage() {
               <header className="circle-mobile-header"><span>THE CIRCLE</span><button onClick={() => navigate('/miembros/perfil')}><UserRound size={18}/></button></header>
               {(error || notice) && <div className={error ? 'circle-feedback is-error' : 'circle-feedback'} role={error ? 'alert' : 'status'}>{error || notice}<button onClick={() => {setError('');setNotice('');}} aria-label="Cerrar aviso">×</button></div>}
               {currentSection === 'descubrir' && <div className="circle-section">
+                <section className="circle-stories-wrap"><div className="circle-section-subhead"><div><span className="circle-eyebrow">MOMENTOS QUE DESAPARECEN</span><h2>Historias · 24 h</h2></div></div><form className="circle-story-create" onSubmit={publishStory}><input value={storyDraft} onChange={e=>setStoryDraft(e.target.value)} maxLength={420} placeholder="Comparte un momento o una idea…"/><label className="circle-media-button"><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(f){try{setStoryImage(await readImage(f));}catch(err){setError(err instanceof Error?err.message:'No se pudo leer la imagen.');}}e.target.value='';}}/></label><button disabled={busy||(!storyDraft.trim()&&!storyImage)} className="circle-primary-button">Compartir</button></form>{storyImage&&<p className="circle-muted-note">Imagen de historia preparada.</p>}<div className="circle-stories-row">{stories.map(story=><article className="circle-story-card" key={story.id}>{story.mediaId&&<img src={'/api/community?action=media&id='+story.mediaId+'&storyId='+story.id} alt="Historia" loading="lazy"/>}<strong>{story.authorAlias}</strong>{story.body&&<p>{story.body}</p>}<small>{new Date(story.createdAt).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</small></article>)}{stories.length===0&&<span className="circle-muted-note">Sé de las primeras personas en compartir una historia.</span>}</div></section>
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD ABIERTA</span></div>
                 <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-orbit-art" aria-hidden="true"><span/><span/><span/><b>C</b></div></div>
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">LO QUE SE ESTÁ CONVERSANDO</span><h2>Actividad reciente</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/comunidad')}>Ver comunidad <ArrowRight size={14}/></button></div>
@@ -270,7 +290,7 @@ export function MembersPage() {
               </div>}
               {currentSection === 'comunidad' && <div className="circle-section">
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">EL ESPACIO COMÚN</span><h1>Comunidad</h1><p>Conversaciones reales, experiencias y preguntas sin tabú.</p></div></div>
-                <form onSubmit={publish} className="circle-surface circle-composer"><span className="circle-eyebrow">ABRE UNA CONVERSACIÓN</span><h2>¿Qué te gustaría compartir?</h2><select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…"/><div className="circle-composer-footer"><span>{draft.length}/2400</span><button disabled={busy || !draft.trim()} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
+                <form onSubmit={publish} className="circle-surface circle-composer"><span className="circle-eyebrow">ABRE UNA CONVERSACIÓN</span><h2>¿Qué te gustaría compartir?</h2><select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…"/>{postImage && <div className="circle-image-ready">Imagen lista para publicar <button type="button" onClick={()=>setPostImage(null)}><X size={15}/></button></div>}<div className="circle-composer-footer"><label className="circle-media-button"><ImagePlus size={17}/> Foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPostImage}/></label><span>{draft.length}/2400</span><button disabled={busy || (!draft.trim()&&!postImage)} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
                 <div className="circle-filter-row"><button className={feedFilter==='todas'?'is-selected':''} onClick={()=>setFeedFilter('todas')}>Todo</button>{categories.map(([value,label])=><button key={value} className={feedFilter===value?'is-selected':''} onClick={()=>setFeedFilter(value)}>{label}</button>)}</div>
                 {visiblePosts.length ? <div className="circle-post-list">{postCards(visiblePosts)}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>{posts.length ? 'Todavía no hay publicaciones en este tema.' : 'Aquí empieza la conversación.'}</h3><p>Participa a tu ritmo. No hay contenido de relleno ni actividad simulada.</p></div>}
               </div>}
@@ -279,12 +299,13 @@ export function MembersPage() {
                 <div className="circle-explore-intro"><h2>No hay una sola manera de vivir el deseo.</h2><p>Explora libremente. Los temas son puertas de entrada, no etiquetas que definan quién eres.</p></div>
                 <div className="circle-explore-grid">{categories.map(([value,label],i)=><button key={value} className="circle-explore-card" onClick={()=>{setFeedFilter(value);navigate('/miembros/comunidad');}}><span className="circle-explore-index">{String(i+1).padStart(2,'0')}</span><strong>{label}</strong><span>{posts.filter(p=>p.category===value).length} publicaciones</span><ArrowRight size={17}/></button>)}</div>
               </div>}
+              {currentSection === 'mensajes' && <div className="circle-section"><div className="circle-section-heading"><div><span className="circle-eyebrow">CONVERSACIONES PRIVADAS</span><h1>Mensajes</h1><p>Habla directamente con miembros de la comunidad.</p></div></div><form className="circle-surface circle-message-compose" onSubmit={sendMessage}><label>Enviar a<select value={selectedRecipient} onChange={e=>setSelectedRecipient(e.target.value)}><option value="">Elige una persona</option>{directory.map(p=><option key={p.id} value={p.id}>{p.alias}</option>)}</select></label><textarea value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} rows={3} maxLength={1200} placeholder="Escribe un mensaje respetuoso…"/><button className="circle-primary-button" disabled={busy||!selectedRecipient||!messageDraft.trim()}>Enviar mensaje <Send size={15}/></button></form><div className="circle-message-threads">{threads.map(thread=><article className="circle-surface circle-thread-card" key={thread.memberId}><h3>{thread.alias}</h3>{thread.messages.map(msg=><p className={msg.fromId===member.id?'circle-message-mine':'circle-message-theirs'} key={msg.id}>{msg.body}<small>{new Date(msg.createdAt).toLocaleString('es-CL')}</small></p>)}</article>)}{threads.length===0&&<div className="circle-surface circle-empty-state"><Mail size={28}/><h3>Tus conversaciones empiezan aquí.</h3><p>Explora los perfiles y envía un primer mensaje cuando exista afinidad.</p><button className="circle-primary-button" onClick={()=>navigate('/miembros/conectar')}>Conocer miembros</button></div>}</div></div>}
               {currentSection === 'conectar' && <div className="circle-section">
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">PERSONAS, NO PERFILES PÚBLICOS</span><h1>Conectar</h1><p>Conoce a quienes han decidido compartir algo de sí mismos.</p></div><span className="circle-private-chip">{directory.length} MIEMBROS VISIBLES</span></div>
                 {directoryView}
               </div>}
               {currentSection === 'perfil' && <div className="circle-section"><div className="circle-section-heading"><div><span className="circle-eyebrow">TU CUENTA</span><h1>Mi perfil</h1><p>Administra lo que compartes y tus controles personales.</p></div></div>{profileEditor}</div>}
-              {!['descubrir','comunidad','explorar','conectar','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
+              {!['descubrir','comunidad','explorar','conectar','mensajes','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
               <footer className="circle-app-footer">THE CIRCLE · SEXO · PLACER · HEDONISMO <span>Tu libertad termina donde comienza el consentimiento de otra persona.</span></footer>
             </section>
             <nav className="circle-mobile-nav" aria-label="Navegación móvil">
@@ -292,6 +313,7 @@ export function MembersPage() {
               <button className={currentSection==='comunidad'?'is-current':''} onClick={()=>navigate('/miembros/comunidad')}><Home size={19}/><span>Comunidad</span></button>
               <button className={currentSection==='explorar'?'is-current':''} onClick={()=>navigate('/miembros/explorar')}><Search size={19}/><span>Explorar</span></button>
               <button className={currentSection==='conectar'?'is-current':''} onClick={()=>navigate('/miembros/conectar')}><Users size={19}/><span>Conectar</span></button>
+              <button className={currentSection==='mensajes'?'is-current':''} onClick={()=>navigate('/miembros/mensajes')}><Mail size={19}/><span>Mensajes</span></button>
             </nav>
           </div>
         )}
