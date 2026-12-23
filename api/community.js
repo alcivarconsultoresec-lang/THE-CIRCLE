@@ -67,6 +67,12 @@ function clearSession(res) {
   res.setHeader('Set-Cookie', COOKIE + '=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
 }
 function admin(req) {
+  const ownerExpected = process.env.THE_CIRCLE_OWNER_LINK_KEY || '';
+  const ownerSupplied = req.headers['x-owner-link'] || '';
+  if (ownerExpected && ownerSupplied) {
+    const a = Buffer.from(String(ownerExpected)), b = Buffer.from(String(ownerSupplied));
+    if (a.length === b.length && timingSafeEqual(a, b)) return true;
+  }
   const expected = process.env.THE_CIRCLE_ADMIN_KEY || '';
   const supplied = req.headers['x-admin-key'] || '';
   if (!expected || !supplied) return false;
