@@ -19,4 +19,6 @@ npm run dev
 npm run build
 ```
 
-## Autenticación\n\nEl registro y el inicio de sesión son propios de la aplicación. No requieren Client ID, OAuth externo ni claves compartidas de acceso. Las contraseñas se almacenan como derivaciones scrypt con sal individual; los datos privados se cifran en Vercel Blob.\n
+## Autenticación
+
+El registro y el inicio de sesión son propios de la aplicación. No requieren Client ID, OAuth externo ni claves compartidas de acceso. Las contraseñas se almacenan como derivaciones scrypt con sal individual; los datos privados se cifran en Vercel Blob.
