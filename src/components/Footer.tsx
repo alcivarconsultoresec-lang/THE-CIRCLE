@@ -32,10 +32,10 @@ export function Footer() {
           <div>
             <h3 className="label-micro footer-col-title">Comunidad</h3>
             <ul className="footer-list">
-              <li><Link to="/#universo">El universo</Link></li>
+              <li><Link to="/inicio#universo">El universo</Link></li>
               <li><Link to="/miembros">Entrar a la comunidad</Link></li>
-              <li><Link to="/#convivencia">Convivencia y privacidad</Link></li>
-              <li><Link to="/#whatsapp">Espacios WhatsApp</Link></li>
+              <li><Link to="/inicio#convivencia">Convivencia y privacidad</Link></li>
+              <li><Link to="/inicio#whatsapp">Espacios WhatsApp</Link></li>
               <li><Link to="/manifiesto">Manifiesto e identidad</Link></li>
             </ul>
           </div>
@@ -45,7 +45,7 @@ export function Footer() {
             <ul className="footer-list">
               <li><Link to="/blog">Blog editorial (6 artículos)</Link></li>
               <li><Link to="/partners">Experiencias y proveedores</Link></li>
-              <li><Link to="/#incorporacion">Incorporación y admisión</Link></li>
+              <li><Link to="/inicio#incorporacion">Incorporación y admisión</Link></li>
               <li><Link to="/miembros">Muro y directorio de miembros</Link></li>
             </ul>
           </div>
