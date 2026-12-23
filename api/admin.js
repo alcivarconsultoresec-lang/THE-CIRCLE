@@ -33,8 +33,8 @@ async function readBlob(blob) {
 }
 
 function encryptRecord(record) {
-  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || '', 'hex');
-  if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY is not configured correctly');
+  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || process.env.CIRCLE_DATA_KEY || '', 'hex');
+  if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY or CIRCLE_DATA_KEY is not configured correctly');
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(record), 'utf8'), cipher.final()]);
@@ -54,9 +54,11 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const result = await list({ prefix: 'applications/', limit: 1000 });
-      const applications = await Promise.all(result.blobs.map(readBlob));
+      const settled = await Promise.allSettled(result.blobs.map(readBlob));
+      const applications = settled.filter((item) => item.status === 'fulfilled').map((item) => item.value);
+      const unreadableCount = settled.filter((item) => item.status === 'rejected').length;
       applications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      return res.status(200).json({ count: applications.length, applications });
+      return res.status(200).json({ count: applications.length, total: result.blobs.length, unreadableCount, applications });
     }
 
     if (req.method === 'PATCH') {
