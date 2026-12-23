@@ -1,5 +1,5 @@
 import { list, put } from '@vercel/blob';
-import { createDecipheriv } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 const STATUSES = new Set(['received', 'reviewing', 'contacted', 'approved', 'rejected']);
 
@@ -27,7 +27,6 @@ async function readBlob(blob) {
 }
 
 function encryptRecord(record) {
-  const { createCipheriv, randomBytes } = require('node:crypto');
   const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || '', 'hex');
   if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY is not configured correctly');
   const iv = randomBytes(12);
