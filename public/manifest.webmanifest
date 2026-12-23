@@ -1,0 +1,23 @@
+{
+  "name": "THE CIRCLE",
+  "short_name": "CIRCLE",
+  "description": "Comunidad social adulta para explorar el sexo, el placer y la conexión.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100e14",
+  "theme_color": "#100e14",
+  "categories": [
+    "social",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/assets/circle-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
