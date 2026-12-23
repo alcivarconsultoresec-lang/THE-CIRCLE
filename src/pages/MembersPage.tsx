@@ -55,8 +55,9 @@ export function MembersPage() {
     setBio(result.member.bio || '');
     setCity(result.member.city || '');
     setInterests((result.member.interests || []).join(', '));
-    const feed = await api('feed');
+    const [feed, people] = await Promise.all([api('feed'), api('members')]);
     setPosts(feed.posts || []);
+    setDirectory(people.members || []);
   }
   useEffect(() => {
     let active = true;
@@ -67,8 +68,8 @@ export function MembersPage() {
       setBio(result.member.bio || '');
       setCity(result.member.city || '');
       setInterests((result.member.interests || []).join(', '));
-      const feed = await api('feed');
-      if (active) setPosts(feed.posts || []);
+      const [feed, people] = await Promise.all([api('feed'), api('members')]);
+      if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
