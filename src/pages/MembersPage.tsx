@@ -120,6 +120,14 @@ export function MembersPage() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo comentar.'); }
     finally { setBusy(false); }
   }
+  async function reportContent(type: 'post' | 'comment', id: string, parentId = '') {
+    const reason = window.prompt('Motivo de la denuncia (respeto, privacidad, consentimiento u otro):');
+    if (!reason || reason.trim().length < 3) return;
+    setBusy(true); setError('');
+    try { await api('report', 'POST', { type, id, parentId, reason }); setNotice('Denuncia enviada al equipo de moderación.'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo enviar la denuncia.'); }
+    finally { setBusy(false); }
+  }
   async function logout() {
     await api('logout', 'POST'); setMember(null); setPosts([]); setNotice('Sesión cerrada.');
   }
@@ -191,9 +199,10 @@ export function MembersPage() {
               {posts.map(post => <article key={post.id} style={panel}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#77736b' }}><strong style={{ color: '#303b58' }}>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
                 <div style={{ display: 'inline-block', margin: '12px 0', padding: '5px 9px', borderRadius: 999, background: '#edf0f6', color: '#52699b', fontSize: 11 }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</div>
-                <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, margin: '0 0 18px' }}>{post.body}</p>
+                <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, margin: '0 0 10px' }}>{post.body}</p>
+                <div style={{ textAlign: 'right', marginBottom: 12 }}><button type="button" onClick={() => reportContent('post', post.id)} style={{ border: 0, background: 'transparent', color: '#77736b', fontSize: 11, cursor: 'pointer' }}>Denunciar publicación</button></div>
                 <div style={{ borderTop: '1px solid #eee9e1', paddingTop: 14, display: 'grid', gap: 12 }}>
-                  {post.comments.map(item => <div key={item.id} style={{ fontSize: 13, lineHeight: 1.55 }}><strong style={{ color: '#303b58' }}>{item.authorAlias}</strong> · {item.body}</div>)}
+                  {post.comments.map(item => <div key={item.id} style={{ fontSize: 13, lineHeight: 1.55, display: 'flex', justifyContent: 'space-between', gap: 10 }}><span><strong style={{ color: '#303b58' }}>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)} style={{ border: 0, background: 'transparent', color: '#77736b', fontSize: 10, cursor: 'pointer', flexShrink: 0 }}>Denunciar</button></div>)}
                   <div style={{ display: 'flex', gap: 8 }}><input value={commentDrafts[post.id] || ''} onChange={e => setCommentDrafts(old => ({ ...old, [post.id]: e.target.value }))} maxLength={600} placeholder="Escribe un comentario…" style={field}/><button type="button" onClick={() => comment(post.id)} disabled={busy || !(commentDrafts[post.id] || '').trim()} aria-label="Enviar comentario" style={{ ...button, padding: '10px 13px' }}><Send size={15}/></button></div>
                 </div>
               </article>)}
