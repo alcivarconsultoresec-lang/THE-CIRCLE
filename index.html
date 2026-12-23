@@ -2,6 +2,14 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (function () {
+        if (window.location.hostname === 'alcivarconsultoresec-lang.github.io') {
+          var path = window.location.pathname.replace(/^\/THE-CIRCLE(?=\/|$)/, '') || '/';
+          window.location.replace('https://the-circle-admission.vercel.app' + path + window.location.search + window.location.hash);
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>THE CIRCLE · Santiago — Comunidad privada +18 de libertad, placer y exploración</title>
     <meta
