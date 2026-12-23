@@ -4,7 +4,8 @@ import { ArrowRight, ImagePlus, LockKeyhole, LogOut, MessageCircle, Send, Shield
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
 type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };
-type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };\ntype BlockedSummary = { id: string; alias: string; city: string };
+type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type BlockedSummary = { id: string; alias: string; city: string };
 
 const categories = [
   ['conversacion', 'Conversación'], ['cultura', 'Cultura y conocimiento'],
@@ -42,7 +43,8 @@ export function MembersPage() {
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
-  const [directory, setDirectory] = useState<MemberSummary[]>([]);\n  const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
+  const [directory, setDirectory] = useState<MemberSummary[]>([]);
+  const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
   const [category, setCategory] = useState('conversacion');
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
@@ -55,9 +57,10 @@ export function MembersPage() {
     setBio(result.member.bio || '');
     setCity(result.member.city || '');
     setInterests((result.member.interests || []).join(', '));
-    const [feed, people] = await Promise.all([api('feed'), api('members')]);
+    const [feed, people, blocked] = await Promise.all([api('feed'), api('members'), api('blocked')]);
     setPosts(feed.posts || []);
     setDirectory(people.members || []);
+    setBlockedMembers(blocked.members || []);
   }
   useEffect(() => {
     let active = true;
@@ -68,8 +71,8 @@ export function MembersPage() {
       setBio(result.member.bio || '');
       setCity(result.member.city || '');
       setInterests((result.member.interests || []).join(', '));
-      const [feed, people] = await Promise.all([api('feed'), api('members')]);
-      if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); }
+      const [feed, people, blocked] = await Promise.all([api('feed'), api('members'), api('blocked')]);
+      if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
