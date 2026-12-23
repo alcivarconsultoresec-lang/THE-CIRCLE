@@ -89,7 +89,11 @@ export function MembersPage() {
   }, [member, location.pathname, navigate]);
 
   async function claim(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError('');
+    event.preventDefault(); setError(''); setNotice('');
+    if (!invite.trim()) { setError('El enlace no contiene un código de invitación. Abre el enlace completo que te enviaron.'); return; }
+    if (alias.trim().length < 2) { setError('Escribe un alias de al menos 2 caracteres para identificarte dentro de THE CIRCLE.'); return; }
+    if (!adultConfirmed || !rulesAccepted) { setError('Confirma que tienes 18 años o más y acepta las reglas de privacidad, respeto, consentimiento y convivencia.'); return; }
+    setBusy(true);
     try {
       await api('claim', 'POST', { token: invite.trim(), alias: alias.trim(), adult: adultConfirmed, rules: rulesAccepted });
       await refresh();
@@ -216,7 +220,9 @@ export function MembersPage() {
             <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · acceso privado · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad privada para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias sin prejuicios.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
             <section className="circle-surface circle-access-card">
               <div className="circle-access-icon"><LockKeyhole size={20}/></div><span className="circle-eyebrow">Acceso por invitación</span><h2>Tu lugar comienza aquí.</h2><p>Introduce el código de invitación que recibiste y elige un alias. La comunidad no publica tu correo ni tu teléfono.</p>
-              <form onSubmit={claim} className="circle-form">
+              {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
+              {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
+              <form onSubmit={claim} className="circle-form" noValidate>
                 <label>Código de invitación<input required value={invite} onChange={e => setInvite(e.target.value)} autoComplete="one-time-code"/></label>
                 <label>Alias para la comunidad<input required minLength={2} maxLength={48} value={alias} onChange={e => setAlias(e.target.value)} placeholder="Cómo quieres que te vean"/></label>
                 <label className="circle-check-label"><input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más.</label>
