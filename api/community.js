@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob';
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual, createHash } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'circle_session';
 const MAX_POST = 2400;
@@ -97,16 +97,6 @@ export default async function handler(req, res) {
   res.setHeader('Vary', 'Cookie');
   const action = String(req.query?.action || '');
   try {
-    if (action === 'invite' && req.method === 'POST') {
-      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
-      const token = randomBytes(24).toString('base64url');
-      const hash = createHash('sha256').update(token).digest('hex');
-      await write('community/invites/' + hash + '.json', {
-        hash, createdAt: new Date().toISOString(), expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 14, usedAt: null
-      });
-      return json(res, 201, { ok: true, token, expiresInDays: 14 });
-    }
-
     if (action === 'reports' && req.method === 'GET') {
       if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
       const found = await list({ prefix: 'community/reports/', limit: 200 });
@@ -169,42 +159,35 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, hidden: true });
     }
 
-    if (action === 'claim' && req.method === 'POST') {
-      const token = cleanText(req.body?.token, 200);
-      const alias = cleanText(req.body?.alias, 48);
-      if (req.body?.adult !== true || req.body?.rules !== true) return json(res, 400, { error: 'Debes confirmar que eres mayor de 18 años y aceptar las reglas de convivencia.' });
-      if (!token || alias.length < 2) return json(res, 400, { error: 'Introduce el código de invitación y un alias de al menos 2 caracteres.' });
-      const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
-      if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa. La incorporación está cerrada temporalmente.' });
-      const accessExpected = String(process.env.THE_CIRCLE_ACCESS_KEY || '');
-      const accessA = Buffer.from(accessExpected);
-      const accessB = Buffer.from(token);
-      const sharedAccess = Boolean(accessExpected && accessA.length === accessB.length && timingSafeEqual(accessA, accessB));
-      const hash = createHash('sha256').update(token).digest('hex');
-      const found = sharedAccess ? null : await readPath('community/invites/' + hash + '.json');
-      if (!sharedAccess && (!found || found.value.usedAt || found.value.expiresAt < Date.now())) return json(res, 403, { error: 'La clave no es válida o el código individual ya fue utilizado o venció.' });
-      if (!sharedAccess) {
-        try {
-          await put('community/claims/' + hash + '.json', JSON.stringify({ claimedAt: new Date().toISOString() }), {
-            access: 'private', addRandomSuffix: false, contentType: 'application/json'
-          });
-        } catch {
-          return json(res, 403, { error: 'Este código ya fue utilizado.' });
-        }
+    if (action === 'google-login' && req.method === 'POST') {
+      const credential = cleanText(req.body?.credential, 12000);
+      const clientId = String(process.env.GOOGLE_CLIENT_ID || '');
+      if (!clientId) return json(res, 503, { error: 'El acceso con Google aún no está configurado en el servidor.' });
+      if (!credential) return json(res, 400, { error: 'Google no entregó una credencial válida.' });
+      const verification = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential), { cache: 'no-store' });
+      if (!verification.ok) return json(res, 401, { error: 'Google no pudo verificar tu identidad. Inténtalo nuevamente.' });
+      const identity = await verification.json();
+      if (identity.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(identity.iss) || identity.email_verified !== 'true' || !identity.sub) {
+        return json(res, 401, { error: 'La identidad de Google no superó la verificación.' });
       }
-      const memberId = randomUUID();
-      const member = {
-        id: memberId, alias, bio: '', city: '', interests: [], avatarPath: null,
-        status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-      };
-      await write('community/members/' + memberId + '.json', member);
-      if (found) {
-        found.value.usedAt = new Date().toISOString();
-        found.value.memberId = memberId;
-        await write(found.blob.pathname, found.value);
+      const googleId = cleanText(identity.sub, 128);
+      const existing = await readPath('community/google/' + googleId + '.json');
+      let member;
+      if (existing) {
+        const found = await readPath('community/members/' + existing.value.memberId + '.json');
+        if (!found || found.value.status !== 'active') return json(res, 403, { error: 'Esta cuenta no está disponible.' });
+        member = found.value;
+      } else {
+        const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
+        if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa.' });
+        const baseAlias = cleanText(identity.name || String(identity.email || '').split('@')[0] || 'Miembro', 40);
+        const memberId = randomUUID();
+        member = { id: memberId, alias: baseAlias.length >= 2 ? baseAlias : 'Miembro ' + memberId.slice(0,6), bio: '', city: '', interests: [], avatarPath: null, status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), googleEmail: cleanText(identity.email, 254) };
+        await write('community/members/' + memberId + '.json', member);
+        await write('community/google/' + googleId + '.json', { memberId, createdAt: new Date().toISOString() });
       }
-      setSession(res, memberId);
-      return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
+      setSession(res, member.id);
+      return json(res, 200, { ok: true, member: { id: member.id, alias: member.alias } });
     }
 
     if (action === 'logout' && req.method === 'POST') {
