@@ -39,6 +39,11 @@ export function MembersPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [newAlias, setNewAlias] = useState('');
+
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [alias, setAlias] = useState('');
@@ -86,32 +91,21 @@ export function MembersPage() {
     if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/descubrir', { replace: true });
   }, [member, location.pathname, navigate]);
 
-  async function googleLogin(credential: string) {
+  async function submitAuth(event: FormEvent) {
+    event.preventDefault();
+    if (!adultConfirmed) { setError('Confirma que tienes 18 años o más para continuar.'); return; }
     setError(''); setNotice(''); setBusy(true);
     try {
-      await api('google-login', 'POST', { credential });
+      await api(authMode, 'POST', authMode === 'register'
+        ? { email, password, alias: newAlias, adultConfirmed: true }
+        : { email, password });
       await refresh();
-      setNotice('Tu cuenta está activa. Bienvenido/a a THE CIRCLE.');
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión con Google.'); }
-    finally { setBusy(false); }
+      setPassword('');
+      setNotice(authMode === 'register' ? 'Tu cuenta está creada. Bienvenido/a a THE CIRCLE.' : 'Has iniciado sesión.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo completar el acceso.');
+    } finally { setBusy(false); }
   }
-  useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId || !adultConfirmed) return;
-    const w = window as any;
-    const initialize = () => {
-      if (!w.google?.accounts?.id) return;
-      w.google.accounts.id.initialize({ client_id: clientId, callback: (response: { credential: string }) => { void googleLogin(response.credential); } });
-      const target = document.getElementById('circle-google-signin');
-      if (target) w.google.accounts.id.renderButton(target, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 280, locale: 'es' });
-    };
-    if (w.google?.accounts?.id) { initialize(); return; }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true; script.defer = true; script.onload = initialize;
-    document.head.appendChild(script);
-    return () => { script.onload = null; };
-  }, [adultConfirmed]);
   async function saveProfile(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
@@ -235,15 +229,19 @@ export function MembersPage() {
           <div className="circle-access-layout">
             <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · COMUNIDAD ABIERTA · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias con libertad, respeto y consentimiento.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
             <section className="circle-surface circle-access-card">
-              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>Entra con tu cuenta de Google.</h2><p>Crea tu perfil y entra directamente a la comunidad con tu cuenta de Google.</p>
+              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>{authMode === 'register' ? 'Crea tu perfil y entra.' : 'Bienvenido de vuelta.'}</h2><p>{authMode === 'register' ? 'Una cuenta personal para participar, conversar y conectar.' : 'Accede a tu espacio en THE CIRCLE.'}</p>
               {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
               {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
-              <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto las normas de privacidad, respeto y consentimiento.</label>
-              {adultConfirmed && <div id="circle-google-signin" style={{ minHeight: 44, display: 'flex', justifyContent: 'center' }} />}
-              {!adultConfirmed && <p className="circle-muted-note">Confirma tu mayoría de edad para continuar.</p>}
-              {!import.meta.env.VITE_GOOGLE_CLIENT_ID && <p className="circle-muted-note">El proveedor de Google requiere configurar su identificador OAuth antes de habilitar el botón.</p>}
-              <p className="circle-muted-note">Acceso para mayores de 18 años. Al continuar confirmas que tienes 18 años o más y aceptas las normas de privacidad, respeto y consentimiento.</p>
-            </section>
+              <form onSubmit={submitAuth} className="circle-form">
+                {authMode === 'register' && <label>Alias<input autoComplete="nickname" value={newAlias} onChange={e => setNewAlias(e.target.value)} maxLength={40} minLength={2} required placeholder="Cómo te conocerá la comunidad"/></label>}
+                <label>Correo electrónico<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required placeholder="tu@correo.com"/></label>
+                <label>Contraseña<input type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={128} required placeholder="Mínimo 10 caracteres"/></label>
+                <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto las normas de privacidad, respeto y consentimiento.</label>
+                <button disabled={busy || !adultConfirmed} className="circle-primary-button">{busy ? 'Un momento…' : authMode === 'register' ? 'Crear cuenta y entrar' : 'Iniciar sesión'} <ArrowRight size={15}/></button>
+              </form>
+              <p className="circle-muted-note">{authMode === 'register' ? 'Al crear tu cuenta confirmas que tienes 18 años o más. El límite de la primera etapa es de 500 miembros.' : 'Tu cuenta y tus publicaciones permanecen dentro de la comunidad.'}</p>
+              <button type="button" className="circle-text-button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setError(''); setNotice(''); }}>{authMode === 'register' ? '¿Ya tienes una cuenta? Inicia sesión.' : '¿Aún no tienes cuenta? Regístrate.'}</button>
+</section>
           </div>
         ) : (
           <div className="circle-workspace">
