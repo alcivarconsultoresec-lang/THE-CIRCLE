@@ -19,18 +19,8 @@ small{color:var(--muted)}.error{color:#8a342c}
 <div class="kicker">THE CIRCLE · Administración central / Comunidad</div>
 <h1>Gestión de comunidad</h1>
 <p><a id="owner-home" href="/admin.html" style="color:#263e78;font-weight:600">← Volver al centro de administración</a></p>
-<p>Genera accesos individuales para personas admitidas. Cada código se utiliza una sola vez y vence en 14 días.</p>
-<section>
-<label for="key">Clave administrativa o clave privada del propietario</label>
-<input id="key" type="password" autocomplete="current-password" placeholder="Clave de administración">
-<button id="create">Generar invitación</button>
-<div id="message" role="status" aria-live="polite"></div>
-<div id="result" class="result">
-<strong>Enlace de incorporación privada</strong>
-<p id="link"></p>
-<button id="copy" type="button">Copiar enlace</button>
-</div>
-</section>
+<p>Administra la comunidad abierta, revisa denuncias y gestiona las cuentas registradas.</p>
+
 <section>
 <strong>Denuncias de la comunidad</strong>
 <p>Consulta reportes de publicaciones y comentarios. Puedes ocultar el contenido denunciado.</p>
@@ -43,29 +33,13 @@ small{color:var(--muted)}.error{color:#8a342c}
 <button id="loadMembers" type="button">Cargar miembros</button>
 <div id="members" style="margin-top:16px"></div>
 </section>
-<small>No compartas esta página ni la clave administrativa. Envía cada invitación únicamente a la persona admitida.</small>
+<small>Panel administrativo restringido. No compartas tus credenciales de administración.</small>
 </main>
 <script>
-const key=document.querySelector('#key'),create=document.querySelector('#create'),message=document.querySelector('#message'),result=document.querySelector('#result'),link=document.querySelector('#link');
+const key={value:''},message=document.querySelector('#message');
 const ownerLink=new URLSearchParams(location.search).get('owner')||'';
-if(ownerLink){document.querySelector('#owner-home').href='/admin.html?owner='+encodeURIComponent(ownerLink);document.querySelector('label[for="key"]').hidden=true;key.hidden=true;key.value='';document.querySelector('p').textContent='Acceso privado de propietario. Genera invitaciones individuales para personas admitidas.';}
+if(ownerLink){document.querySelector('#owner-home').href='/admin.html?owner='+encodeURIComponent(ownerLink);document.querySelector('p').textContent='Acceso privado de propietario.';}
 const authHeaders=(extra={})=>({...extra,...(ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':key.value.trim(),'x-owner-link':key.value.trim()})});
-create.addEventListener('click',async()=>{
-  create.disabled=true;message.textContent='Generando…';message.className='';result.style.display='none';
-  const secret=key.value.trim();
-  try{
-    const response=await fetch('/api/community?action=invite',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:'{}'});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'No se pudo generar la invitación.');
-    const url=new URL('/miembros',location.origin);url.searchParams.set('invite',data.token);
-    link.textContent=url.toString();result.style.display='block';message.textContent='Invitación creada. Se puede utilizar una sola vez durante los próximos 14 días.';
-  }catch(error){message.textContent=error.message;message.className='error';}
-  finally{create.disabled=false;}
-});
-document.querySelector('#copy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(link.textContent);message.textContent='Enlace copiado.';}
-  catch{message.textContent='Selecciona y copia el enlace manualmente.';}
-});
 document.querySelector('#loadMembers').addEventListener('click',async()=>{
   const host=document.querySelector('#members');host.textContent='Cargando…';
   try{
