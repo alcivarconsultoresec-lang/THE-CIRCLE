@@ -12,14 +12,14 @@
 </head>
 <body><main>
 <header><div><div class="eyebrow">THE CIRCLE · Administración central</div><h1>Administración</h1><div class="muted">Centro de control del propietario · +18 · Privado</div></div><a id="community-link" class="eyebrow" style="color:var(--ivory);text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:8px" href="/community-admin.html">Gestión de comunidad →</a></header>
-<section id="login" class="panel login"><h2>Acceso administrativo</h2><p class="muted">Introduce la clave privada para consultar y gestionar las solicitudes.</p><label for="admin-key">Clave administrativa</label><input id="admin-key" type="password" autocomplete="current-password" placeholder="Clave privada"><button id="login-button">Acceder</button><p id="login-error" class="error" role="alert"></p></section>
+<section id="login" class="panel login"><h2>Acceso administrativo</h2><p class="muted">Introduce la clave privada para consultar y gestionar las solicitudes.</p><label for="admin-key">Clave administrativa o clave privada del propietario</label><input id="admin-key" type="password" autocomplete="current-password" placeholder="Clave privada"><button id="login-button">Acceder</button><p id="login-error" class="error" role="alert"></p></section>
 <section id="dashboard" class="hidden">
 <div class="panel toolbar"><div><h2>Solicitudes recibidas</h2><div id="count" class="muted">Cargando…</div></div><div class="actions"><input id="search" type="search" placeholder="Buscar por nombre, correo o ciudad" aria-label="Buscar solicitudes"><button id="refresh" class="secondary">Actualizar</button><button id="logout" class="secondary">Cerrar sesión</button></div></div>
 <p id="data-warning" class="error hidden" role="alert"></p><div id="records" aria-live="polite"></div>
 </section>
 </main>
 <script>
-const $=s=>document.querySelector(s);let adminKey='';let applications=[];let unreadableCount=0;const ownerLink=new URLSearchParams(location.search).get('owner')||'';const authHeaders=()=>ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':adminKey};if(ownerLink){$('#community-link').href='/community-admin.html?owner='+encodeURIComponent(ownerLink);$('#login').classList.add('hidden');}
+const $=s=>document.querySelector(s);let adminKey='';let applications=[];let unreadableCount=0;const ownerLink=new URLSearchParams(location.search).get('owner')||'';const authHeaders=()=>ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':adminKey,'x-owner-link':adminKey};if(ownerLink){$('#community-link').href='/community-admin.html?owner='+encodeURIComponent(ownerLink);$('#login').classList.add('hidden');}
 const statusLabels={received:'Recibida',reviewing:'En revisión',contacted:'Contactada',approved:'Aprobada',rejected:'Rechazada'};
 async function api(method='GET',body){const response=await fetch('/api/admin',{method,headers:{...authHeaders(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Error de administración');return data}
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
