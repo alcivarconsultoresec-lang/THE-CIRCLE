@@ -21,7 +21,7 @@ small{color:var(--muted)}.error{color:#8a342c}
 <p><a id="owner-home" href="/admin.html" style="color:#263e78;font-weight:600">← Volver al centro de administración</a></p>
 <p>Genera accesos individuales para personas admitidas. Cada código se utiliza una sola vez y vence en 14 días.</p>
 <section>
-<label for="key">Clave administrativa</label>
+<label for="key">Clave administrativa o clave privada del propietario</label>
 <input id="key" type="password" autocomplete="current-password" placeholder="Clave de administración">
 <button id="create">Generar invitación</button>
 <div id="message" role="status" aria-live="polite"></div>
@@ -49,7 +49,7 @@ small{color:var(--muted)}.error{color:#8a342c}
 const key=document.querySelector('#key'),create=document.querySelector('#create'),message=document.querySelector('#message'),result=document.querySelector('#result'),link=document.querySelector('#link');
 const ownerLink=new URLSearchParams(location.search).get('owner')||'';
 if(ownerLink){document.querySelector('#owner-home').href='/admin.html?owner='+encodeURIComponent(ownerLink);document.querySelector('label[for="key"]').hidden=true;key.hidden=true;key.value='';document.querySelector('p').textContent='Acceso privado de propietario. Genera invitaciones individuales para personas admitidas.';}
-const authHeaders=(extra={})=>({...extra,...(ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':key.value.trim()})});
+const authHeaders=(extra={})=>({...extra,...(ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':key.value.trim(),'x-owner-link':key.value.trim()})});
 create.addEventListener('click',async()=>{
   create.disabled=true;message.textContent='Generando…';message.className='';result.style.display='none';
   const secret=key.value.trim();
