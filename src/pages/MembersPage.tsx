@@ -194,6 +194,14 @@ export function MembersPage() {
   async function publishStory(event:FormEvent){event.preventDefault();if(!storyDraft.trim()&&!storyImage)return;setBusy(true);setError('');try{await api('story','POST',{body:storyDraft,...(storyImage||{})});setStoryDraft('');setStoryImage(null);const result=await api('stories');setStories(result.stories||[]);setNotice('Historia publicada. Estará disponible durante 24 horas.');}catch(e){setError(e instanceof Error?e.message:'No se pudo publicar la historia.');}finally{setBusy(false);}}
   async function sendMessage(event:FormEvent){event.preventDefault();if(!selectedRecipient||!messageDraft.trim())return;setBusy(true);setError('');try{await api('message','POST',{toId:selectedRecipient,body:messageDraft});setMessageDraft('');const result=await api('inbox');setThreads(result.threads||[]);setNotice('Mensaje enviado.');}catch(e){setError(e instanceof Error?e.message:'No se pudo enviar el mensaje.');}finally{setBusy(false);}}
 
+  async function deleteAccount(){
+    if(!window.confirm('¿Eliminar definitivamente tu cuenta, publicaciones, historias, mensajes y perfil? Esta acción no se puede deshacer.')) return;
+    setBusy(true);setError('');
+    try{await api('delete-account','POST');setMember(null);setPosts([]);setStories([]);setThreads([]);setNotice('Tu cuenta y tus datos personales fueron eliminados.');}
+    catch(e){setError(e instanceof Error?e.message:'No se pudo eliminar la cuenta.');}
+    finally{setBusy(false);}
+  }
+
   async function logout() {
     await api('logout', 'POST'); setMember(null); setPosts([]); setNotice('Sesión cerrada.');
   }
@@ -232,7 +240,7 @@ export function MembersPage() {
         <label className="circle-upload-control"><ImagePlus size={17}/> Añadir o cambiar imagen<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar}/></label>
         <p className="circle-muted-note">Imagen opcional: foto, ilustración u otra imagen que te represente. Máximo 1,5 MB.</p>
       </section>
-      <aside className="circle-surface circle-privacy-card"><ShieldCheck size={24}/><h3>Privacidad y convivencia</h3><p>Tu perfil y publicaciones solo están disponibles tras iniciar sesión. No mostramos correos ni teléfonos. Puedes bloquear y denunciar desde la comunidad.</p><button type="button" className="circle-secondary-button" onClick={logout}><LogOut size={15}/> Cerrar sesión</button></aside>
+      <aside className="circle-surface circle-privacy-card"><ShieldCheck size={24}/><h3>Privacidad y convivencia</h3><p>Tu perfil y publicaciones solo están disponibles tras iniciar sesión. No mostramos correos ni teléfonos. Puedes bloquear y denunciar desde la comunidad.</p><button type="button" className="circle-secondary-button" onClick={logout}><LogOut size={15}/> Cerrar sesión</button><button type="button" className="circle-danger-text circle-delete-account" disabled={busy} onClick={deleteAccount}>Eliminar mi cuenta y mis datos</button></aside>
       {blockedMembers.length > 0 && <section className="circle-surface"><span className="circle-eyebrow">Control personal</span><h3>Personas bloqueadas</h3>{blockedMembers.map(person => <div className="circle-blocked-row" key={person.id}><span>{person.alias}{person.city ? ' · ' + person.city : ''}</span><button type="button" className="circle-text-button" disabled={busy} onClick={() => unblockMember(person.id)}>Desbloquear</button></div>)}</section>}
     </div>
   );
