@@ -19,7 +19,7 @@ const INITIAL: Application = {
   age: '',
   email: '',
   phone: '',
-  city: 'Santiago de Chile',
+  city: '',
   work: '',
   motivation: '',
   contribution: '',
@@ -156,7 +156,7 @@ export function JoinSection() {
             </button>
           </div>
         ) : (
-          <form className="join-form" onSubmit={handleSubmit} noValidate>
+          <form className="join-form" onSubmit={handleSubmit}>
             <div className="form-honesty">
               <strong>Solicitud privada de incorporación.</strong> Responde las nueve preguntas. La información se envía al sistema de admisión y queda almacenada de forma privada para revisión administrativa.
             </div>
