@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, Heart, Home, ImagePlus, LockKeyhole, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users } from 'lucide-react';
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
@@ -40,10 +40,7 @@ export function MembersPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [invite, setInvite] = useState(() => new URLSearchParams(window.location.search).get('invite') || '');
   const [alias, setAlias] = useState('');
-  const [adultConfirmed, setAdultConfirmed] = useState(false);
-  const [rulesAccepted, setRulesAccepted] = useState(false);
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
@@ -88,20 +85,32 @@ export function MembersPage() {
     if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/descubrir', { replace: true });
   }, [member, location.pathname, navigate]);
 
-  async function claim(event: FormEvent) {
-    event.preventDefault(); setError(''); setNotice('');
-    if (!invite.trim()) { setError('Introduce la clave de acceso de la comunidad.'); return; }
-    if (alias.trim().length < 2) { setError('Escribe un alias de al menos 2 caracteres para identificarte dentro de THE CIRCLE.'); return; }
-    if (!adultConfirmed || !rulesAccepted) { setError('Confirma que tienes 18 años o más y acepta las reglas de privacidad, respeto, consentimiento y convivencia.'); return; }
-    setBusy(true);
+  async function googleLogin(credential: string) {
+    setError(''); setNotice(''); setBusy(true);
     try {
-      await api('claim', 'POST', { token: invite.trim(), alias: alias.trim(), adult: adultConfirmed, rules: rulesAccepted });
+      await api('google-login', 'POST', { credential });
       await refresh();
-      window.history.replaceState({}, '', window.location.pathname);
-      setNotice('Tu acceso está activo. Bienvenido/a a THE CIRCLE.');
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo activar el acceso.'); }
+      setNotice('Tu cuenta está activa. Bienvenido/a a THE CIRCLE.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión con Google.'); }
     finally { setBusy(false); }
   }
+  useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId) return;
+    const w = window as any;
+    const initialize = () => {
+      if (!w.google?.accounts?.id) return;
+      w.google.accounts.id.initialize({ client_id: clientId, callback: (response: { credential: string }) => { void googleLogin(response.credential); } });
+      const target = document.getElementById('circle-google-signin');
+      if (target) w.google.accounts.id.renderButton(target, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 280, locale: 'es' });
+    };
+    if (w.google?.accounts?.id) { initialize(); return; }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true; script.defer = true; script.onload = initialize;
+    document.head.appendChild(script);
+    return () => { script.onload = null; };
+  }, []);
   async function saveProfile(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
@@ -221,27 +230,22 @@ export function MembersPage() {
   return (
     <main className="circle-app">
       <div className="circle-app-container">
-        {loading ? <div className="circle-surface circle-loading">Comprobando tu acceso privado…</div> : !member ? (
+        {loading ? <div className="circle-surface circle-loading">Comprobando tu sesión…</div> : !member ? (
           <div className="circle-access-layout">
-            <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · acceso privado · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad privada para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias sin prejuicios.</p><p><a href="/inicio#incorporacion" className="circle-text-button">¿Todavía no tienes invitación? Solicita incorporarte <ArrowRight size={15}/></a></p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
+            <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · COMUNIDAD ABIERTA · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias con libertad, respeto y consentimiento.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
             <section className="circle-surface circle-access-card">
-              <div className="circle-access-icon"><LockKeyhole size={20}/></div><span className="circle-eyebrow">Acceso privado a la comunidad</span><h2>Tu lugar comienza aquí.</h2><p>Introduce la clave de acceso de THE CIRCLE y crea tu perfil. La comunidad no publica tu correo ni tu teléfono.</p>
+              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>Entra con tu cuenta de Google.</h2><p>Un solo paso para crear tu perfil o volver a tu cuenta. No necesitas invitación ni clave de acceso.</p>
               {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
               {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
-              <form onSubmit={claim} className="circle-form" noValidate>
-                <label>Clave de acceso<input required value={invite} onChange={e => setInvite(e.target.value)} autoComplete="one-time-code"/></label>
-                <label>Alias para la comunidad<input required minLength={2} maxLength={48} value={alias} onChange={e => setAlias(e.target.value)} placeholder="Cómo quieres que te vean"/></label>
-                <label className="circle-check-label"><input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más.</label>
-                <label className="circle-check-label"><input type="checkbox" required checked={rulesAccepted} onChange={e => setRulesAccepted(e.target.checked)}/> Acepto las reglas de privacidad, respeto, consentimiento y convivencia.</label>
-                <button disabled={busy} className="circle-primary-button">{busy ? 'Activando…' : 'Activar mi acceso'} <ArrowRight size={16}/></button>
-              </form>
-              <p className="circle-muted-note">Acceso para mayores de 18 años. La clave habilita el registro durante la primera etapa de la comunidad.</p>
+              <div id="circle-google-signin" style={{ minHeight: 44, display: 'flex', justifyContent: 'center' }} />
+              {!import.meta.env.VITE_GOOGLE_CLIENT_ID && <p className="circle-muted-note">El proveedor de Google requiere configurar su identificador OAuth antes de habilitar el botón.</p>}
+              <p className="circle-muted-note">Acceso para mayores de 18 años. Al continuar confirmas que tienes 18 años o más y aceptas las normas de privacidad, respeto y consentimiento.</p>
             </section>
           </div>
         ) : (
           <div className="circle-workspace">
             <aside className="circle-sidebar">
-              <a href="/miembros/descubrir" className="circle-brand-lockup"><span className="circle-brand-symbol">C</span><span>THE CIRCLE<small>PRIVATE COMMUNITY</small></span></a>
+              <a href="/miembros/descubrir" className="circle-brand-lockup"><span className="circle-brand-symbol">C</span><span>THE CIRCLE<small>OPEN COMMUNITY</small></span></a>
               <div className="circle-sidebar-member"><span className="circle-sidebar-avatar">{member.alias.slice(0,1).toUpperCase()}</span><span><strong>{member.alias}</strong><small>Miembro · +18</small></span></div>
               <nav className="circle-main-nav" aria-label="Espacios de THE CIRCLE">
                 <button className={currentSection === 'descubrir' ? 'is-current' : ''} onClick={() => navigate('/miembros/descubrir')}><Compass size={18}/> Descubrir</button>
@@ -250,13 +254,13 @@ export function MembersPage() {
                 <button className={currentSection === 'conectar' ? 'is-current' : ''} onClick={() => navigate('/miembros/conectar')}><Users size={18}/> Conectar <span className="circle-nav-count">{directory.length}</span></button>
               </nav>
               <button className="circle-profile-link" onClick={() => navigate('/miembros/perfil')}><span className="circle-mini-avatar">{member.alias.slice(0,1).toUpperCase()}</span> Mi perfil <ArrowRight size={15}/></button>
-              <div className="circle-sidebar-foot"><span>PRIVADO · +18</span><button onClick={logout}><LogOut size={14}/> Salir</button></div>
+              <div className="circle-sidebar-foot"><span>ABIERTO · +18</span><button onClick={logout}><LogOut size={14}/> Salir</button></div>
             </aside>
             <section className="circle-main-panel">
               <header className="circle-mobile-header"><span>THE CIRCLE</span><button onClick={() => navigate('/miembros/perfil')}><UserRound size={18}/></button></header>
               {(error || notice) && <div className={error ? 'circle-feedback is-error' : 'circle-feedback'} role={error ? 'alert' : 'status'}>{error || notice}<button onClick={() => {setError('');setNotice('');}} aria-label="Cerrar aviso">×</button></div>}
               {currentSection === 'descubrir' && <div className="circle-section">
-                <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD PRIVADA</span></div>
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD ABIERTA</span></div>
                 <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-orbit-art" aria-hidden="true"><span/><span/><span/><b>C</b></div></div>
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">LO QUE SE ESTÁ CONVERSANDO</span><h2>Actividad reciente</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/comunidad')}>Ver comunidad <ArrowRight size={14}/></button></div>
                 {posts.length ? <div className="circle-post-list">{postCards(posts.slice(0,3))}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>La primera conversación puede ser tuya.</h3><p>Abre un tema, plantea una pregunta o comparte una curiosidad.</p><button className="circle-primary-button" onClick={() => navigate('/miembros/comunidad')}>Crear una publicación <ArrowRight size={15}/></button></div>}
