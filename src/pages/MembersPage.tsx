@@ -35,6 +35,8 @@ export function MembersPage() {
   const [notice, setNotice] = useState('');
   const [invite, setInvite] = useState(() => new URLSearchParams(window.location.search).get('invite') || '');
   const [alias, setAlias] = useState('');
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [rulesAccepted, setRulesAccepted] = useState(false);
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
@@ -72,7 +74,7 @@ export function MembersPage() {
   async function claim(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      await api('claim', 'POST', { token: invite.trim(), alias: alias.trim() });
+      await api('claim', 'POST', { token: invite.trim(), alias: alias.trim(), adult: adultConfirmed, rules: rulesAccepted });
       await refresh();
       window.history.replaceState({}, '', window.location.pathname);
       setNotice('Tu acceso está activo. Bienvenido/a a THE CIRCLE.');
@@ -145,6 +147,8 @@ export function MembersPage() {
             <form onSubmit={claim} style={{ display: 'grid', gap: 13, marginTop: 22 }}>
               <label style={{ fontSize: 13 }}>Código de invitación<input required value={invite} onChange={e => setInvite(e.target.value)} style={{ ...field, marginTop: 6 }} autoComplete="one-time-code"/></label>
               <label style={{ fontSize: 13 }}>Alias para la comunidad<input required minLength={2} maxLength={48} value={alias} onChange={e => setAlias(e.target.value)} style={{ ...field, marginTop: 6 }} placeholder="Cómo quieres que te vean"/></label>
+              <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.5, color: '#5f5a52' }}><input type="checkbox" required checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)} style={{ width: 16, marginTop: 2 }}/> Confirmo que tengo 18 años o más.</label>
+              <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.5, color: '#5f5a52' }}><input type="checkbox" required checked={rulesAccepted} onChange={e => setRulesAccepted(e.target.checked)} style={{ width: 16, marginTop: 2 }}/> Acepto las reglas de privacidad, respeto, consentimiento y convivencia de THE CIRCLE.</label>
               <button disabled={busy} style={{ ...button, justifyContent: 'center', opacity: busy ? .6 : 1 }}>{busy ? 'Activando…' : 'Activar mi acceso'} <ArrowRight size={16}/></button>
             </form>
             <p style={{ fontSize: 12, color: '#817c73', marginTop: 18 }}>Solo personas mayores de 18 años con invitación. Los códigos vencen a los 14 días y se utilizan una sola vez.</p>
