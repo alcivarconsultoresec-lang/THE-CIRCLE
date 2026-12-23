@@ -144,11 +144,35 @@ export function MembersPage() {
       setNotice('Foto seleccionada. Revisa la vista previa y pulsa «Guardar foto».');
     } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo preparar la imagen.'); }
   }
+  async function optimizeAvatar(file: File) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No se pudo preparar la imagen.');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    let blob: Blob | null = null;
+    for (const quality of [0.88,0.8,0.72,0.64,0.56]) {
+      blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
+      if (blob && blob.size <= 1_450_000) break;
+    }
+    if (!blob || blob.size > 1_500_000) throw new Error('No se pudo reducir la imagen al tamaño permitido.');
+    const data = await new Promise<string>((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => reject(new Error('No se pudo leer la imagen optimizada.'));
+      reader.readAsDataURL(blob as Blob);
+    });
+    return {mime:'image/jpeg',data};
+  }
   async function saveAvatar() {
     if (!avatarDraft || avatarUploading) return;
     setAvatarUploading(true); setError(''); setNotice('Subiendo tu foto de perfil…');
     try {
-      const image = await readImage(avatarDraft);
+      const image = await optimizeAvatar(avatarDraft);
       await api('avatar','POST',image);
       setAvatarVersion(Date.now());
       setMember(current => current ? {...current,hasAvatar:true} : current);
@@ -317,6 +341,7 @@ export function MembersPage() {
                 <section className="circle-stories-wrap"><div className="circle-section-subhead"><div><span className="circle-eyebrow">MOMENTOS QUE DESAPARECEN</span><h2>Historias · 24 h</h2></div></div><form className="circle-story-create" onSubmit={publishStory}><input value={storyDraft} onChange={e=>setStoryDraft(e.target.value)} maxLength={420} placeholder="Comparte un momento o una idea…"/><label className="circle-media-button"><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(f){try{setStoryImage(await readImage(f));}catch(err){setError(err instanceof Error?err.message:'No se pudo leer la imagen.');}}e.target.value='';}}/></label><button disabled={busy||(!storyDraft.trim()&&!storyImage)} className="circle-primary-button">Compartir</button></form>{storyImage&&<p className="circle-muted-note">Imagen de historia preparada.</p>}<div className="circle-stories-row">{stories.map(story=><article className="circle-story-card" key={story.id}>{story.mediaId&&<img src={'/api/community?action=media&id='+story.mediaId+'&storyId='+story.id} alt="Historia" loading="lazy"/>}<strong>{story.authorAlias}</strong>{story.body&&<p>{story.body}</p>}<small>{new Date(story.createdAt).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</small></article>)}{stories.length===0&&<span className="circle-muted-note">Sé de las primeras personas en compartir una historia.</span>}</div></section>
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD ABIERTA</span></div>
                 <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-discovery-art"><img src="/assets/editorial/hero-santiago.webp" alt="Encuentro y comunidad en Santiago" loading="lazy"/></div></div>
+                <form onSubmit={publish} className="circle-surface circle-composer circle-discovery-composer"><span className="circle-eyebrow">PUBLICACIONES DE LA COMUNIDAD</span><h2>Comparte algo con THE CIRCLE</h2><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={3} maxLength={2400} placeholder="Una pregunta, una fantasía, una experiencia o una idea que quieras compartir…"/>{postImage && <div className="circle-image-ready">Imagen lista para publicar <button type="button" onClick={()=>setPostImage(null)}><X size={15}/></button></div>}<div className="circle-composer-footer"><label className="circle-media-button"><ImagePlus size={17}/> Foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPostImage}/></label><span>{draft.length}/2400</span><button disabled={busy||(!draft.trim()&&!postImage)} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">LO QUE SE ESTÁ CONVERSANDO</span><h2>Actividad reciente</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/comunidad')}>Ver comunidad <ArrowRight size={14}/></button></div>
                 {posts.length ? <div className="circle-post-list">{postCards(posts.slice(0,3))}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>La primera conversación puede ser tuya.</h3><p>Abre un tema, plantea una pregunta o comparte una curiosidad.</p><button className="circle-primary-button" onClick={() => navigate('/miembros/comunidad')}>Crear una publicación <ArrowRight size={15}/></button></div>}
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">RUTAS DE EXPLORACIÓN</span><h2>Temas para descubrir</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/explorar')}>Ver todos <ArrowRight size={14}/></button></div>
