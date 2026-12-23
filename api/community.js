@@ -1,4 +1,4 @@
-import { del, list, put } from '@vercel/blob';
+import { list, put } from '@vercel/blob';
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 
 const COOKIE = 'circle_session';
@@ -166,7 +166,8 @@ export default async function handler(req, res) {
       if (!response.ok) return res.status(404).end();
       res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
       res.setHeader('Cache-Control', 'private, no-store');
-      return response.body.pipe(res);
+      const imageBytes = Buffer.from(await response.arrayBuffer());
+      return res.status(200).send(imageBytes);
     }
 
     if (action === 'feed' && req.method === 'GET') {
