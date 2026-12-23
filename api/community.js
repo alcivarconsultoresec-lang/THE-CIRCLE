@@ -310,14 +310,15 @@ export default async function handler(req, res) {
     if (action === 'feed' && req.method === 'GET') {
       const memberBlobs = await list({ prefix: 'community/members/', limit: 500 });
       const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
+      const activeMemberIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const found = await list({ prefix: 'community/posts/', limit: 100 });
       const posts = await Promise.all(found.blobs.map(async blob => {
         const post = await readBlob(blob);
-        if (hiddenIds.has(post.authorId)) return null;
+        if (!activeMemberIds.has(post.authorId) || hiddenIds.has(post.authorId)) return null;
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
-        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => !item.hidden && !hiddenIds.has(item.authorId));
+        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId));
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
         return { ...post, comments };
       }));
