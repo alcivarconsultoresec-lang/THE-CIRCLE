@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob';
-import { createCipheriv, createDecipheriv, randomBytes, randomUUID, createHash } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 
 const STATUSES = new Set(['received', 'reviewing', 'contacted', 'approved', 'rejected']);
 
@@ -45,11 +45,7 @@ function authorized(req) {
   const expected = process.env.THE_CIRCLE_ADMIN_KEY || process.env.CIRCLE_ADMIN_KEY || '';
   const supplied = String(req.headers['x-admin-key'] || '');
   const a = Buffer.from(expected), b = Buffer.from(supplied);
-  return Boolean(expected && supplied && a.length === b.length && a.length > 0 && (awaitSafeEqual(a, b)));
-}
-function awaitSafeEqual(a, b) {
-  // Constant-time comparison without exposing key material.
-  return require('node:crypto').timingSafeEqual(a, b);
+  return Boolean(expected && supplied && a.length === b.length && a.length > 0 && timingSafeEqual(a, b));
 }
 async function findApplication(id) {
   const path = 'applications/' + id + '.json';
