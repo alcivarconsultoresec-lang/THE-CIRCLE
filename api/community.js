@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, 
 
 const COOKIE = 'circle_session';
 const MAX_POST = 2400;
-const CATEGORIES = new Set(['conversacion', 'cultura', 'exploracion', 'experiencias', 'preguntas']);
+const CATEGORIES = new Set(['deseo', 'fantasias', 'exploracion', 'fetichismos', 'bdsm', 'swinging', 'nudismo', 'experiencias', 'preguntas', 'conversacion', 'cultura']);
 
 function key(name) {
   const value = Buffer.from(process.env[name] || '', 'hex');
