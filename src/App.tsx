@@ -1,14 +1,15 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { LenisProvider } from './components/LenisProvider';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { HomePage } from './pages/HomePage';
-import { ManifestoPage } from './pages/ManifestoPage';
-import { PartnersPage } from './pages/PartnersPage';
-import { BlogPage } from './pages/BlogPage';
-import { BlogPostPage } from './pages/BlogPostPage';
-import { MembersPage } from './pages/MembersPage';
+const HomePage = lazy(() => import('./pages/HomePage').then(module => ({ default: module.HomePage })));
+const ManifestoPage = lazy(() => import('./pages/ManifestoPage').then(module => ({ default: module.ManifestoPage })));
+const PartnersPage = lazy(() => import('./pages/PartnersPage').then(module => ({ default: module.PartnersPage })));
+const BlogPage = lazy(() => import('./pages/BlogPage').then(module => ({ default: module.BlogPage })));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage').then(module => ({ default: module.BlogPostPage })));
+const MembersPage = lazy(() => import('./pages/MembersPage').then(module => ({ default: module.MembersPage })));
 
 function AppRoutes() {
   const { pathname } = useLocation();
@@ -16,6 +17,7 @@ function AppRoutes() {
   return (
     <LenisProvider>
       {!isMemberArea && <Navbar />}
+      <Suspense fallback={<main className="circle-app"><div className="circle-app-container"><div className="circle-surface circle-loading">Preparando THE CIRCLE…</div></div></main>}>
       <Routes>
         <Route path="/" element={<MembersPage />} />
         <Route path="/inicio" element={<HomePage />} />
@@ -27,6 +29,7 @@ function AppRoutes() {
         <Route path="/miembros/*" element={<MembersPage />} />
         <Route path="*" element={<MembersPage />} />
       </Routes>
+      </Suspense>
       {!isMemberArea && <Footer />}
     </LenisProvider>
   );
