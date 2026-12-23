@@ -5,7 +5,7 @@ THE CIRCLE es una red social abierta para adultos (+18), centrada en sexo, place
 
 ## Experiencia
 - Entrada directa a la aplicación.
-- Registro e inicio de sesión con Google.
+- Registro e inicio de sesión con correo electrónico y contraseña.
 - Creación automática del perfil inicial.
 - Perfil editable.
 - Feed comunitario, publicaciones y comentarios.
@@ -17,7 +17,7 @@ THE CIRCLE es una red social abierta para adultos (+18), centrada en sexo, place
 - No hay invitaciones individuales.
 - No hay claves compartidas de acceso.
 - No hay aprobación manual para el registro.
-- Google OAuth verifica la identidad de la cuenta.
+- La API valida credenciales con scrypt y firma sesiones seguras.
 - La persona confirma ser mayor de 18 años antes de iniciar el registro.
 
 ## Arquitectura técnica
@@ -28,10 +28,10 @@ THE CIRCLE es una red social abierta para adultos (+18), centrada en sexo, place
 - Backend: Vercel Functions.
 - Persistencia: Vercel Blob.
 - Sesiones: cookie HttpOnly y firma HMAC.
-- Autenticación: Google Identity Services y validación de ID token en servidor.
+- Autenticación: Autenticación propia con scrypt, sesiones firmadas y almacenamiento privado cifrado.
 
 ## Datos y seguridad
 Preservar los registros existentes. No eliminar perfiles, publicaciones ni archivos de datos durante la limpieza del código. Mantener secretos de infraestructura exclusivamente en variables de entorno de Vercel. Los datos íntimos y los intereses son voluntarios y deben tener controles de privacidad.
 
 ## Estado de integración
-El código de autenticación Google está incorporado. La integración solo se considera operativa cuando existan los Client IDs OAuth en Vercel y se haya probado el flujo real de registro, sesión y acceso a la comunidad.
+El registro no depende de proveedores OAuth externos. El flujo requiere validar en producción el alta, el inicio de sesión, la sesión y las operaciones sociales.
