@@ -107,6 +107,13 @@ export default async function handler(req, res) {
       const hash = createHash('sha256').update(token).digest('hex');
       const found = await readPath('community/invites/' + hash + '.json');
       if (!found || found.value.usedAt || found.value.expiresAt < Date.now()) return json(res, 403, { error: 'El código no es válido, ya fue utilizado o venció.' });
+      try {
+        await put('community/claims/' + hash + '.json', JSON.stringify({ claimedAt: new Date().toISOString() }), {
+          access: 'private', addRandomSuffix: false, contentType: 'application/json'
+        });
+      } catch {
+        return json(res, 403, { error: 'Este código ya fue utilizado.' });
+      }
       const memberId = randomUUID();
       const member = {
         id: memberId, alias, bio: '', city: '', interests: [], avatarPath: null,
