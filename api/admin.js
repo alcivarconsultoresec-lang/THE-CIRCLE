@@ -5,16 +5,22 @@ const STATUSES = new Set(['received', 'reviewing', 'contacted', 'approved', 'rej
 
 function decryptRecord(value) {
   const parsed = JSON.parse(value);
-  if (!parsed || parsed.version !== 1 || !parsed.ciphertext) return parsed; // Backward compatibility with existing private JSON records.
-  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || '', 'hex');
-  if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY is not configured correctly');
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(parsed.iv, 'hex'));
-  decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
-  const plaintext = Buffer.concat([
-    decipher.update(Buffer.from(parsed.ciphertext, 'hex')),
-    decipher.final(),
-  ]);
-  return JSON.parse(plaintext.toString('utf8'));
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || process.env.CIRCLE_DATA_KEY || '', 'hex');
+  if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY or CIRCLE_DATA_KEY is not configured correctly');
+  if (parsed.version === 1 && parsed.ciphertext) {
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(parsed.iv, 'hex'));
+    decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
+    const plaintext = Buffer.concat([decipher.update(Buffer.from(parsed.ciphertext, 'hex')), decipher.final()]);
+    return JSON.parse(plaintext.toString('utf8'));
+  }
+  if (parsed.iv && parsed.tag && parsed.data) {
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(parsed.iv, 'base64'));
+    decipher.setAuthTag(Buffer.from(parsed.tag, 'base64'));
+    const plaintext = Buffer.concat([decipher.update(Buffer.from(parsed.data, 'base64')), decipher.final()]);
+    return JSON.parse(plaintext.toString('utf8'));
+  }
+  return parsed;
 }
 
 async function readBlob(blob) {
@@ -36,7 +42,7 @@ function encryptRecord(record) {
 }
 
 function authorized(req) {
-  const expected = process.env.THE_CIRCLE_ADMIN_KEY;
+  const expected = process.env.THE_CIRCLE_ADMIN_KEY || process.env.CIRCLE_ADMIN_KEY;
   const supplied = req.headers['x-admin-key'];
   return Boolean(expected && supplied && supplied === expected);
 }
