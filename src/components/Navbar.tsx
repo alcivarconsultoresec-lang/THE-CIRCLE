@@ -6,7 +6,7 @@ import { BRAND_ASSETS } from '../data/circleData';
 
 const NAV_ITEMS = [
   { label: 'Universo', to: '/inicio#universo', idx: '01' },
-  { label: 'Comunidad', to: '/', idx: '02' },
+  { label: 'Comunidad', to: '/miembros/descubrir', idx: '02' },
   { label: 'Convivencia', to: '/inicio#convivencia', idx: '03' },
   { label: 'Experiencias', to: '/partners', idx: '04' },
   { label: 'Blog', to: '/blog', idx: '05' },
@@ -44,7 +44,7 @@ export function Navbar() {
         className={`nav ${scrolled ? 'is-scrolled' : ''} ${isLightPage ? 'is-light-page' : ''}`}
       >
         <div className="nav-inner">
-          <Link to="/" className="nav-brand" id="nav-logo-link" aria-label="THE CIRCLE inicio">
+          <Link to="/inicio" className="nav-brand" id="nav-logo-link" aria-label="THE CIRCLE inicio">
             <img
               src={BRAND_ASSETS.markCoral}
               alt="Isotipo original THE CIRCLE"
@@ -105,7 +105,7 @@ export function Navbar() {
           >
             <div className="mobile-menu-top">
               <Link
-                to="/"
+                to="/inicio"
                 className="nav-brand"
                 onClick={() => setMenuOpen(false)}
               >
@@ -149,7 +149,7 @@ export function Navbar() {
 
             <div className="mobile-menu-foot">
               <Link
-                to="/#incorporacion"
+                to="/inicio#incorporacion"
                 className="btn-solid"
                 onClick={() => setMenuOpen(false)}
               >
