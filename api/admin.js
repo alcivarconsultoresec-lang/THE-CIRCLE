@@ -1,4 +1,4 @@
-import { list, put } from '@vercel/blob';
+import { del, list, put } from '@vercel/blob';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 const STATUSES = new Set(['received', 'reviewing', 'contacted', 'approved', 'rejected']);
@@ -69,6 +69,16 @@ export default async function handler(req, res) {
         contentType: 'application/json',
       });
       return res.status(200).json({ ok: true, id, status });
+    }
+
+    if (req.method === 'DELETE') {
+      const { id } = req.body || {};
+      if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: 'Identificador no válido.' });
+      const result = await list({ prefix: `applications/${id}.json`, limit: 1 });
+      const blob = result.blobs.find((item) => item.pathname === `applications/${id}.json`);
+      if (!blob) return res.status(404).json({ error: 'Solicitud no encontrada.' });
+      await del(blob.url);
+      return res.status(200).json({ ok: true, id, deleted: true });
     }
 
     return res.status(405).json({ error: 'Método no permitido.' });
