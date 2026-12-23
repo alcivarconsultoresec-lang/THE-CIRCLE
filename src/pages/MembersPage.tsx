@@ -2,10 +2,10 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users, Camera, Mail, X } from 'lucide-react';
 
-type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; desires?:string; boundaries?:string; showDesires?:boolean; showBoundaries?:boolean; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
 type Post = { id: string; authorAlias: string; category: string; body: string; mediaId?: string|null; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
-type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; desires?:string; boundaries?:string; hasAvatar: boolean };
 type Story = { id:string; authorId:string; authorAlias:string; body:string; mediaId:string|null; createdAt:string; expiresAt:number };
 type Thread = { memberId:string; alias:string; messages:{id:string;fromId:string;toId:string;body:string;createdAt:string}[] };
 type BlockedSummary = { id: string; alias: string; city: string };
@@ -52,6 +52,10 @@ export function MembersPage() {
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
+  const [desires,setDesires]=useState('');
+  const [boundaries,setBoundaries]=useState('');
+  const [showDesires,setShowDesires]=useState(false);
+  const [showBoundaries,setShowBoundaries]=useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [stories,setStories]=useState<Story[]>([]);
   const [threads,setThreads]=useState<Thread[]>([]);
@@ -75,7 +79,7 @@ export function MembersPage() {
     setAlias(result.member.alias);
     setBio(result.member.bio || '');
     setCity(result.member.city || '');
-    setInterests((result.member.interests || []).join(', '));
+    setInterests((result.member.interests || []).join(', ')); setDesires(result.member.desires||''); setBoundaries(result.member.boundaries||''); setShowDesires(Boolean(result.member.showDesires)); setShowBoundaries(Boolean(result.member.showBoundaries));
     const [feed, people, blocked, storyResult, inbox] = await Promise.all([api('feed'), api('members'), api('blocked'), api('stories'), api('inbox')]);
     setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); setStories(storyResult.stories||[]); setThreads(inbox.threads||[]);
   }
@@ -116,7 +120,7 @@ export function MembersPage() {
   async function saveProfile(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
-      const result = await api('profile', 'PATCH', { alias, bio, city, interests: interests.split(',').map(x => x.trim()).filter(Boolean) });
+      const result = await api('profile', 'PATCH', { alias, bio, city, interests: interests.split(',').map(x => x.trim()).filter(Boolean), desires, boundaries, showDesires, showBoundaries });
       setMember(result.member); setNotice('Perfil actualizado.');
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar el perfil.'); }
     finally { setBusy(false); }
@@ -219,6 +223,10 @@ export function MembersPage() {
           <label>Presentación<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Cuéntale algo a la comunidad…"/></label>
           <label>Ciudad (opcional)<input value={city} onChange={e => setCity(e.target.value)} maxLength={80}/></label>
           <label>Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Arte, conversación, viajes…"/></label>
+          <label>Qué te interesa explorar<textarea value={desires} onChange={e=>setDesires(e.target.value)} maxLength={500} rows={3} placeholder="Temas, deseos o experiencias que te despiertan curiosidad…"/></label>
+          <label className="circle-check-label"><input type="checkbox" checked={showDesires} onChange={e=>setShowDesires(e.target.checked)}/> Mostrar mis intereses de exploración a otros miembros</label>
+          <label>Límites y acuerdos personales<textarea value={boundaries} onChange={e=>setBoundaries(e.target.value)} maxLength={500} rows={3} placeholder="Qué prefieres, qué no deseas y qué acuerdos son importantes para ti…"/></label>
+          <label className="circle-check-label"><input type="checkbox" checked={showBoundaries} onChange={e=>setShowBoundaries(e.target.checked)}/> Mostrar mis límites y acuerdos en mi perfil</label>
           <button disabled={busy} className="circle-primary-button">Guardar perfil</button>
         </form>
         <label className="circle-upload-control"><ImagePlus size={17}/> Añadir o cambiar imagen<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAvatar}/></label>
@@ -233,8 +241,8 @@ export function MembersPage() {
     <section className="circle-directory-grid">
       {directory.map(person => <article className="circle-person-card" key={person.id}>
         {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId=' + person.id} alt="" className="circle-person-avatar"/> : <div className="circle-person-avatar circle-avatar-placeholder"><UserRound size={23}/></div>}
-        <div className="circle-person-info"><h3>{person.alias}</h3>{person.city && <span>{person.city}</span>}{person.bio && <p>{person.bio}</p>}{person.interests.length > 0 && <div className="circle-interest-list">{person.interests.map(item => <span key={item}>{item}</span>)}</div>}</div>
-        <button type="button" className="circle-text-button circle-danger-text" disabled={busy} onClick={() => blockMember(person.id)}>Bloquear</button>
+        <div className="circle-person-info"><h3>{person.alias}</h3>{person.city && <span>{person.city}</span>}{person.bio && <p>{person.bio}</p>}{person.interests.length > 0 && <div className="circle-interest-list">{person.interests.map(item => <span key={item}>{item}</span>)}</div>}{person.desires&&<p><strong>Le interesa explorar:</strong> {person.desires}</p>}{person.boundaries&&<p><strong>Límites y acuerdos:</strong> {person.boundaries}</p>}</div>
+        <div className="circle-person-actions"><button type="button" className="circle-text-button" onClick={()=>{setSelectedRecipient(person.id);navigate('/miembros/mensajes');}}>Enviar mensaje</button><button type="button" className="circle-text-button circle-danger-text" disabled={busy} onClick={() => blockMember(person.id)}>Bloquear</button></div>
       </article>)}
       {directory.length === 0 && <div className="circle-surface circle-empty-state"><Users size={28}/><h3>La comunidad está tomando forma.</h3><p>Los perfiles de las personas que decidan compartir información aparecerán aquí.</p></div>}
     </section>

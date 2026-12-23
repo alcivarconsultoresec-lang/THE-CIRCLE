@@ -185,7 +185,7 @@ export default async function handler(req, res) {
       if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa.' });
       const memberId = randomUUID();
       const salt = randomBytes(16).toString('hex');
-      const member = { id: memberId, alias, bio: '', city: '', interests: [], avatarPath: null, status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const member = { id: memberId, alias, bio: '', city: '', interests: [], desires: '', boundaries: '', showDesires: false, showBoundaries: false, avatarPath: null, status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       let reservation;
       try {
         reservation = await writeOnce(indexPath, { memberId, createdAt: new Date().toISOString() });
@@ -272,7 +272,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'me' && req.method === 'GET') {
-      return json(res, 200, { member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, hasAvatar: Boolean(member.avatarPath) } });
+      return json(res, 200, { member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, desires: member.desires || '', boundaries: member.boundaries || '', showDesires: Boolean(member.showDesires), showBoundaries: Boolean(member.showBoundaries), hasAvatar: Boolean(member.avatarPath) } });
     }
 
     if (action === 'profile' && req.method === 'PATCH') {
@@ -280,9 +280,13 @@ export default async function handler(req, res) {
       member.bio = cleanText(req.body?.bio, 280);
       member.city = cleanText(req.body?.city, 80);
       member.interests = Array.isArray(req.body?.interests) ? req.body.interests.slice(0, 12).map(x => cleanText(x, 32)).filter(Boolean) : member.interests;
+      member.desires = cleanText(req.body?.desires, 500);
+      member.boundaries = cleanText(req.body?.boundaries, 500);
+      member.showDesires = req.body?.showDesires === true;
+      member.showBoundaries = req.body?.showBoundaries === true;
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
-      return json(res, 200, { ok: true, member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, hasAvatar: Boolean(member.avatarPath) } });
+      return json(res, 200, { ok: true, member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, desires: member.desires || '', boundaries: member.boundaries || '', showDesires: Boolean(member.showDesires), showBoundaries: Boolean(member.showBoundaries), hasAvatar: Boolean(member.avatarPath) } });
     }
 
     if (action === 'avatar' && req.method === 'POST') {
@@ -307,7 +311,7 @@ export default async function handler(req, res) {
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const members = allMembers.filter(item => item.id !== member.id && !hiddenIds.has(item.id)).map(item => ({
         id: item.id, alias: item.alias, bio: item.bio || '', city: item.city || '',
-        interests: Array.isArray(item.interests) ? item.interests : [], hasAvatar: Boolean(item.avatarPath)
+        interests: Array.isArray(item.interests) ? item.interests : [], desires: item.showDesires ? (item.desires || '') : '', boundaries: item.showBoundaries ? (item.boundaries || '') : '', hasAvatar: Boolean(item.avatarPath)
       })).sort((a, b) => a.alias.localeCompare(b.alias, 'es'));
       return json(res, 200, { members });
     }
