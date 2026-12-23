@@ -4,7 +4,7 @@ import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Sea
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
-type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
+type Post = { id: string; authorAlias: string; category: string; body: string; mediaId?: string|null; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
 type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Story = { id:string; authorId:string; authorAlias:string; body:string; mediaId:string|null; createdAt:string; expiresAt:number };
 type Thread = { memberId:string; alias:string; messages:{id:string;fromId:string;toId:string;body:string;createdAt:string}[] };
