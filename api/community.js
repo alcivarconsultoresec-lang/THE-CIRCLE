@@ -114,6 +114,29 @@ export default async function handler(req, res) {
       return json(res, 200, { reports });
     }
 
+    if (action === 'admin-members' && req.method === 'GET') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const found = await list({ prefix: 'community/members/', limit: 500 });
+      const members = await Promise.all(found.blobs.map(readBlob));
+      return json(res, 200, { members: members.map(item => ({
+        id: item.id, alias: item.alias, city: item.city || '', status: item.status,
+        createdAt: item.createdAt, updatedAt: item.updatedAt
+      })).sort((a,b) => b.createdAt.localeCompare(a.createdAt)) });
+    }
+
+    if (action === 'member-status' && req.method === 'POST') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const id = cleanText(req.body?.id, 64);
+      const status = cleanText(req.body?.status, 16);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !['active', 'suspended'].includes(status)) return json(res, 400, { error: 'Miembro o estado no válido.' });
+      const found = await readPath('community/members/' + id + '.json');
+      if (!found) return json(res, 404, { error: 'Miembro no encontrado.' });
+      found.value.status = status;
+      found.value.updatedAt = new Date().toISOString();
+      await write(found.blob.pathname, found.value);
+      return json(res, 200, { ok: true, id, status });
+    }
+
     if (action === 'moderate' && req.method === 'POST') {
       if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
       const type = cleanText(req.body?.type, 16);
