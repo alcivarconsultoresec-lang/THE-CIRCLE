@@ -6,7 +6,7 @@ import { BRAND_ASSETS } from '../data/circleData';
 
 const NAV_ITEMS = [
   { label: 'Universo', to: '/#universo', idx: '01' },
-  { label: 'Comunidad', to: '/#comunidad', idx: '02' },
+  { label: 'Comunidad', to: '/miembros', idx: '02' },
   { label: 'Convivencia', to: '/#convivencia', idx: '03' },
   { label: 'Experiencias', to: '/partners', idx: '04' },
   { label: 'Blog', to: '/blog', idx: '05' },
