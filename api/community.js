@@ -100,6 +100,30 @@ export default async function handler(req, res) {
       return json(res, 201, { ok: true, token, expiresInDays: 14 });
     }
 
+    if (action === 'reports' && req.method === 'GET') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const found = await list({ prefix: 'community/reports/', limit: 200 });
+      const reports = await Promise.all(found.blobs.map(readBlob));
+      reports.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { reports });
+    }
+
+    if (action === 'moderate' && req.method === 'POST') {
+      if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
+      const type = cleanText(req.body?.type, 16);
+      const id = cleanText(req.body?.id, 64);
+      const parentId = cleanText(req.body?.parentId, 64);
+      const path = type === 'post' ? 'community/posts/' + id + '.json' :
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+      if (!path) return json(res, 400, { error: 'Contenido no válido.' });
+      const target = await readPath(path);
+      if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
+      target.value.hidden = true;
+      target.value.hiddenAt = new Date().toISOString();
+      await write(path, target.value);
+      return json(res, 200, { ok: true, hidden: true });
+    }
+
     if (action === 'claim' && req.method === 'POST') {
       const token = cleanText(req.body?.token, 200);
       const alias = cleanText(req.body?.alias, 48);
@@ -135,6 +159,21 @@ export default async function handler(req, res) {
 
     const member = await memberFor(req);
     if (!member) return json(res, 401, { error: 'Necesitas una invitación válida para acceder.' });
+
+    if (action === 'report' && req.method === 'POST') {
+      const type = cleanText(req.body?.type, 16);
+      const id = cleanText(req.body?.id, 64);
+      const parentId = cleanText(req.body?.parentId, 64);
+      const reason = cleanText(req.body?.reason, 240);
+      const path = type === 'post' ? 'community/posts/' + id + '.json' :
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+      if (!path || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo para la denuncia.' });
+      const target = await readPath(path);
+      if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
+      const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, createdAt: new Date().toISOString(), status: 'open' };
+      await write('community/reports/' + report.id + '.json', report);
+      return json(res, 201, { ok: true });
+    }
 
     if (action === 'me' && req.method === 'GET') {
       return json(res, 200, { member: { id: member.id, alias: member.alias, bio: member.bio, city: member.city, interests: member.interests, hasAvatar: Boolean(member.avatarPath) } });
@@ -183,12 +222,13 @@ export default async function handler(req, res) {
       const posts = await Promise.all(found.blobs.map(async blob => {
         const post = await readBlob(blob);
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
-        const comments = await Promise.all(commentsFound.blobs.map(readBlob));
+        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => !item.hidden);
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
         return { ...post, comments };
       }));
-      posts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-      return json(res, 200, { posts });
+      const visiblePosts = posts.filter(item => !item.hidden);
+      visiblePosts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+      return json(res, 200, { posts: visiblePosts });
     }
 
     if (action === 'post' && req.method === 'POST') {
