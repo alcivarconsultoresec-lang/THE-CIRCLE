@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob';
-import { createCipheriv, createDecipheriv, randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 
 const STATUSES = new Set(['received', 'reviewing', 'contacted', 'approved', 'rejected']);
 
