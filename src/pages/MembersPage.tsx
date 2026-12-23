@@ -91,7 +91,7 @@ export function MembersPage() {
       setAlias(result.member.alias);
       setBio(result.member.bio || '');
       setCity(result.member.city || '');
-      setInterests((result.member.interests || []).join(', '));
+      setInterests((result.member.interests || []).join(', ')); setDesires(result.member.desires||''); setBoundaries(result.member.boundaries||''); setShowDesires(Boolean(result.member.showDesires)); setShowBoundaries(Boolean(result.member.showBoundaries));
       const [feed, people, blocked, storyResult, inbox] = await Promise.all([api('feed'), api('members'), api('blocked'), api('stories'), api('inbox')]);
       if (active) { setPosts(feed.posts || []); setDirectory(people.members || []); setBlockedMembers(blocked.members || []); setStories(storyResult.stories||[]); setThreads(inbox.threads||[]); }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });

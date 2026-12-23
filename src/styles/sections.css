@@ -2302,3 +2302,8 @@
  .circle-mobile-nav button{font-size:8px}
  .circle-mobile-nav button svg{width:18px;height:18px}
 }
+
+.circle-person-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.circle-person-info p strong{color:#f0a0b7}
+.circle-profile-heading img{object-fit:cover}
+.circle-check-label input{accent-color:#e99ab3}
