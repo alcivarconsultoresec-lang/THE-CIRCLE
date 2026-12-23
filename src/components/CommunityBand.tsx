@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { COMMUNITY_DIMENSIONS, SECTION_PHOTOS } from '../data/circleData';
 import { RevealImage } from './RevealImage';
 
@@ -65,6 +66,9 @@ export function CommunityBand() {
               <p>{dim.note}</p>
             </motion.div>
           ))}
+        </div>
+        <div style={{ marginTop: '2.5rem', display: 'flex', justifyContent: 'center' }}>
+          <Link to="/miembros" className="btn-solid" id="community-enter-btn">Entrar al espacio de miembros</Link>
         </div>
       </div>
     </section>
