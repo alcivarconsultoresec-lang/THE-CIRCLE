@@ -46,15 +46,16 @@ small{color:var(--muted)}.error{color:#8a342c}
 </main>
 <script>
 const key=document.querySelector('#key'),create=document.querySelector('#create'),message=document.querySelector('#message'),result=document.querySelector('#result'),link=document.querySelector('#link');
-key.value=sessionStorage.getItem('circle-admin-key')||'';
+const ownerLink=new URLSearchParams(location.search).get('owner')||'';
+if(ownerLink){document.querySelector('label[for="key"]').hidden=true;key.hidden=true;key.value='';document.querySelector('p').textContent='Acceso privado de propietario. Genera invitaciones individuales para personas admitidas.';}
+const authHeaders=(extra={})=>({...extra,...(ownerLink?{'x-owner-link':ownerLink}:{'x-admin-key':key.value.trim()})});
 create.addEventListener('click',async()=>{
   create.disabled=true;message.textContent='Generando…';message.className='';result.style.display='none';
   const secret=key.value.trim();
   try{
-    const response=await fetch('/api/community?action=invite',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':secret},body:'{}'});
+    const response=await fetch('/api/community?action=invite',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:'{}'});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'No se pudo generar la invitación.');
-    sessionStorage.setItem('circle-admin-key',secret);
     const url=new URL('/miembros',location.origin);url.searchParams.set('invite',data.token);
     link.textContent=url.toString();result.style.display='block';message.textContent='Invitación creada. Se puede utilizar una sola vez durante los próximos 14 días.';
   }catch(error){message.textContent=error.message;message.className='error';}
@@ -67,7 +68,7 @@ document.querySelector('#copy').addEventListener('click',async()=>{
 document.querySelector('#loadMembers').addEventListener('click',async()=>{
   const host=document.querySelector('#members');host.textContent='Cargando…';
   try{
-    const response=await fetch('/api/community?action=admin-members',{headers:{'x-admin-key':key.value.trim()}});
+    const response=await fetch('/api/community?action=admin-members',{headers:authHeaders()});
     const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudieron cargar los miembros.');
     host.replaceChildren();
     if(!data.members.length){host.textContent='Aún no hay miembros registrados.';return;}
@@ -79,7 +80,7 @@ document.querySelector('#loadMembers').addEventListener('click',async()=>{
       toggle.addEventListener('click',async()=>{
         toggle.disabled=true;
         try{
-          const result=await fetch('/api/community?action=member-status',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({id:person.id,status:person.status==='active'?'suspended':'active'})});
+          const result=await fetch('/api/community?action=member-status',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({id:person.id,status:person.status==='active'?'suspended':'active'})});
           const payload=await result.json();if(!result.ok)throw new Error(payload.error||'No se pudo actualizar el miembro.');
           message.textContent='Estado de membresía actualizado.';document.querySelector('#loadMembers').click();
         }catch(error){message.textContent=error.message;toggle.disabled=false;}
