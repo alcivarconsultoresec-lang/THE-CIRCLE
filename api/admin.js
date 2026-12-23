@@ -42,6 +42,10 @@ async function readBlob(blob) {
   return decryptRecord(await response.text());
 }
 function authorized(req) {
+  const ownerExpected = process.env.THE_CIRCLE_OWNER_LINK_KEY || '';
+  const ownerSupplied = String(req.headers['x-owner-link'] || '');
+  const ownerA = Buffer.from(ownerExpected), ownerB = Buffer.from(ownerSupplied);
+  if (ownerExpected && ownerSupplied && ownerA.length === ownerB.length && timingSafeEqual(ownerA, ownerB)) return true;
   const expected = process.env.THE_CIRCLE_ADMIN_KEY || process.env.CIRCLE_ADMIN_KEY || '';
   const supplied = String(req.headers['x-admin-key'] || '');
   const a = Buffer.from(expected), b = Buffer.from(supplied);
