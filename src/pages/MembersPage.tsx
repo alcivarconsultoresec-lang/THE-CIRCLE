@@ -3,7 +3,8 @@ import { ArrowRight, ImagePlus, LockKeyhole, LogOut, MessageCircle, Send, Shield
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
-type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };\ntype MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
+type Post = { id: string; authorAlias: string; category: string; body: string; createdAt: string; comments: Comment[] };
+type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; hasAvatar: boolean };
 
 const categories = [
   ['conversacion', 'Conversación'], ['cultura', 'Cultura y conocimiento'],
@@ -40,7 +41,8 @@ export function MembersPage() {
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState('');
-  const [posts, setPosts] = useState<Post[]>([]);\n  const [directory, setDirectory] = useState<MemberSummary[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [directory, setDirectory] = useState<MemberSummary[]>([]);
   const [category, setCategory] = useState('conversacion');
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
