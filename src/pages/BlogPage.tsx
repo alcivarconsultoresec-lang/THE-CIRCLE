@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory } from '../data/circleData';
-import { EditorialPlate } from '../components/EditorialPlate';
 
 export function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState<'Todas' | BlogCategory>('Todas');
@@ -57,13 +56,12 @@ export function BlogPage() {
               >
                 <Link to={`/blog/${post.slug}`} className="essay-card" id={`blog-list-${post.slug}`}>
                   <div className="essay-media">
-                    <EditorialPlate
-                      index={post.index}
-                      label={post.category}
-                      bg={post.coverBg}
-                      ink={post.coverInk}
-                      accent={post.coverAccent}
-                      motif={post.coverMotif}
+                    <img
+                      src={post.coverImage}
+                      alt={post.coverAlt}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   </div>
 
