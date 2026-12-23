@@ -235,7 +235,7 @@ export function MembersPage() {
           <div className="circle-access-layout">
             <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · COMUNIDAD ABIERTA · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias con libertad, respeto y consentimiento.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
             <section className="circle-surface circle-access-card">
-              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>Entra con tu cuenta de Google.</h2><p>Un solo paso para crear tu perfil o volver a tu cuenta. No necesitas invitación ni clave de acceso.</p>
+              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>Entra con tu cuenta de Google.</h2><p>Crea tu perfil y entra directamente a la comunidad con tu cuenta de Google.</p>
               {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
               {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
               <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto las normas de privacidad, respeto y consentimiento.</label>
