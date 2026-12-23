@@ -36,6 +36,12 @@ small{color:var(--muted)}.error{color:#8a342c}
 <button id="loadReports" type="button">Cargar denuncias</button>
 <div id="reports" style="margin-top:16px"></div>
 </section>
+<section>
+<strong>Miembros registrados</strong>
+<p>Consulta las membresías activas y suspende o reactiva accesos cuando sea necesario.</p>
+<button id="loadMembers" type="button">Cargar miembros</button>
+<div id="members" style="margin-top:16px"></div>
+</section>
 <small>No compartas esta página ni la clave administrativa. Envía cada invitación únicamente a la persona admitida.</small>
 </main>
 <script>
@@ -57,6 +63,30 @@ create.addEventListener('click',async()=>{
 document.querySelector('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(link.textContent);message.textContent='Enlace copiado.';}
   catch{message.textContent='Selecciona y copia el enlace manualmente.';}
+});
+document.querySelector('#loadMembers').addEventListener('click',async()=>{
+  const host=document.querySelector('#members');host.textContent='Cargando…';
+  try{
+    const response=await fetch('/api/community?action=admin-members',{headers:{'x-admin-key':key.value.trim()}});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudieron cargar los miembros.');
+    host.replaceChildren();
+    if(!data.members.length){host.textContent='Aún no hay miembros registrados.';return;}
+    for(const person of data.members){
+      const card=document.createElement('article');card.style.cssText='border-top:1px solid #e7e2d9;padding:14px 0';
+      const title=document.createElement('strong');title.textContent=person.alias;
+      const meta=document.createElement('p');meta.textContent=(person.city||'Ciudad no indicada')+' · '+person.status+' · Alta: '+new Date(person.createdAt).toLocaleDateString('es-CL');
+      const toggle=document.createElement('button');toggle.type='button';toggle.textContent=person.status==='active'?'Suspender acceso':'Reactivar acceso';
+      toggle.addEventListener('click',async()=>{
+        toggle.disabled=true;
+        try{
+          const result=await fetch('/api/community?action=member-status',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({id:person.id,status:person.status==='active'?'suspended':'active'})});
+          const payload=await result.json();if(!result.ok)throw new Error(payload.error||'No se pudo actualizar el miembro.');
+          message.textContent='Estado de membresía actualizado.';document.querySelector('#loadMembers').click();
+        }catch(error){message.textContent=error.message;toggle.disabled=false;}
+      });
+      card.append(title,meta,toggle);host.append(card);
+    }
+  }catch(error){host.textContent=error.message;}
 });
 document.querySelector('#loadReports').addEventListener('click',async()=>{
   const host=document.querySelector('#reports');host.textContent='Cargando…';
