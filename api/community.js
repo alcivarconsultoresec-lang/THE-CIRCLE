@@ -1,5 +1,5 @@
 import { del, list, put } from '@vercel/blob';
-import { createCipheriv, createDecipheriv, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'circle_session';
 const MAX_POST = 2400;
@@ -35,6 +35,18 @@ async function readPath(path) {
 }
 async function write(path, value) {
   return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+}
+async function writeOnce(path, value) {
+  return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
+}
+function normalizedEmail(value) {
+  return cleanText(value, 254).toLowerCase();
+}
+function emailIndexPath(email) {
+  return 'community/email/' + createHash('sha256').update(email).digest('hex') + '.json';
+}
+function passwordHash(password, salt) {
+  return scryptSync(password, Buffer.from(salt, 'hex'), 64).toString('hex');
 }
 function cookie(req) {
   const raw = req.headers.cookie || '';
@@ -159,35 +171,52 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, hidden: true });
     }
 
-    if (action === 'google-login' && req.method === 'POST') {
-      const credential = cleanText(req.body?.credential, 12000);
-      const clientId = String(process.env.GOOGLE_CLIENT_ID || '');
-      if (!clientId) return json(res, 503, { error: 'El acceso con Google aún no está configurado en el servidor.' });
-      if (!credential) return json(res, 400, { error: 'Google no entregó una credencial válida.' });
-      const verification = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential), { cache: 'no-store' });
-      if (!verification.ok) return json(res, 401, { error: 'Google no pudo verificar tu identidad. Inténtalo nuevamente.' });
-      const identity = await verification.json();
-      if (identity.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(identity.iss) || identity.email_verified !== 'true' || !identity.sub) {
-        return json(res, 401, { error: 'La identidad de Google no superó la verificación.' });
+    if (action === 'register' && req.method === 'POST') {
+      const email = normalizedEmail(req.body?.email);
+      const password = String(req.body?.password || '');
+      const alias = cleanText(req.body?.alias, 40);
+      if (req.body?.adultConfirmed !== true) return json(res, 400, { error: 'Debes confirmar que tienes 18 años o más.' });
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo electrónico válido.' });
+      if (password.length < 10 || password.length > 128) return json(res, 400, { error: 'La contraseña debe tener entre 10 y 128 caracteres.' });
+      if (alias.length < 2) return json(res, 400, { error: 'Elige un alias de al menos 2 caracteres.' });
+      const indexPath = emailIndexPath(email);
+      if (await readPath(indexPath)) return json(res, 409, { error: 'Ya existe una cuenta con ese correo. Inicia sesión.' });
+      const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
+      if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa.' });
+      const memberId = randomUUID();
+      const salt = randomBytes(16).toString('hex');
+      const member = { id: memberId, alias, bio: '', city: '', interests: [], avatarPath: null, status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      let reservation;
+      try {
+        reservation = await writeOnce(indexPath, { memberId, createdAt: new Date().toISOString() });
+      } catch {
+        return json(res, 409, { error: 'Ya existe una cuenta con ese correo. Inicia sesión.' });
       }
-      const googleId = cleanText(identity.sub, 128);
-      const existing = await readPath('community/google/' + googleId + '.json');
-      let member;
-      if (existing) {
-        const found = await readPath('community/members/' + existing.value.memberId + '.json');
-        if (!found || found.value.status !== 'active') return json(res, 403, { error: 'Esta cuenta no está disponible.' });
-        member = found.value;
-      } else {
-        const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
-        if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa.' });
-        const baseAlias = cleanText(identity.name || String(identity.email || '').split('@')[0] || 'Miembro', 40);
-        const memberId = randomUUID();
-        member = { id: memberId, alias: baseAlias.length >= 2 ? baseAlias : 'Miembro ' + memberId.slice(0,6), bio: '', city: '', interests: [], avatarPath: null, status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), googleEmail: cleanText(identity.email, 254) };
+      try {
         await write('community/members/' + memberId + '.json', member);
-        await write('community/google/' + googleId + '.json', { memberId, createdAt: new Date().toISOString() });
+        await write('community/credentials/' + memberId + '.json', { salt, hash: passwordHash(password, salt), email });
+      } catch (error) {
+        try { await del(reservation.url); } catch {}
+        throw error;
       }
-      setSession(res, member.id);
-      return json(res, 200, { ok: true, member: { id: member.id, alias: member.alias } });
+      setSession(res, memberId);
+      return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
+    }
+
+    if (action === 'login' && req.method === 'POST') {
+      const email = normalizedEmail(req.body?.email);
+      const password = String(req.body?.password || '');
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !password) return json(res, 400, { error: 'Revisa tu correo y contraseña.' });
+      const indexed = await readPath(emailIndexPath(email));
+      if (!indexed) return json(res, 401, { error: 'Correo o contraseña incorrectos.' });
+      const memberRecord = await readPath('community/members/' + indexed.value.memberId + '.json');
+      const credential = await readPath('community/credentials/' + indexed.value.memberId + '.json');
+      if (!memberRecord || memberRecord.value.status !== 'active' || !credential) return json(res, 403, { error: 'Esta cuenta no está disponible.' });
+      const expected = Buffer.from(credential.value.hash, 'hex');
+      const actual = Buffer.from(passwordHash(password, credential.value.salt), 'hex');
+      if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return json(res, 401, { error: 'Correo o contraseña incorrectos.' });
+      setSession(res, memberRecord.value.id);
+      return json(res, 200, { ok: true, member: { id: memberRecord.value.id, alias: memberRecord.value.alias } });
     }
 
     if (action === 'logout' && req.method === 'POST') {
