@@ -150,7 +150,7 @@ export function MembersPage() {
             <p style={{ fontSize: 12, color: '#817c73', marginTop: 18 }}>Solo personas mayores de 18 años con invitación. Los códigos vencen a los 14 días y se utilizan una sola vez.</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 340px) minmax(0, 1fr)', gap: 22, alignItems: 'start' }}>
+          <div className="circle-member-layout">
             <aside style={{ display: 'grid', gap: 18 }}>
               <section style={panel}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
