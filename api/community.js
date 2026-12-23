@@ -364,10 +364,18 @@ export default async function handler(req, res) {
     }
 
     if (action === 'stories' && req.method === 'GET') {
-      const found = await list({ prefix: 'community/stories/', limit: 500 });
-      const stories = (await Promise.all(found.blobs.map(async blob => ({ blob, value: await readBlob(blob) }))))
-        .filter(({value}) => value.expiresAt > Date.now() && value.status !== 'hidden' && value.authorId !== member.id ? true : value.expiresAt > Date.now() && value.status !== 'hidden')
-        .map(({value}) => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
+      const [found, memberBlobs] = await Promise.all([
+        list({ prefix: 'community/stories/', limit: 500 }),
+        list({ prefix: 'community/members/', limit: 500 })
+      ]);
+      const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
+      const activeIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
+      const stories = (await Promise.all(found.blobs.map(async blob => ({ value: await readBlob(blob) }))))
+        .map(({value}) => value)
+        .filter(value => value.expiresAt > Date.now() && value.status === 'active' && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
+        .map(value => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
       stories.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { stories });
     }
@@ -396,8 +404,21 @@ export default async function handler(req, res) {
       const postId = cleanText(req.query?.postId,64);
       const storyId = cleanText(req.query?.storyId,64);
       let allowed = false;
-      if (postId) { const post = await readPath('community/posts/'+postId+'.json'); allowed = Boolean(post && !post.value.hidden && post.value.mediaId===mediaId); }
-      if (storyId) { const story = await readPath('community/stories/'+storyId+'.json'); allowed = Boolean(story && story.value.expiresAt>Date.now() && story.value.mediaId===mediaId); }
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      if (postId) {
+        const post = await readPath('community/posts/'+postId+'.json');
+        if (post && !post.value.hidden && post.value.mediaId===mediaId) {
+          const author = await readPath('community/members/'+post.value.authorId+'.json');
+          allowed = Boolean(author && author.value.status==='active' && !hiddenIds.has(post.value.authorId) && !(Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id)));
+        }
+      }
+      if (storyId) {
+        const story = await readPath('community/stories/'+storyId+'.json');
+        if (story && story.value.expiresAt>Date.now() && story.value.status==='active' && story.value.mediaId===mediaId) {
+          const author = await readPath('community/members/'+story.value.authorId+'.json');
+          allowed = Boolean(author && author.value.status==='active' && !hiddenIds.has(story.value.authorId) && !(Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id)));
+        }
+      }
       if (!allowed) return res.status(404).end();
       const found = await list({prefix:'community/media/'+mediaId,limit:1});
       const blob = found.blobs.find(x=>x.pathname==='community/media/'+mediaId);
