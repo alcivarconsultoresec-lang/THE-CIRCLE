@@ -103,7 +103,13 @@ export default async function handler(req, res) {
     if (action === 'reports' && req.method === 'GET') {
       if (!admin(req)) return json(res, 401, { error: 'No autorizado.' });
       const found = await list({ prefix: 'community/reports/', limit: 200 });
-      const reports = await Promise.all(found.blobs.map(readBlob));
+      const reports = await Promise.all(found.blobs.map(async blob => {
+        const report = await readBlob(blob);
+        const targetPath = report.type === 'post' ? 'community/posts/' + report.targetId + '.json' :
+          'community/comments/' + report.parentId + '/' + report.targetId + '.json';
+        const target = await readPath(targetPath);
+        return { ...report, targetPreview: target ? cleanText(target.value.body, 420) : '[Contenido no disponible]' };
+      }));
       reports.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { reports });
     }
@@ -121,6 +127,15 @@ export default async function handler(req, res) {
       target.value.hidden = true;
       target.value.hiddenAt = new Date().toISOString();
       await write(path, target.value);
+      const reportId = cleanText(req.body?.reportId, 64);
+      if (reportId) {
+        const report = await readPath('community/reports/' + reportId + '.json');
+        if (report) {
+          report.value.status = 'actioned';
+          report.value.actionedAt = new Date().toISOString();
+          await write(report.blob.pathname, report.value);
+        }
+      }
       return json(res, 200, { ok: true, hidden: true });
     }
 
