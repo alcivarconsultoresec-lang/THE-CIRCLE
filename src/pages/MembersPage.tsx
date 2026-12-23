@@ -38,6 +38,7 @@ export function MembersPage() {
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [alias, setAlias] = useState('');
@@ -96,7 +97,7 @@ export function MembersPage() {
   }
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId) return;
+    if (!clientId || !adultConfirmed) return;
     const w = window as any;
     const initialize = () => {
       if (!w.google?.accounts?.id) return;
@@ -110,7 +111,7 @@ export function MembersPage() {
     script.async = true; script.defer = true; script.onload = initialize;
     document.head.appendChild(script);
     return () => { script.onload = null; };
-  }, []);
+  }, [adultConfirmed]);
   async function saveProfile(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
@@ -237,7 +238,9 @@ export function MembersPage() {
               <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>Entra con tu cuenta de Google.</h2><p>Un solo paso para crear tu perfil o volver a tu cuenta. No necesitas invitación ni clave de acceso.</p>
               {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
               {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
-              <div id="circle-google-signin" style={{ minHeight: 44, display: 'flex', justifyContent: 'center' }} />
+              <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto las normas de privacidad, respeto y consentimiento.</label>
+              {adultConfirmed && <div id="circle-google-signin" style={{ minHeight: 44, display: 'flex', justifyContent: 'center' }} />}
+              {!adultConfirmed && <p className="circle-muted-note">Confirma tu mayoría de edad para continuar.</p>}
               {!import.meta.env.VITE_GOOGLE_CLIENT_ID && <p className="circle-muted-note">El proveedor de Google requiere configurar su identificador OAuth antes de habilitar el botón.</p>}
               <p className="circle-muted-note">Acceso para mayores de 18 años. Al continuar confirmas que tienes 18 años o más y aceptas las normas de privacidad, respeto y consentimiento.</p>
             </section>
