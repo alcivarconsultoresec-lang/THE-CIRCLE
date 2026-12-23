@@ -17,14 +17,15 @@ export function App() {
         <LenisProvider>
           <Navbar />
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<MembersPage />} />
+            <Route path="/inicio" element={<HomePage />} />
             <Route path="/manifiesto" element={<ManifestoPage />} />
             <Route path="/partners" element={<PartnersPage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/cultura" element={<BlogPage />} />
             <Route path="/miembros" element={<MembersPage />} />
-            <Route path="*" element={<HomePage />} />
+            <Route path="*" element={<MembersPage />} />
           </Routes>
           <Footer />
         </LenisProvider>
