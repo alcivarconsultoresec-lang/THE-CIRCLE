@@ -30,6 +30,12 @@ small{color:var(--muted)}.error{color:#8a342c}
 <button id="copy" type="button">Copiar enlace</button>
 </div>
 </section>
+<section>
+<strong>Denuncias de la comunidad</strong>
+<p>Consulta reportes de publicaciones y comentarios. Puedes ocultar el contenido denunciado.</p>
+<button id="loadReports" type="button">Cargar denuncias</button>
+<div id="reports" style="margin-top:16px"></div>
+</section>
 <small>No compartas esta página ni la clave administrativa. Envía cada invitación únicamente a la persona admitida.</small>
 </main>
 <script>
@@ -51,5 +57,30 @@ create.addEventListener('click',async()=>{
 document.querySelector('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(link.textContent);message.textContent='Enlace copiado.';}
   catch{message.textContent='Selecciona y copia el enlace manualmente.';}
+});
+document.querySelector('#loadReports').addEventListener('click',async()=>{
+  const host=document.querySelector('#reports');host.textContent='Cargando…';
+  try{
+    const response=await fetch('/api/community?action=reports',{headers:{'x-admin-key':key.value.trim()}});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudieron cargar las denuncias.');
+    host.replaceChildren();
+    if(!data.reports.length){host.textContent='No hay denuncias registradas.';return;}
+    for(const report of data.reports){
+      const card=document.createElement('article');card.style.cssText='border-top:1px solid #e7e2d9;padding:14px 0';
+      const title=document.createElement('strong');title.textContent=(report.type==='post'?'Publicación':'Comentario')+' · '+report.reason;
+      const meta=document.createElement('p');meta.textContent='Fecha: '+new Date(report.createdAt).toLocaleString('es-CL')+' · Estado: '+report.status;
+      card.append(title,meta);
+      if(report.status==='open'){
+        const hide=document.createElement('button');hide.textContent='Ocultar contenido';hide.type='button';
+        hide.addEventListener('click',async()=>{
+          const result=await fetch('/api/community?action=moderate',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({type:report.type,id:report.targetId,parentId:report.parentId})});
+          if(!result.ok){message.textContent='No se pudo moderar el contenido.';return;}
+          message.textContent='Contenido ocultado.';hide.disabled=true;hide.textContent='Ocultado';
+        });
+        card.append(hide);
+      }
+      host.append(card);
+    }
+  }catch(error){host.textContent=error.message;}
 });
 </script></body></html>
