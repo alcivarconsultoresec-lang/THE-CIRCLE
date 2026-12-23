@@ -50,6 +50,8 @@ export function MembersPage() {
   const [directory, setDirectory] = useState<MemberSummary[]>([]);
   const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
   const [category, setCategory] = useState('deseo');
+  const [feedFilter, setFeedFilter] = useState('todas');
+  const visiblePosts = feedFilter === 'todas' ? posts : posts.filter(post => post.category === feedFilter);
   const [draft, setDraft] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [avatarVersion, setAvatarVersion] = useState(0);
@@ -235,7 +237,11 @@ export function MembersPage() {
               </form>
 
               {posts.length === 0 && <div style={{ ...panel, textAlign: 'center', padding: 42 }}><MessageCircle size={28} color="#52699b"/><h3 style={{ font: '400 24px Georgia, serif' }}>Aquí empieza la conversación.</h3><p style={{ color: '#77736b', fontSize: 14 }}>Todavía no hay publicaciones. Rompe el hielo: comparte qué te interesa explorar o plantea una pregunta.</p></div>}
-              {posts.map(post => <article key={post.id} style={panel}>
+              {posts.length > 0 && <nav aria-label="Filtrar conversaciones" style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '2px 0 8px' }}>
+                {[['todas', 'Todo'], ...categories].map(([value, label]) => <button key={value} type="button" onClick={() => setFeedFilter(value)} style={{ ...button, flexShrink: 0, padding: '8px 13px', fontSize: 12, background: feedFilter === value ? '#263e78' : '#fff', color: feedFilter === value ? '#fff' : '#52699b', border: '1px solid #cbd1df' }}>{label}</button>)}
+              </nav>}
+              {posts.length > 0 && visiblePosts.length === 0 && <div style={{ ...panel, textAlign: 'center' }}>Todavía no hay publicaciones en esta categoría. Puedes iniciar la conversación.</div>}
+              {visiblePosts.map(post => <article key={post.id} style={panel}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#77736b' }}><strong style={{ color: '#303b58' }}>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
                 <div style={{ display: 'inline-block', margin: '12px 0', padding: '5px 9px', borderRadius: 999, background: '#edf0f6', color: '#52699b', fontSize: 11 }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</div>
                 <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, margin: '0 0 10px' }}>{post.body}</p>
