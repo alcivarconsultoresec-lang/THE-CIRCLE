@@ -75,6 +75,12 @@ export function MembersPage() {
   const [avatarDraft, setAvatarDraft] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState('');
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [partnerName, setPartnerName] = useState('');
+  const [partnerType, setPartnerType] = useState('Marca o tienda para adultos');
+  const [partnerContact, setPartnerContact] = useState('');
+  const [partnerEmail, setPartnerEmail] = useState('');
+  const [partnerMessage, setPartnerMessage] = useState('');
+  const [partnerSent, setPartnerSent] = useState(false);
 
   async function refresh() {
     const result = await api('me');
@@ -141,7 +147,8 @@ export function MembersPage() {
         reader.readAsDataURL(file);
       });
       setAvatarDraft(file); setAvatarPreview(preview); setError('');
-      setNotice('Foto seleccionada. Revisa la vista previa y pulsa «Guardar foto».');
+      setNotice('Foto seleccionada. Guardando automáticamente…');
+      void saveAvatar(file);
     } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo preparar la imagen.'); }
   }
   async function optimizeAvatar(file: File) {
@@ -168,16 +175,20 @@ export function MembersPage() {
     });
     return {mime:'image/jpeg',data};
   }
-  async function saveAvatar() {
-    if (!avatarDraft || avatarUploading) return;
-    setAvatarUploading(true); setError(''); setNotice('Subiendo tu foto de perfil…');
+  async function saveAvatar(file: File | null = avatarDraft) {
+    if (!file || avatarUploading) return;
+    setAvatarUploading(true); setError(''); setNotice('Subiendo y guardando tu foto de perfil…');
     try {
-      const image = await optimizeAvatar(avatarDraft);
+      const image = await optimizeAvatar(file);
       await api('avatar','POST',image);
+      const persisted = await api('me');
+      if (!persisted.member?.hasAvatar) throw new Error('El servidor no confirmó el guardado de la foto.');
+      const imageCheck = await fetch('/api/community?action=avatar&verify=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
+      if (!imageCheck.ok) throw new Error('La foto se guardó, pero no se pudo recuperar. Inténtalo nuevamente.');
       setAvatarVersion(Date.now());
-      setMember(current => current ? {...current,hasAvatar:true} : current);
+      setMember(persisted.member);
       setAvatarDraft(null); setAvatarPreview('');
-      setNotice('Foto de perfil guardada correctamente.');
+      setNotice('Foto guardada y verificada. Seguirá disponible al volver a iniciar sesión.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar la foto. Inténtalo nuevamente.');
       setNotice('');
@@ -234,6 +245,19 @@ export function MembersPage() {
   async function uploadPostImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;try{setPostImage(await readImage(file));}catch(e){setError(e instanceof Error?e.message:'No se pudo leer la imagen.');}event.target.value='';}
   async function publishStory(event:FormEvent){event.preventDefault();if(!storyDraft.trim()&&!storyImage)return;setBusy(true);setError('');try{await api('story','POST',{body:storyDraft,...(storyImage||{})});setStoryDraft('');setStoryImage(null);const result=await api('stories');setStories(result.stories||[]);setNotice('Historia publicada. Estará disponible durante 24 horas.');}catch(e){setError(e instanceof Error?e.message:'No se pudo publicar la historia.');}finally{setBusy(false);}}
   async function sendMessage(event:FormEvent){event.preventDefault();if(!selectedRecipient||!messageDraft.trim())return;setBusy(true);setError('');try{await api('message','POST',{toId:selectedRecipient,body:messageDraft});setMessageDraft('');const result=await api('inbox');setThreads(result.threads||[]);setNotice('Mensaje enviado.');}catch(e){setError(e instanceof Error?e.message:'No se pudo enviar el mensaje.');}finally{setBusy(false);}}
+
+  async function submitPartnerInquiry(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api('partner-inquiry', 'POST', { organization: partnerName, type: partnerType, contact: partnerContact, email: partnerEmail, message: partnerMessage });
+      setPartnerSent(true);
+      setPartnerName(''); setPartnerContact(''); setPartnerEmail(''); setPartnerMessage('');
+      setNotice('Propuesta recibida. El equipo de THE CIRCLE podrá revisarla.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo enviar la propuesta.');
+    } finally { setBusy(false); }
+  }
 
   async function deleteAccount(){
     if(!window.confirm('¿Eliminar definitivamente tu cuenta, publicaciones, historias, mensajes y perfil? Esta acción no se puede deshacer.')) return;
@@ -340,23 +364,59 @@ export function MembersPage() {
               {currentSection === 'descubrir' && <div className="circle-section">
                 <section className="circle-stories-wrap"><div className="circle-section-subhead"><div><span className="circle-eyebrow">MOMENTOS QUE DESAPARECEN</span><h2>Historias · 24 h</h2></div></div><form className="circle-story-create" onSubmit={publishStory}><input value={storyDraft} onChange={e=>setStoryDraft(e.target.value)} maxLength={420} placeholder="Comparte un momento o una idea…"/><label className="circle-media-button"><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(f){try{setStoryImage(await readImage(f));}catch(err){setError(err instanceof Error?err.message:'No se pudo leer la imagen.');}}e.target.value='';}}/></label><button disabled={busy||(!storyDraft.trim()&&!storyImage)} className="circle-primary-button">Compartir</button></form>{storyImage&&<p className="circle-muted-note">Imagen de historia preparada.</p>}<div className="circle-stories-row">{stories.map(story=><article className="circle-story-card" key={story.id}>{story.mediaId&&<img src={'/api/community?action=media&id='+story.mediaId+'&storyId='+story.id} alt="Historia" loading="lazy"/>}<strong>{story.authorAlias}</strong>{story.body&&<p>{story.body}</p>}<small>{new Date(story.createdAt).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</small></article>)}{stories.length===0&&<span className="circle-muted-note">Sé de las primeras personas en compartir una historia.</span>}</div></section>
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">TU ESPACIO · {member.alias}</span><h1>Descubrir</h1><p>Ideas, conversaciones y caminos para entrar en la experiencia.</p></div><span className="circle-private-chip">COMUNIDAD ABIERTA</span></div>
-                <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-discovery-art"><img src="/assets/editorial/hero-santiago.webp" alt="Encuentro y comunidad en Santiago" loading="lazy"/></div></div>
+                <div className="circle-welcome-banner"><div><span className="circle-eyebrow">SEXO · PLACER · HEDONISMO</span><h2>La curiosidad es una buena forma de comenzar.</h2><p>Lee, participa, comparte lo que te mueve y encuentra personas con intereses afines.</p><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Entrar a la conversación <ArrowRight size={15}/></button></div><div className="circle-discovery-art" aria-hidden="true"><div className="circle-3d-orb"><span/><span/><span/><i/><b/></div></div></div>
                 <form onSubmit={publish} className="circle-surface circle-composer circle-discovery-composer"><span className="circle-eyebrow">PUBLICACIONES DE LA COMUNIDAD</span><h2>Comparte algo con THE CIRCLE</h2><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={3} maxLength={2400} placeholder="Una pregunta, una fantasía, una experiencia o una idea que quieras compartir…"/>{postImage && <div className="circle-image-ready">Imagen lista para publicar <button type="button" onClick={()=>setPostImage(null)}><X size={15}/></button></div>}<div className="circle-composer-footer"><label className="circle-media-button"><ImagePlus size={17}/> Foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPostImage}/></label><span>{draft.length}/2400</span><button disabled={busy||(!draft.trim()&&!postImage)} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">LO QUE SE ESTÁ CONVERSANDO</span><h2>Actividad reciente</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/comunidad')}>Ver comunidad <ArrowRight size={14}/></button></div>
                 {posts.length ? <div className="circle-post-list">{postCards(posts.slice(0,3))}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>La primera conversación puede ser tuya.</h3><p>Abre un tema, plantea una pregunta o comparte una curiosidad.</p><button className="circle-primary-button" onClick={() => navigate('/miembros/comunidad')}>Crear una publicación <ArrowRight size={15}/></button></div>}
                 <div className="circle-section-subhead"><div><span className="circle-eyebrow">RUTAS DE EXPLORACIÓN</span><h2>Temas para descubrir</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/explorar')}>Ver todos <ArrowRight size={14}/></button></div>
                 <div className="circle-topic-grid circle-topic-image-grid">
-                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('swinging');navigate('/miembros/comunidad');}}><img src="/assets/subgroups/swingers.webp" alt="Swingers y parejas"/><strong>Swingers y parejas</strong><small>{posts.filter(p=>p.category==='swinging').length} conversaciones</small></button>
-                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('nudismo');navigate('/miembros/comunidad');}}><img src="/assets/subgroups/nudismo.webp" alt="Nudismo y naturalismo"/><strong>Nudismo y naturalismo</strong><small>{posts.filter(p=>p.category==='nudismo').length} conversaciones</small></button>
-                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('fetichismos');navigate('/miembros/comunidad');}}><img src="/assets/subgroups/fetichismos.webp" alt="Fetichismos"/><strong>Fetichismos</strong><small>{posts.filter(p=>p.category==='fetichismos').length} conversaciones</small></button>
-                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('exploracion');navigate('/miembros/comunidad');}}><img src="/assets/subgroups/exploracion.webp" alt="Exploración y hedonismo"/><strong>Exploración y hedonismo</strong><small>{posts.filter(p=>p.category==='exploracion').length} conversaciones</small></button>
+                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('swinging');navigate('/miembros/comunidad');}}><span className="circle-topic-visual topic-orb--rose"><i/><b/></span><strong>Swingers y parejas</strong><small>{posts.filter(p=>p.category==='swinging').length} conversaciones</small></button>
+                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('nudismo');navigate('/miembros/comunidad');}}><span className="circle-topic-visual topic-orb--sand"><i/><b/></span><strong>Nudismo y naturalismo</strong><small>{posts.filter(p=>p.category==='nudismo').length} conversaciones</small></button>
+                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('fetichismos');navigate('/miembros/comunidad');}}><span className="circle-topic-visual topic-orb--plum"><i/><b/></span><strong>Fetichismos</strong><small>{posts.filter(p=>p.category==='fetichismos').length} conversaciones</small></button>
+                  <button className="circle-topic-card circle-topic-image-card" onClick={() => {setFeedFilter('exploracion');navigate('/miembros/comunidad');}}><span className="circle-topic-visual topic-orb--copper"><i/><b/></span><strong>Exploración y hedonismo</strong><small>{posts.filter(p=>p.category==='exploracion').length} conversaciones</small></button>
                 </div>
+                <section className="circle-education-strip">
+                  <div className="circle-section-subhead"><div><span className="circle-eyebrow">CONOCIMIENTO PARA EXPLORAR</span><h2>Disfrutar también es aprender.</h2></div><button className="circle-text-button" onClick={() => navigate('/miembros/aprender')}>Ver contenidos <ArrowRight size={14}/></button></div>
+                  <div className="circle-education-grid">
+                    <article><span>01 · ACUERDOS</span><h3>Deseo y consentimiento</h3><p>Cómo expresar lo que quieres, escuchar límites y construir experiencias acordadas.</p></article>
+                    <article><span>02 · COMUNICACIÓN</span><h3>Hablar de fantasías</h3><p>Conversaciones honestas sobre curiosidades, expectativas y preferencias.</p></article>
+                    <article><span>03 · CUIDADO</span><h3>Sexo más seguro</h3><p>Información práctica para reducir riesgos y tomar decisiones informadas.</p></article>
+                  </div>
+                </section>
+                <section className="circle-partner-strip">
+                  <div><span className="circle-eyebrow">THE CIRCLE · PARTNERS</span><h2>El placer también conecta proyectos.</h2><p>Marcas, tiendas para adultos, espacios, eventos, creadores y especialistas pueden colaborar con nuestra comunidad.</p></div>
+                  <button className="circle-light-button" onClick={() => navigate('/miembros/partners')}>Proponer colaboración <ArrowRight size={15}/></button>
+                </section>
               </div>}
               {currentSection === 'comunidad' && <div className="circle-section">
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">EL ESPACIO COMÚN</span><h1>Comunidad</h1><p>Conversaciones reales, experiencias y preguntas sin tabú.</p></div></div>
                 <form onSubmit={publish} className="circle-surface circle-composer"><span className="circle-eyebrow">ABRE UNA CONVERSACIÓN</span><h2>¿Qué te gustaría compartir?</h2><select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={4} maxLength={2400} placeholder="Una preferencia, una fantasía, una experiencia o algo que te dé curiosidad…"/>{postImage && <div className="circle-image-ready">Imagen lista para publicar <button type="button" onClick={()=>setPostImage(null)}><X size={15}/></button></div>}<div className="circle-composer-footer"><label className="circle-media-button"><ImagePlus size={17}/> Foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPostImage}/></label><span>{draft.length}/2400</span><button disabled={busy || (!draft.trim()&&!postImage)} className="circle-primary-button">Publicar <Send size={15}/></button></div></form>
                 <div className="circle-filter-row"><button className={feedFilter==='todas'?'is-selected':''} onClick={()=>setFeedFilter('todas')}>Todo</button>{categories.map(([value,label])=><button key={value} className={feedFilter===value?'is-selected':''} onClick={()=>setFeedFilter(value)}>{label}</button>)}</div>
                 {visiblePosts.length ? <div className="circle-post-list">{postCards(visiblePosts)}</div> : <div className="circle-surface circle-empty-state"><MessageCircle size={28}/><h3>{posts.length ? 'Todavía no hay publicaciones en este tema.' : 'Aquí empieza la conversación.'}</h3><p>Participa a tu ritmo. No hay contenido de relleno ni actividad simulada.</p></div>}
+              </div>}
+              {currentSection === 'aprender' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">SEXO · PLACER · CONOCIMIENTO</span><h1>Aprender</h1><p>Información para explorar con libertad, comunicación y acuerdos claros.</p></div></div>
+                <div className="circle-learning-list">
+                  <article><span>01 / DESEO Y CONSENTIMIENTO</span><h2>El consentimiento se conversa, no se presupone.</h2><p>Un encuentro satisfactorio parte de decisiones libres, explícitas y reversibles. Preguntar, escuchar y respetar un cambio de opinión forma parte del placer compartido.</p></article>
+                  <article><span>02 / FANTASÍAS Y COMUNICACIÓN</span><h2>Hablar de lo que te excita también es explorar.</h2><p>Compartir fantasías no obliga a llevarlas a la práctica. Conversar sobre curiosidades, límites y expectativas permite descubrir afinidades sin presión.</p></article>
+                  <article><span>03 / CUIDADO SEXUAL</span><h2>El cuidado también forma parte de la experiencia.</h2><p>La prevención de infecciones de transmisión sexual, el uso adecuado de barreras y el acceso a información sanitaria confiable ayudan a tomar decisiones conscientes.</p></article>
+                  <article><span>04 / PRÁCTICAS Y LÍMITES</span><h2>Explorar requiere acuerdos específicos.</h2><p>En prácticas nuevas o intensas, acuerden previamente señales, límites, cuidados y formas de detenerse. Nadie tiene que justificar un límite.</p></article>
+                </div>
+                <section className="circle-partner-strip"><div><span className="circle-eyebrow">CONVERSACIÓN ABIERTA</span><h2>¿Qué tema te gustaría explorar?</h2><p>Propón una conversación para que la comunidad la desarrolle.</p></div><button className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Ir al foro <ArrowRight size={15}/></button></section>
+              </div>}
+              {currentSection === 'partners' && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">ECOSISTEMA COMERCIAL</span><h1>Partners</h1><p>Colaboraciones reales alrededor del sexo, el placer y las experiencias para adultos.</p></div></div>
+                <div className="circle-partner-intro"><span className="circle-eyebrow">COLABORAMOS CON</span><div className="circle-partner-types"><span>Marcas y tiendas para adultos</span><span>Eventos y espacios</span><span>Creadores eróticos</span><span>Especialistas</span><span>Experiencias y comunidades</span></div></div>
+                <form className="circle-surface circle-partner-form" onSubmit={submitPartnerInquiry}>
+                  <span className="circle-eyebrow">PROPÓN UNA COLABORACIÓN</span><h2>Conversemos sobre lo que podemos crear juntos.</h2>
+                  {partnerSent && <p className="circle-partner-success">Tu propuesta fue enviada.</p>}
+                  <label>Marca, proyecto u organización<input value={partnerName} onChange={e=>setPartnerName(e.target.value)} maxLength={100} required placeholder="Nombre del proyecto"/></label>
+                  <label>Tipo de colaboración<select value={partnerType} onChange={e=>setPartnerType(e.target.value)}><option>Marca o tienda para adultos</option><option>Evento, club o espacio</option><option>Creación de contenido erótico</option><option>Especialista o educación sexual</option><option>Experiencia o comunidad</option><option>Otro</option></select></label>
+                  <label>Persona de contacto<input value={partnerContact} onChange={e=>setPartnerContact(e.target.value)} maxLength={80} required placeholder="Nombre y apellido"/></label>
+                  <label>Correo de contacto<input type="email" value={partnerEmail} onChange={e=>setPartnerEmail(e.target.value)} maxLength={254} required placeholder="contacto@organizacion.com"/></label>
+                  <label>¿Qué colaboración tienes en mente?<textarea value={partnerMessage} onChange={e=>setPartnerMessage(e.target.value)} maxLength={1800} rows={4} required placeholder="Cuéntanos qué propones…"/></label>
+                  <button className="circle-primary-button" disabled={busy}>{busy ? 'Enviando…' : 'Enviar propuesta'} <Send size={15}/></button>
+                </form>
               </div>}
               {currentSection === 'explorar' && <div className="circle-section">
                 <div className="circle-section-heading"><div><span className="circle-eyebrow">TUS CURIOSIDADES, TUS RUTAS</span><h1>Explorar</h1><p>Elige un tema y encuentra conversaciones relacionadas.</p></div></div>
@@ -369,7 +429,7 @@ export function MembersPage() {
                 {directoryView}
               </div>}
               {currentSection === 'perfil' && <div className="circle-section"><div className="circle-section-heading"><div><span className="circle-eyebrow">TU CUENTA</span><h1>Mi perfil</h1><p>Administra lo que compartes y tus controles personales.</p></div></div>{profileEditor}</div>}
-              {!['descubrir','comunidad','explorar','conectar','mensajes','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
+              {!['descubrir','comunidad','explorar','aprender','partners','conectar','mensajes','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
               <footer className="circle-app-footer">THE CIRCLE · SEXO · PLACER · HEDONISMO <span>Tu libertad termina donde comienza el consentimiento de otra persona.</span></footer>
             </section>
             <nav className="circle-mobile-nav" aria-label="Navegación móvil">
