@@ -36,9 +36,7 @@ function encryptRecord(record) {
 }
 
 function authorized(req) {
-  const expected = process.env.VERCEL_ENV === 'preview'
-    ? (process.env.THE_CIRCLE_QA_ADMIN_KEY || process.env.THE_CIRCLE_ADMIN_KEY)
-    : process.env.THE_CIRCLE_ADMIN_KEY;
+  const expected = process.env.THE_CIRCLE_ADMIN_KEY;
   const supplied = req.headers['x-admin-key'];
   return Boolean(expected && supplied && supplied === expected);
 }
