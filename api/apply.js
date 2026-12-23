@@ -6,7 +6,7 @@ const consents = ['consent_data', 'consent_contact', 'consent_truth', 'consent_r
 const MAX_LENGTH = 3000;
 
 function encryptRecord(record) {
-  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || '', 'hex');
+  const key = Buffer.from(process.env.THE_CIRCLE_DATA_KEY || process.env.CIRCLE_DATA_KEY || '', 'hex');
   if (key.length !== 32) throw new Error('THE_CIRCLE_DATA_KEY must be a 32-byte hex key');
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
