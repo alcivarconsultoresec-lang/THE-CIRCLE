@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE CIRCLE · Administración de comunidad</title>
+<style>
+:root{color-scheme:light;--ink:#252525;--muted:#77736b;--blue:#263e78;--line:#e7e2d9;--paper:#f5f2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+main{width:min(760px,calc(100% - 36px));margin:8vh auto}
+.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#52699b}
+h1{font:400 clamp(34px,6vw,52px)/1.1 Georgia,serif;margin:14px 0}
+p{color:var(--muted)}section{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin:22px 0}
+label{display:block;font-size:13px;margin:14px 0 6px}input{width:100%;padding:13px;border:1px solid #d8d2c8;border-radius:10px;font:inherit}
+button{border:0;border-radius:999px;background:var(--blue);color:white;padding:12px 18px;font-weight:600;cursor:pointer;margin-top:16px}
+button:disabled{opacity:.5}.result{display:none;margin-top:18px;padding:16px;background:#eef2f8;border-radius:12px;overflow-wrap:anywhere}
+small{color:var(--muted)}.error{color:#8a342c}
+</style></head>
+<body><main>
+<div class="kicker">THE CIRCLE · Control interno</div>
+<h1>Invitaciones de membresía</h1>
+<p>Genera accesos individuales para personas admitidas. Cada código se utiliza una sola vez y vence en 14 días.</p>
+<section>
+<label for="key">Clave administrativa</label>
+<input id="key" type="password" autocomplete="current-password" placeholder="Clave de administración">
+<button id="create">Generar invitación</button>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="result" class="result">
+<strong>Enlace de incorporación privada</strong>
+<p id="link"></p>
+<button id="copy" type="button">Copiar enlace</button>
+</div>
+</section>
+<small>No compartas esta página ni la clave administrativa. Envía cada invitación únicamente a la persona admitida.</small>
+</main>
+<script>
+const key=document.querySelector('#key'),create=document.querySelector('#create'),message=document.querySelector('#message'),result=document.querySelector('#result'),link=document.querySelector('#link');
+key.value=sessionStorage.getItem('circle-admin-key')||'';
+create.addEventListener('click',async()=>{
+  create.disabled=true;message.textContent='Generando…';message.className='';result.style.display='none';
+  const secret=key.value.trim();
+  try{
+    const response=await fetch('/api/community?action=invite',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':secret},body:'{}'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'No se pudo generar la invitación.');
+    sessionStorage.setItem('circle-admin-key',secret);
+    const url=new URL('/miembros',location.origin);url.searchParams.set('invite',data.token);
+    link.textContent=url.toString();result.style.display='block';message.textContent='Invitación creada. Se puede utilizar una sola vez durante los próximos 14 días.';
+  }catch(error){message.textContent=error.message;message.className='error';}
+  finally{create.disabled=false;}
+});
+document.querySelector('#copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(link.textContent);message.textContent='Enlace copiado.';}
+  catch{message.textContent='Selecciona y copia el enlace manualmente.';}
+});
+</script></body></html>
