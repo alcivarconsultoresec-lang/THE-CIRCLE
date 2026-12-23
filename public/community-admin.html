@@ -69,11 +69,12 @@ document.querySelector('#loadReports').addEventListener('click',async()=>{
       const card=document.createElement('article');card.style.cssText='border-top:1px solid #e7e2d9;padding:14px 0';
       const title=document.createElement('strong');title.textContent=(report.type==='post'?'Publicación':'Comentario')+' · '+report.reason;
       const meta=document.createElement('p');meta.textContent='Fecha: '+new Date(report.createdAt).toLocaleString('es-CL')+' · Estado: '+report.status;
-      card.append(title,meta);
+      const preview=document.createElement('p');preview.textContent='Contenido: '+(report.targetPreview||'No disponible');preview.style.cssText='white-space:pre-wrap;color:#4f4b45';
+      card.append(title,meta,preview);
       if(report.status==='open'){
         const hide=document.createElement('button');hide.textContent='Ocultar contenido';hide.type='button';
         hide.addEventListener('click',async()=>{
-          const result=await fetch('/api/community?action=moderate',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({type:report.type,id:report.targetId,parentId:report.parentId})});
+          const result=await fetch('/api/community?action=moderate',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key.value.trim()},body:JSON.stringify({type:report.type,id:report.targetId,parentId:report.parentId,reportId:report.id})});
           if(!result.ok){message.textContent='No se pudo moderar el contenido.';return;}
           message.textContent='Contenido ocultado.';hide.disabled=true;hide.textContent='Ocultado';
         });
