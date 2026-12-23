@@ -5,9 +5,9 @@ import { Menu, X } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/circleData';
 
 const NAV_ITEMS = [
-  { label: 'Universo', to: '/#universo', idx: '01' },
-  { label: 'Comunidad', to: '/miembros', idx: '02' },
-  { label: 'Convivencia', to: '/#convivencia', idx: '03' },
+  { label: 'Universo', to: '/inicio#universo', idx: '01' },
+  { label: 'Comunidad', to: '/', idx: '02' },
+  { label: 'Convivencia', to: '/inicio#convivencia', idx: '03' },
   { label: 'Experiencias', to: '/partners', idx: '04' },
   { label: 'Blog', to: '/blog', idx: '05' },
   { label: 'Área privada', to: '/miembros', idx: '06' },
@@ -74,7 +74,7 @@ export function Navbar() {
           </nav>
 
           <div className="nav-actions">
-            <Link to="/#incorporacion" className="nav-cta" id="nav-join-cta">
+            <Link to="/inicio#incorporacion" className="nav-cta" id="nav-join-cta">
               Ingreso +18
             </Link>
             <button
