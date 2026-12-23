@@ -3,6 +3,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, 
 
 const COOKIE = 'circle_session';
 const MAX_POST = 2400;
+const MAX_MEMBERS = 500;
 const CATEGORIES = new Set(['deseo', 'fantasias', 'exploracion', 'fetichismos', 'bdsm', 'swinging', 'nudismo', 'experiencias', 'preguntas', 'conversacion', 'cultura']);
 
 function key(name) {
@@ -167,6 +168,8 @@ export default async function handler(req, res) {
       const alias = cleanText(req.body?.alias, 48);
       if (req.body?.adult !== true || req.body?.rules !== true) return json(res, 400, { error: 'Debes confirmar que eres mayor de 18 años y aceptar las reglas de convivencia.' });
       if (!token || alias.length < 2) return json(res, 400, { error: 'Introduce el código de invitación y un alias de al menos 2 caracteres.' });
+      const capacity = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
+      if (capacity.blobs.length >= MAX_MEMBERS) return json(res, 409, { error: 'THE CIRCLE ha alcanzado el límite de 500 miembros de su primera etapa. La incorporación está cerrada temporalmente.' });
       const hash = createHash('sha256').update(token).digest('hex');
       const found = await readPath('community/invites/' + hash + '.json');
       if (!found || found.value.usedAt || found.value.expiresAt < Date.now()) return json(res, 403, { error: 'El código no es válido, ya fue utilizado o venció.' });
