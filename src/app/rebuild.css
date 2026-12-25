@@ -92,3 +92,44 @@
 .tc-comment-form input{flex:1;min-width:0;min-height:42px;padding:0 12px;border:1px solid #e7dfd2;border-radius:4px;background:#fffdf8;outline-color:#e86348}
 .tc-comment-form button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:#9b4c39;font-size:.82rem}
 .tc-comment-form button:disabled{opacity:.4;cursor:not-allowed}
+
+
+/* Member profile */
+.tc-profile{max-width:760px;margin:0 auto}
+.tc-profile__heading{margin:6px 0 30px}
+.tc-profile__heading h1{font:400 clamp(2.8rem,5vw,4.7rem)/.98 var(--font-display);letter-spacing:-.035em;margin:14px 0}
+.tc-profile__heading h1 em{font-weight:400;color:#f0947d}
+.tc-profile__heading p{max-width:560px;color:#6d6258;line-height:1.7}
+.tc-profile__identity{display:flex;align-items:center;gap:18px;padding:20px;background:#fffdf8;border:1px solid #e7dfd2;border-radius:5px;margin:28px 0 34px}
+.tc-profile__avatar{position:relative;width:92px;height:92px;flex:0 0 92px;border-radius:50%;display:grid;place-items:center;background:#ead9ca;color:#8f432f;overflow:visible;font:400 2rem var(--font-display)}
+.tc-profile__avatar>img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #fff}
+.tc-profile__avatar>span{width:100%;height:100%;display:grid;place-items:center;border-radius:50%}
+.tc-profile__camera{position:absolute;right:-3px;bottom:0;width:34px;height:34px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#24211f;color:#fff;cursor:pointer}
+.tc-profile__camera input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tc-profile__identity>div:last-child{display:grid;gap:5px}
+.tc-profile__identity strong{font:400 1.5rem var(--font-display)}
+.tc-profile__identity span,.tc-profile__identity small{color:#776c62;font-size:.82rem}
+.tc-profile__identity small{font-size:.72rem}
+.tc-profile__form{display:grid;gap:17px}
+.tc-profile__section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 0;padding-bottom:12px;border-bottom:1px solid #e4dacb}
+.tc-profile__section-title h2{font:400 1.65rem var(--font-display);margin:0}
+.tc-profile__section-title span{font-size:.75rem;color:#85796d}
+.tc-profile__field{display:grid;gap:8px;color:#554b42;font-size:.84rem;font-weight:500}
+.tc-profile__field input,.tc-profile__field textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ded5c7;border-radius:4px;background:#fffdf8;color:#24211f;outline-color:#e86348;font:400 .92rem var(--font-sans)}
+.tc-profile__field textarea{resize:vertical;line-height:1.55}
+.tc-profile__toggle{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#f0e9dc;border-radius:4px;cursor:pointer}
+.tc-profile__toggle input{margin-top:3px;accent-color:#b64d36;width:17px;height:17px}
+.tc-profile__toggle span{display:grid;gap:4px}
+.tc-profile__toggle strong{font-size:.84rem;font-weight:600}
+.tc-profile__toggle small{font-size:.76rem;color:#71665b;line-height:1.5}
+.tc-profile__privacy-note{display:flex;align-items:flex-start;gap:12px;padding:15px;background:#e9eee5;color:#52634b;border-radius:4px}
+.tc-profile__privacy-note svg{flex:0 0 auto}
+.tc-profile__privacy-note p{margin:0;font-size:.78rem;line-height:1.6}
+.tc-profile__form>.tc-primary-button{justify-self:start;min-width:190px}
+.tc-success-message:has(svg){display:flex;align-items:center;gap:8px}
+.tc-profile-shortcut{display:flex;align-items:center;gap:8px;color:#665c52;font-size:.82rem}
+.tc-profile-shortcut__avatar{width:34px;height:34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#ead9ca;color:#8f432f;font:500 1rem var(--font-display)}
+.tc-profile-shortcut__avatar img{width:100%;height:100%;object-fit:cover}
+.tc-spin{animation:tc-spin 1s linear infinite}
+@keyframes tc-spin{to{transform:rotate(360deg)}}
+@media(max-width:680px){.tc-profile__heading h1{font-size:3.1rem}.tc-profile__identity{padding:15px;gap:14px}.tc-profile__avatar{width:76px;height:76px;flex-basis:76px}.tc-profile__section-title{align-items:flex-start;flex-direction:column;gap:4px}.tc-profile-shortcut>span:last-child{display:none}}
