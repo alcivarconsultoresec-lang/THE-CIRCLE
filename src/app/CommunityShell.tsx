@@ -233,7 +233,7 @@ export function CommunityShell({ member, onLogout }: Props) {
         </section>
       </div>}
       <nav className="tc-bottom-nav" aria-label="Navegación móvil">
-        {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => setSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
+        {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => openSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
       </nav>
     </div>
   );
