@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Flag, X } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 
@@ -6,6 +6,7 @@ type TargetType = 'profile' | 'story' | 'message';
 type Props = { type: TargetType; id: string; label?: string; compact?: boolean };
 
 export function SafetyReportButton({ type, id, label = 'Denunciar', compact = false }: Props) {
+  const dialogId = useId();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('acoso');
   const [details, setDetails] = useState('');
@@ -30,10 +31,10 @@ export function SafetyReportButton({ type, id, label = 'Denunciar', compact = fa
     <button type="button" className={compact ? 'tc-report-trigger tc-report-trigger--comment' : 'tc-report-trigger'} onClick={() => { setOpen(true); setError(''); }}><Flag size={14} /> {label}</button>
     {notice && <span className="tc-report-confirmation" role="status">{notice}</span>}
     {open && <div className="tc-report-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
-      <section className="tc-report-dialog" role="dialog" aria-modal="true" aria-labelledby="tc-safety-report-title">
+      <section className="tc-report-dialog" role="dialog" aria-modal="true" aria-labelledby={dialogId}>
         <button type="button" className="tc-report-close" onClick={() => setOpen(false)} disabled={busy} aria-label="Cerrar denuncia"><X size={19} /></button>
         <span className="tc-eyebrow">CUIDAMOS EL ESPACIO</span>
-        <h2 id="tc-safety-report-title">Denunciar {type === 'profile' ? 'perfil' : type === 'story' ? 'historia' : 'mensaje'}</h2>
+        <h2 id={dialogId}>Denunciar {type === 'profile' ? 'perfil' : type === 'story' ? 'historia' : 'mensaje'}</h2>
         <p>La denuncia es privada y será revisada por el equipo.</p>
         <form onSubmit={submit}>
           <label>Motivo<select value={reason} onChange={event => setReason(event.target.value)}><option value="acoso">Acoso o intimidación</option><option value="contenido sexual no consentido">Contenido sexual no consentido</option><option value="amenazas">Amenazas</option><option value="suplantacion">Suplantación o engaño</option><option value="spam">Spam o publicidad</option><option value="otro">Otro incumplimiento</option></select></label>
