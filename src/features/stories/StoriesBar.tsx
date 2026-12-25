@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from '
 import { ChevronLeft, ChevronRight, Clock3, ImagePlus, Plus, Send, X } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../community/prepareCommunityImage';
+import { SafetyReportButton } from '../community/SafetyReportButton';
 
 type Story = {
   id: string;
@@ -123,7 +124,7 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
 
       {viewer && <div className="tc-story-overlay tc-story-overlay--viewer" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setViewer(null); }}>
         <section className="tc-story-viewer" role="dialog" aria-modal="true" aria-label={'Historia de ' + viewer.authorAlias}>
-          <div className="tc-story-viewer__top"><div><strong>{viewer.authorAlias}</strong><span><Clock3 size={13} /> 24 horas</span></div><button type="button" onClick={() => setViewer(null)} aria-label="Cerrar historia"><X size={21} /></button></div>
+          <div className="tc-story-viewer__top"><div><strong>{viewer.authorAlias}</strong><span><Clock3 size={13} /> 24 horas</span></div><div className="tc-story-viewer__controls">{viewer.authorId !== currentMemberId && <SafetyReportButton type="story" id={viewer.id} compact />}<button type="button" onClick={() => setViewer(null)} aria-label="Cerrar historia"><X size={21} /></button></div></div>
           <div className="tc-story-viewer__content">
             {viewer.mediaId && <img src={'/api/community?action=media&id=' + encodeURIComponent(viewer.mediaId) + '&storyId=' + encodeURIComponent(viewer.id)} alt="Imagen de la historia" />}
             {viewer.body && <p>{viewer.body}</p>}
