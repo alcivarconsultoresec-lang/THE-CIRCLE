@@ -4,7 +4,7 @@ import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Sea
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; desires?:string; boundaries?:string; showDesires?:boolean; showBoundaries?:boolean; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
-type Post = { id: string; authorAlias: string; category: string; body: string; mediaId?: string|null; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
+type Post = { id: string; authorId?: string; authorAlias: string; category: string; body: string; mediaId?: string|null; createdAt: string; comments: Comment[]; reactionCount?: number; reactedByMe?: boolean };
 type MemberSummary = { id: string; alias: string; bio: string; city: string; interests: string[]; desires?:string; boundaries?:string; hasAvatar: boolean };
 type Story = { id:string; authorId:string; authorAlias:string; body:string; mediaId:string|null; createdAt:string; expiresAt:number };
 type Thread = { memberId:string; alias:string; messages:{id:string;fromId:string;toId:string;body:string;createdAt:string}[] };
@@ -37,6 +37,7 @@ export function MembersPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentSection = location.pathname.split('/').filter(Boolean).at(-1) || 'comunidad';
+  const publicProfileId = location.pathname.match(/^\\/miembros\\/persona\\/([^/]+)$/)?.[1] || '';
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -65,6 +66,8 @@ export function MembersPage() {
   const [storyDraft,setStoryDraft]=useState('');
   const [storyImage,setStoryImage]=useState<{mime:string;data:string}|null>(null);
   const [directory, setDirectory] = useState<MemberSummary[]>([]);
+  const [publicProfile, setPublicProfile] = useState<MemberSummary | null>(null);
+  const [publicProfileLoading, setPublicProfileLoading] = useState(false);
   const [blockedMembers, setBlockedMembers] = useState<BlockedSummary[]>([]);
   const [category, setCategory] = useState('deseo');
   const [feedFilter, setFeedFilter] = useState('todas');
@@ -110,6 +113,18 @@ export function MembersPage() {
   useEffect(() => {
     if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/comunidad', { replace: true });
   }, [member, location.pathname, navigate]);
+
+  useEffect(() => {
+    if (!member || !publicProfileId) { setPublicProfile(null); return; }
+    let active = true;
+    setPublicProfileLoading(true); setPublicProfile(null);
+    fetch('/api/community?action=member-profile&id=' + encodeURIComponent(publicProfileId), { credentials: 'same-origin', cache: 'no-store' })
+      .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Este perfil no está disponible.'); return data.profile as MemberSummary; })
+      .then(profile => { if (active) setPublicProfile(profile); })
+      .catch(err => { if (active) { setPublicProfile(null); setError(err instanceof Error ? err.message : 'No se pudo cargar el perfil.'); } })
+      .finally(() => { if (active) setPublicProfileLoading(false); });
+    return () => { active = false; };
+  }, [member?.id, publicProfileId]);
 
   async function submitAuth(event: FormEvent) {
     event.preventDefault();
@@ -273,7 +288,7 @@ export function MembersPage() {
 
   const postCards = (items: Post[]) => items.map(post => (
     <article key={post.id} className="circle-post-card">
-      <div className="circle-post-meta"><strong>{post.authorAlias}</strong><span>{dateLabel(post.createdAt)}</span></div>
+      <div className="circle-post-meta"><button type="button" className="circle-author-link" onClick={() => post.authorId && navigate('/miembros/persona/' + post.authorId)} disabled={!post.authorId}><strong>{post.authorAlias}</strong></button><span>{dateLabel(post.createdAt)}</span></div>
       <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
       {post.body && <p className="circle-post-body">{post.body}</p>}{post.mediaId && <img className="circle-post-image" src={'/api/community?action=media&id='+post.mediaId+'&postId='+post.id} alt="Imagen compartida en la publicación" loading="lazy"/>}
       <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" className={post.reactedByMe ? 'is-reacted' : ''} aria-pressed={Boolean(post.reactedByMe)} disabled={busy} onClick={() => react(post.id)}><Heart size={15} fill={post.reactedByMe ? 'currentColor' : 'none'}/> {post.reactionCount || 0}</button><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
@@ -315,7 +330,7 @@ export function MembersPage() {
     <section className="circle-directory-grid">
       {directory.map(person => <article className="circle-person-card" key={person.id}>
         {person.hasAvatar ? <img src={'/api/community?action=avatar&memberId=' + person.id} alt="" className="circle-person-avatar"/> : <div className="circle-person-avatar circle-avatar-placeholder"><UserRound size={23}/></div>}
-        <div className="circle-person-info"><h3>{person.alias}</h3>{person.city && <span>{person.city}</span>}{person.bio && <p>{person.bio}</p>}{person.interests.length > 0 && <div className="circle-interest-list">{person.interests.map(item => <span key={item}>{item}</span>)}</div>}{person.desires&&<p><strong>Le interesa explorar:</strong> {person.desires}</p>}{person.boundaries&&<p><strong>Límites y acuerdos:</strong> {person.boundaries}</p>}</div>
+        <div className="circle-person-info"><h3><button type="button" className="circle-author-link" onClick={() => navigate('/miembros/persona/' + person.id)}>{person.alias}</button></h3>{person.city && <span>{person.city}</span>}{person.bio && <p>{person.bio}</p>}{person.interests.length > 0 && <div className="circle-interest-list">{person.interests.map(item => <span key={item}>{item}</span>)}</div>}{person.desires&&<p><strong>Le interesa explorar:</strong> {person.desires}</p>}{person.boundaries&&<p><strong>Límites y acuerdos:</strong> {person.boundaries}</p>}</div>
         <div className="circle-person-actions"><button type="button" className="circle-text-button" onClick={()=>{setSelectedRecipient(person.id);navigate('/miembros/mensajes');}}>Enviar mensaje</button><button type="button" className="circle-text-button circle-danger-text" disabled={busy} onClick={() => blockMember(person.id)}>Bloquear</button></div>
       </article>)}
       {directory.length === 0 && <div className="circle-surface circle-empty-state"><Users size={28}/><h3>La comunidad está tomando forma.</h3><p>Los perfiles de las personas que decidan compartir información aparecerán aquí.</p></div>}
@@ -387,6 +402,14 @@ export function MembersPage() {
                   <div><span className="circle-eyebrow">THE CIRCLE · PARTNERS</span><h2>El placer también conecta proyectos.</h2><p>Marcas, tiendas para adultos, espacios, eventos, creadores y especialistas pueden colaborar con nuestra comunidad.</p></div>
                   <button className="circle-light-button" onClick={() => navigate('/miembros/partners')}>Proponer colaboración <ArrowRight size={15}/></button>
                 </section>
+              </div>}
+              {publicProfileId && <div className="circle-section">
+                <div className="circle-section-heading"><div><span className="circle-eyebrow">PERSONAS DE THE CIRCLE</span><h1>Perfil</h1><p>Conoce a quien participa en la comunidad, respetando lo que ha decidido compartir.</p></div><button type="button" className="circle-light-button" onClick={() => navigate('/miembros/comunidad')}>Volver a Comunidad</button></div>
+                {publicProfileLoading ? <div className="circle-surface circle-loading">Cargando perfil…</div> : publicProfile ? <article className="circle-person-card circle-public-profile">
+                  {publicProfile.hasAvatar ? <img src={'/api/community?action=avatar&memberId=' + publicProfile.id} alt={'Foto de ' + publicProfile.alias} className="circle-person-avatar"/> : <div className="circle-person-avatar circle-avatar-placeholder"><UserRound size={28}/></div>}
+                  <div className="circle-person-info"><h2>{publicProfile.alias}</h2>{publicProfile.city && <span>{publicProfile.city}</span>}{publicProfile.bio && <p>{publicProfile.bio}</p>}{publicProfile.interests.length > 0 && <div className="circle-interest-list">{publicProfile.interests.map(item => <span key={item}>{item}</span>)}</div>}{publicProfile.desires && <p><strong>Le interesa explorar:</strong> {publicProfile.desires}</p>}{publicProfile.boundaries && <p><strong>Límites y acuerdos:</strong> {publicProfile.boundaries}</p>}</div>
+                  <div className="circle-person-actions"><button type="button" className="circle-primary-button" onClick={() => { setSelectedRecipient(publicProfile.id); navigate('/miembros/mensajes'); }}>Enviar mensaje</button><button type="button" className="circle-text-button circle-danger-text" disabled={busy} onClick={() => blockMember(publicProfile.id)}>Bloquear</button></div>
+                </article> : <div className="circle-surface circle-empty-state"><UserRound size={28}/><h3>Perfil no disponible</h3><p>Puede que la persona haya cerrado su cuenta o que no exista una relación de visibilidad entre ambos perfiles.</p><button type="button" className="circle-primary-button" onClick={() => navigate('/miembros/comunidad')}>Volver a Comunidad</button></div>}
               </div>}
               {currentSection === 'comunidad' && <div className="circle-section">
                 <section className="circle-stories-wrap" aria-label="Historias de la comunidad">
