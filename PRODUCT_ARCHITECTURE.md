@@ -375,3 +375,29 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
 
 **Límite de verificación:** la lista de categorías se contrastó con el conjunto de categorías admitidas por `api/community.js`; los cambios y las rutas de integración quedaron escritos en GitHub. No se ejecutó build, pruebas automatizadas ni recorrido en navegador. No se creó Preview ni se modificó `main`.
+
+
+### Paquete de ingeniería 09 — Navegación integrada, experiencia móvil y PWA
+
+**Navegación y coherencia de categorías**
+- Se incorporó una acción común de navegación para las vistas principales y se expone el estado activo mediante `aria-current="page"`.
+- Al volver a Comunidad desde otra sección se limpia el filtro temático para recuperar el feed general.
+- El acceso al perfil se mantiene en la barra superior, sin comprimir seis destinos en la navegación inferior móvil.
+- El compositor ahora ofrece las 11 categorías que el backend admite y que Conectar presenta. Esto cierra la discrepancia anterior entre explorar temas y poder publicar en ellos.
+- En pantallas pequeñas se oculta el saludo redundante, se conserva el acceso al perfil y al cierre de sesión, se respetan las áreas seguras del dispositivo y se mejora el área táctil de la navegación inferior.
+
+**Instalación como aplicación**
+- Nuevo componente `src/features/pwa/InstallAppButton.tsx`, que captura `beforeinstallprompt` y solo presenta la acción cuando el navegador confirma que la instalación está disponible.
+- Se ajustó `public/manifest.webmanifest` con nombre, descripción, identificador, alcance y colores alineados con la interfaz; se eliminó la orientación forzada en vertical.
+- Se ajustó `index.html` con tema del navegador, capacidad móvil y apple touch icon.
+- Se actualizó `public/sw.js` a caché `the-circle-shell-v2`; navegación con estrategia network-first y fallback al shell, recursos estáticos cache-first y limpieza de versiones anteriores.
+- El service worker excluye expresamente `/api/`, por lo que no almacena respuestas autenticadas, medios privados, avatares ni mensajes. La experiencia offline es únicamente el shell estático; no se afirma que el feed o las publicaciones funcionen sin conexión.
+
+**Diseño**
+- Se armonizaron los colores de la página Conectar con el sistema cálido de la comunidad y se ajustaron las superficies y textos para mantener contraste en móvil y escritorio.
+
+**Archivos**
+- Nuevo: `src/features/pwa/InstallAppButton.tsx`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `public/manifest.webmanifest`, `public/sw.js`, `index.html`.
+
+**Límite de verificación:** se recuperaron nuevamente los archivos y se comprobaron en el código la coincidencia de las 11 categorías con `CATEGORIES` del backend, la exclusión de `/api/` del service worker y la presencia del componente de instalación. No se ejecutó build, prueba Lighthouse, instalación real ni navegación en dispositivos. No se generó Preview ni se modificó `main`.
