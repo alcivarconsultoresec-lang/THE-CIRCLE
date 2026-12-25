@@ -1113,3 +1113,15 @@ Se mantienen estas restricciones:
 - **Bloqueo:** se reutilizan `block`, `blocked` y `unblock`; el backend existente aplica exclusión de perfiles y contenido entre cuentas bloqueadas.
 - **Cliente HTTP:** `src/app/api.ts` ahora admite parámetros de consulta mediante `URLSearchParams`, manteniendo el nombre de acción separado.
 - **Estado:** implementación escrita e integrada en la navegación «Explorar». No se ejecutó build ni recorrido real con dos cuentas; no se declara validado en navegador.
+
+
+### 7. Paquete 05 — Mensajería privada
+
+- **Rama:** `ux/package-01-entry`.
+- **Componente nuevo:** `src/features/messaging/MessagingPage.tsx`.
+- **Archivos modificados:** `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
+- **Experiencia incorporada:** bandeja, búsqueda de conversaciones, selección de miembro desde el directorio, hilo privado y envío de mensajes de texto.
+- **Contratos reutilizados:** `inbox`, `members), `message`.
+- **Corrección de privacidad backend:** `inbox` ahora omite los hilos si el interlocutor bloqueó al miembro actual, además de respetar los bloqueos realizados por el propio miembro y los estados de cuenta no activa.
+- **Límites:** no hay adjuntos, llamadas, notificaciones push ni indicador de lectura en este paquete. No se han añadido datos de contacto externo.
+- **Estado:** implementación escrita e integrada en la navegación «Mensajes». No se ejecutó build ni prueba real con dos cuentas; no se declara validado en navegador.
