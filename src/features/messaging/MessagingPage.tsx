@@ -74,9 +74,13 @@ export function MessagingPage({ currentMemberId }: Props) {
     try {
       await request('message', 'POST', { toId: activeThread.memberId, body: message });
       setBody('');
-      await loadInbox();
-      setDraftContact(null);
       setNotice('Mensaje enviado.');
+      try {
+        await loadInbox();
+        setDraftContact(null);
+      } catch {
+        setError('El mensaje se envió, pero no se pudo actualizar la bandeja. Vuelve a cargar Mensajes.');
+      }
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo enviar el mensaje.'));
     } finally { setSending(false); }
