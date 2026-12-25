@@ -470,3 +470,5 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - El directorio temático de Conectar ahora utiliza imágenes reales del repositorio para distinguir visualmente sus categorías, con recorte adaptable y carga diferida. Se reutilizan recursos de `public/assets/editorial` y `public/assets/subgroups`; no se introducen imágenes externas.
 - El perfil propio deja de presentar `Santiago · THE CIRCLE` como ubicación predeterminada. Si la persona no indicó ciudad, se muestra `Ubicación no compartida`, en coherencia con el criterio aplicado al directorio y a los perfiles públicos.
 - Verificación realizada: inspección estática de los cambios y comprobación de rutas de imágenes contra el inventario del árbol Git. No equivale a compilación ni a prueba visual en navegador.
+
+- La navegación inferior móvil utiliza ahora el mismo controlador que la navegación lateral: al volver a Comunidad restablece el filtro general y al cambiar de sección limpia el perfil público contextual cuando corresponde. Esto evita conservar estados de navegación obsoletos entre secciones.
