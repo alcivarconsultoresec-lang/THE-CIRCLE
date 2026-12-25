@@ -114,10 +114,17 @@ export default async function handler(req, res) {
       const found = await list({ prefix: 'community/reports/', limit: 200 });
       const reports = await Promise.all(found.blobs.map(async blob => {
         const report = await readBlob(blob);
-        const targetPath = report.type === 'post' ? 'community/posts/' + report.targetId + '.json' :
-          'community/comments/' + report.parentId + '/' + report.targetId + '.json';
-        const target = await readPath(targetPath);
-        return { ...report, targetPreview: target ? cleanText(target.value.body, 420) : '[Contenido no disponible]' };
+        let targetPath = '';
+        if (report.type === 'post') targetPath = 'community/posts/' + report.targetId + '.json';
+        else if (report.type === 'comment') targetPath = 'community/comments/' + report.parentId + '/' + report.targetId + '.json';
+        else if (report.type === 'story') targetPath = 'community/stories/' + report.targetId + '.json';
+        else if (report.type === 'profile') targetPath = 'community/members/' + report.targetId + '.json';
+        else if (report.type === 'message') targetPath = 'community/messages/' + report.targetId + '.json';
+        const target = targetPath ? await readPath(targetPath) : null;
+        const preview = report.type === 'profile' ? (target ? 'Perfil de ' + target.value.alias : '') :
+          report.type === 'message' ? (target ? cleanText(target.value.body, 420) : '') :
+          target ? cleanText(target.value.body, 420) : '';
+        return { ...report, targetPreview: preview || '[Contenido no disponible]' };
       }));
       reports.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { reports });
@@ -152,12 +159,20 @@ export default async function handler(req, res) {
       const id = cleanText(req.body?.id, 64);
       const parentId = cleanText(req.body?.parentId, 64);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
-        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' :
+        type === 'story' ? 'community/stories/' + id + '.json' :
+        type === 'message' ? 'community/messages/' + id + '.json' :
+        type === 'profile' ? 'community/members/' + id + '.json' : '';
       if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId))) return json(res, 400, { error: 'Contenido no válido.' });
       const target = await readPath(path);
       if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
-      target.value.hidden = true;
-      target.value.hiddenAt = new Date().toISOString();
+      if (type === 'profile') {
+        target.value.status = 'suspended';
+        target.value.updatedAt = new Date().toISOString();
+      } else {
+        target.value.hidden = true;
+        target.value.hiddenAt = new Date().toISOString();
+      }
       await write(path, target.value);
       const reportId = cleanText(req.body?.reportId, 64);
       if (reportId) {
@@ -337,17 +352,23 @@ export default async function handler(req, res) {
       const parentId = cleanText(req.body?.parentId, 64);
       const reason = cleanText(req.body?.reason, 240);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
-        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' :
+        type === 'story' ? 'community/stories/' + id + '.json' :
+        type === 'profile' ? 'community/members/' + id + '.json' :
+        type === 'message' ? 'community/messages/' + id + '.json' : '';
       if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId)) || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo válido para la denuncia.' });
       const target = await readPath(path);
-      if (!target || target.value.hidden) return json(res, 404, { error: 'Contenido no disponible.' });
-      if (target.value.authorId === member.id) return json(res, 400, { error: 'No puedes denunciar tu propio contenido.' });
+      if (!target || target.value.hidden || (type === 'profile' && target.value.status !== 'active')) return json(res, 404, { error: 'Contenido no disponible.' });
+      const authorId = type === 'profile' ? id : type === 'message' ? target.value.fromId : target.value.authorId;
+      if (authorId === member.id) return json(res, 400, { error: 'No puedes denunciar tu propio contenido.' });
       if (type === 'comment' && target.value.postId !== parentId) return json(res, 400, { error: 'El comentario no corresponde a esa publicación.' });
       if (type === 'comment') {
         const parent = await readPath('community/posts/' + parentId + '.json');
         if (!parent || parent.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
       }
-      const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, createdAt: new Date().toISOString(), status: 'open' };
+      if (type === 'story' && (target.value.expiresAt <= Date.now() || target.value.status !== 'active')) return json(res, 404, { error: 'Historia no disponible.' });
+      if (type === 'message' && target.value.fromId !== member.id && target.value.toId !== member.id) return json(res, 403, { error: 'No puedes denunciar una conversación ajena.' });
+      const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, authorId, createdAt: new Date().toISOString(), status: 'open' };
       await write('community/reports/' + report.id + '.json', report);
       return json(res, 201, { ok: true });
     }
