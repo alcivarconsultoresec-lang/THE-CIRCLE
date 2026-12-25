@@ -99,7 +99,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked }: P
             <div className="tc-public-profile__avatar">
               {profile.hasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(profile.id)}`} alt={`Foto de ${profile.alias}`} /> : <UserRound size={34} />}
             </div>
-            <div><span className="tc-eyebrow">MIEMBRO DE THE CIRCLE</span><h1>{profile.alias}</h1><p>{profile.city || 'Santiago'}</p></div>
+            <div><span className="tc-eyebrow">MIEMBRO DE THE CIRCLE</span><h1>{profile.alias}</h1><p>{profile.city || 'Ubicación no compartida'}</p></div>
           </div>
           {profile.bio && <section className="tc-public-profile__section"><h2>Sobre mí</h2><p>{profile.bio}</p></section>}
           {profile.interests?.length ? <section className="tc-public-profile__section"><h2>Intereses</h2><div className="tc-interest-tags">{profile.interests.map(item => <span key={item}>{item}</span>)}</div></section> : null}
@@ -128,7 +128,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked }: P
           {filtered.map(item => (
             <article className="tc-member-card" key={item.id}>
               <div className="tc-member-card__avatar">{item.hasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(item.id)}`} alt="" loading="lazy" /> : <UserRound size={28} />}</div>
-              <div className="tc-member-card__content"><h2>{item.alias}</h2><span>{item.city || 'Santiago'}</span>{item.bio && <p>{item.bio}</p>}{item.interests?.length ? <div className="tc-interest-tags">{item.interests.slice(0,3).map(tag => <span key={tag}>{tag}</span>)}</div> : null}</div>
+              <div className="tc-member-card__content"><h2>{item.alias}</h2><span>{item.city || 'Ciudad no indicada'}</span>{item.bio && <p>{item.bio}</p>}{item.interests?.length ? <div className="tc-interest-tags">{item.interests.slice(0,3).map(tag => <span key={tag}>{tag}</span>)}</div> : null}</div>
               {view === 'directory'
                 ? <button className="tc-member-card__action" type="button" onClick={() => void openProfile(item.id)} disabled={profileLoading}>Ver perfil</button>
                 : <button className="tc-member-card__action" type="button" onClick={() => void unblockMember(item.id)} disabled={actionBusy}><UserCheck size={16} /> Desbloquear</button>}
