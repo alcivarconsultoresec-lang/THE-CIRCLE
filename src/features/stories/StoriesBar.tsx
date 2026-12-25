@@ -27,18 +27,19 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
   const [viewer, setViewer] = useState<Story | null>(null);
 
   async function loadStories() {
-    const result = await request<{ stories: Story[] }>('stories');
-    setStories(result.stories || []);
+    setLoading(true);
+    setError('');
+    try {
+      const result = await request<{ stories: Story[] }>('stories');
+      setStories(result.stories || []);
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudieron cargar las historias.'));
+    } finally {
+      setLoading(false);
+    }
   }
 
-  useEffect(() => {
-    let active = true;
-    request<{ stories: Story[] }>('stories')
-      .then(result => { if (active) setStories(result.stories || []); })
-      .catch(cause => { if (active) setError(messageOf(cause, 'No se pudieron cargar las historias.')); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+  useEffect(() => { void loadStories(); }, []);
 
   useEffect(() => {
     return () => { if (image?.previewUrl) URL.revokeObjectURL(image.previewUrl); };
@@ -106,7 +107,7 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
         ))}
         {!loading && grouped.length === 0 && <span className="tc-stories__hint">Aquí aparecerán momentos compartidos por la comunidad.</span>}
       </div>
-      {error && <p className="tc-form-error tc-stories__error" role="alert">{error}</p>}
+      {error && <div className="tc-recovery tc-stories__error" role="alert"><p className="tc-form-error">{error}</p><button type="button" onClick={() => void loadStories()} disabled={loading}>Reintentar</button></div>}
 
       {creating && <div className="tc-story-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setCreating(false); }}>
         <section className="tc-story-compose" role="dialog" aria-modal="true" aria-labelledby="tc-story-title">
