@@ -969,3 +969,76 @@ El paquete no se declara aceptado por compilar ni por mostrar las rutas. Debe cu
 6. Las capturas demuestran el estado real de cada recorrido; no sustituir evidencia visual por revisión de código.
 
 **Resultado de este registro:** matriz documentada y priorizada. No se certifica ninguna prueba de navegador como ejecutada. La siguiente ejecución válida es recorrer el Preview con navegador y registrar resultados reales, no volver a inferirlos del código.
+
+
+---
+
+## Registro 009 — Verificación de despliegues y acceso al entorno de aceptación
+
+- **Fecha:** 25 de diciembre de 2026
+- **Proyecto Vercel:** `the-circle-community` (`prj_BoNd9NWNifFZ9nkI73bQJ2JqgXVj`)
+- **Rama candidata:** `ux/package-01-entry`
+- **Método:** consulta de despliegues por rama/entorno, detalle del proyecto y del despliegue; intento de apertura del Preview mediante navegador web.
+- **Tipo:** operación / despliegue / preparación de pruebas.
+- **Cambios:** ninguno en aplicación, configuración, ramas, datos o despliegues.
+
+### 1. Estado de la última referencia UX
+
+El despliegue más reciente asociado a la rama UX y al commit documental `33e1d29561fff1081bb1ab80b37fc4e18c962483` aparece como:
+
+- ID: `dpl_4D84fBY4p1KWTrPptgyyTrkLs6bd`
+- URL: https://the-circle-community-63rnte5nh.vercel.app
+- Estado: `CANCELED`
+- Motivo reportado: el comando **Ignored Build Step** devolvió código 0 y Vercel canceló/omitió el build.
+
+**Interpretación:** no es un build fallido; el paso de ignorado impidió que se ejecutara una nueva compilación. Por tanto, este commit no tiene un Preview nuevo certificado como `READY`.
+
+### 2. Último Preview UX disponible en READY
+
+La consulta del historial encontró dos Preview `READY`. El más reciente corresponde a:
+
+- ID: `dpl_4as3Ch4z6QT1cpP5dW4UzcmtWDXr`
+- URL: https://the-circle-community-2htmc5ydi.vercel.app
+- Rama: `ux/package-01-entry`
+- Commit: `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- Mensaje: `Style accessible editorial first-entry experience across mobile and desktop`
+- Estado: `READY`.
+
+Este despliegue es una referencia anterior. No contiene necesariamente los cambios documentales posteriores ni puede considerarse representación del HEAD actual de la rama.
+
+### 3. Protección de acceso
+
+La configuración del proyecto consultada informa:
+
+- Protección por contraseña: deshabilitada.
+- Protección SSO: habilitada para el entorno `preview`.
+- Protección por IP confiable: deshabilitada.
+
+El intento de abrir el Preview mediante el navegador web no pudo recuperar el contenido del sitio. La protección SSO de Preview constituye una barrera de acceso compatible con ese resultado; no se completó un recorrido de usuario ni se inspeccionó el DOM renderizado.
+
+### 4. Producción y dominios
+
+El historial incluye un despliegue de producción `READY` asociado a `main`:
+
+- ID: `dpl_H6odZjH3ParQ1xhQknFsDhB2HibY`
+- URL de despliegue: https://the-circle-community-chjg1fpxv.vercel.app
+- Commit: `0450ace74c58d1a15f27ce8f684ff607275ae474`
+- Mensaje: `Correct partner inquiry email validation`.
+
+El proyecto lista el dominio `the-circle-community.vercel.app`, pero el detalle consultado también informa `live: false` y el último despliegue del proyecto está `CANCELED`. No se certifica desde esta consulta que el dominio de producción esté sirviendo ese despliegue ni que sea la versión que el propietario ve al navegar.
+
+### 5. Resultado de preparación de aceptación
+
+| Comprobación | Resultado |
+|---|---|
+| Identificar último despliegue de la rama UX | Hecho |
+| Identificar último Preview UX READY | Hecho |
+| Distinguir cancelación por Ignored Build Step de fallo de build | Hecho |
+| Confirmar protección SSO de Preview | Hecho |
+| Abrir el Preview y recuperar interfaz | No conseguido |
+| Ejecutar pruebas de registro/login/feed/perfil/mensajes | No ejecutadas |
+| Confirmar versión servida por dominio de producción | No certificado |
+
+**Conclusión:** el bloqueo inmediato para ejecutar la matriz del Registro 008 no es una falta de casos de prueba, sino la ausencia de acceso verificable al Preview correspondiente al estado actual de la rama. El Preview `READY` disponible es anterior y está protegido por SSO. No se debe declarar aceptado el frontend ni registrar pruebas como aprobadas.
+
+**Acción requerida para una siguiente ejecución válida:** disponer de un Preview del commit UX que se desea aceptar y habilitar un mecanismo de acceso de revisión apropiado para el navegador de pruebas. No se cambió la protección SSO ni se forzó un despliegue en esta auditoría.
