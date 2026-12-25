@@ -1238,3 +1238,22 @@ Se mantienen estas restricciones:
 - Archivos modificados: `src/app/CommunityShell.tsx`, `api/community.js`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
 - Verificación de código: controles solo aparecen para contenido ajeno; los dos tipos de destino se envían con identificadores correctos; la respuesta satisfactoria cierra el formulario; validaciones backend de autoría, estado y pertenencia del comentario.
 - No se ejecutó build, pruebas automatizadas ni navegador. No se generó Preview, no se desplegó y no se modificó `main`.
+
+
+---
+
+## 2026-12-25 — Reconstrucción de experiencia · Entregable A
+
+Se inició el cierre de experiencia integral con una mejora concreta de primera impresión y lenguaje visual:
+
+- Se amplió la portada de acceso con tres atributos explícitos de THE CIRCLE: libertad, conexión y privacidad.
+- Se vinculó cada artículo editorial a una imagen existente y pertinente del inventario del repositorio.
+- Se sustituyeron las ilustraciones geométricas genéricas de la portada y tarjetas editoriales por imágenes reales.
+- Se incorporó imagen de cabecera a la lectura individual y ajustes responsive para evitar desbordes en móvil.
+- Se actualizaron `PRODUCT_ARCHITECTURE.md` y este registro.
+
+Archivos: `src/app/AccessScreen.tsx`, `src/app/rebuild.css`, `src/features/editorial/EditorialPage.tsx`, `src/features/editorial/editorialContent.ts`.
+
+Commits: `2b9ee7651273eb708d2f2a10f822eb0cc4b9ddc7`, `3aa8430822e4fc0828cbab2a382568fe71b8b68f`, `e8edd9ec9a35388abb11e9c088bf0ccf24d1b58f`, `97eb7457b0345402c41aa78f34b13326ee5bf217`, `592f1dca81a675895f2e5521d38b3ff344c42afc`.
+
+Verificación ejecutada: revisión estática de rutas de recursos e integración de componentes. No se ejecutó build, lint ni prueba de navegador. No se generó Preview, no se desplegó y no se modificó `main` ni el almacenamiento.
