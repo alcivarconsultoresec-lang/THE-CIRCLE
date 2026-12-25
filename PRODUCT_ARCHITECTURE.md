@@ -233,7 +233,7 @@ La separación por carpetas se completará progresivamente al reconstruir cada p
 2. Perfil, avatar y privacidad (implementado en código; pendiente validación de build/navegador).
 3. Publicaciones, medios, comentarios y reacciones como módulo completo (implementación de texto e imagen incorporada; pendiente validación de build/navegador).
 4. Descubrimiento, directorio y perfiles públicos (implementación incorporada; pendiente validación de build/navegador).
-5. Mensajería y controles de contacto.
+5. Mensajería y controles de contacto (implementación incorporada; pendiente validación de build/navegador).
 6. Historias y medios.
 7. Editorial / aprendizaje independiente del foro.
 8. Integración final de navegación, responsive, accesibilidad y PWA.
@@ -297,3 +297,21 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Modificados: `src/app/api.ts`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
 
 **Límite de verificación:** contratos contrastados con `api/community.js`. No se ejecutó build ni pruebas de dos cuentas en navegador. Estado: implementación escrita; validación de compilación y comportamiento real pendiente.
+
+
+### Paquete de ingeniería 05 — Mensajería privada
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Bandeja de conversaciones y vista de hilo privado.
+- Inicio de conversación desde el directorio de miembros disponibles.
+- Envío de texto con límite de 1200 caracteres, estados de envío, errores y confirmación.
+- Reutilización de `inbox`, `members` y `message`; no se incorporan datos de contacto ni canales externos.
+- Corrección del contrato `inbox`: ahora también excluye conversaciones cuando la otra cuenta bloqueó al miembro actual, y filtra cuentas no activas. La operación `message` ya impedía enviar en cualquiera de los dos sentidos de bloqueo.
+- Integración de Mensajes en la navegación autenticada.
+
+**Archivos:**
+- Nuevo: `src/features/messaging/MessagingPage.tsx`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
+
+**Límite de verificación:** contratos contrastados con el backend. No se ejecutó build ni prueba real con dos cuentas. Estado: implementación escrita; validación de compilación y recorrido real pendiente.
