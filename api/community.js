@@ -484,7 +484,15 @@ export default async function handler(req, res) {
       }
       if (!body && !mediaId) return json(res,400,{error:'Añade un texto o una imagen a tu historia.'});
       const story = {id:randomUUID(),authorId:member.id,authorAlias:member.alias,body,mediaId,createdAt:new Date().toISOString(),expiresAt:Date.now()+86400000,status:'active'};
-      await write('community/stories/'+story.id+'.json',story);
+      try {
+        await write('community/stories/'+story.id+'.json',story);
+      } catch (error) {
+        if (mediaId) {
+          const orphan = await list({prefix:'community/media/'+mediaId,limit:1});
+          for (const blob of orphan.blobs) if (blob.pathname==='community/media/'+mediaId) await del(blob.url).catch(() => {});
+        }
+        throw error;
+      }
       return json(res,201,{ok:true,story:{...story}});
     }
 
