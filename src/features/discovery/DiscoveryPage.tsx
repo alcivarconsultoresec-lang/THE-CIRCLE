@@ -5,7 +5,8 @@ import type { Member } from '../../app/types';
 
 type DirectoryMember = Pick<Member, 'id' | 'alias' | 'bio' | 'city' | 'interests' | 'desires' | 'boundaries' | 'hasAvatar'>;
 type PublicProfile = DirectoryMember;
-export function DiscoveryPage() {
+type Props = { initialProfileId?: string; onProfileClose?: () => void; onBlocked?: () => void };
+export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked }: Props) {
   const [members, setMembers] = useState<DirectoryMember[]>([]);
   const [blocked, setBlocked] = useState<DirectoryMember[]>([]);
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -44,6 +45,7 @@ export function DiscoveryPage() {
   }, []);
 
   useEffect(() => { void loadInitial(); }, [loadInitial]);
+  useEffect(() => { if (initialProfileId) void openProfile(initialProfileId); }, [initialProfileId]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
@@ -67,6 +69,8 @@ export function DiscoveryPage() {
     try {
       await request('block', 'POST', { memberId });
       setProfile(null);
+      onBlocked?.();
+      if (initialProfileId) onProfileClose?.();
       await Promise.all([loadDirectory(), loadBlocked()]);
       setNotice('La cuenta quedó bloqueada. Su contenido dejará de aparecer en tu experiencia.');
     } catch (cause) {
@@ -88,7 +92,7 @@ export function DiscoveryPage() {
   if (profile) {
     return (
       <section className="tc-discovery">
-        <button className="tc-back-link" type="button" onClick={() => setProfile(null)}><ArrowLeft size={17} /> Volver al directorio</button>
+        <button className="tc-back-link" type="button" onClick={() => { setProfile(null); if (initialProfileId) onProfileClose?.(); }}><ArrowLeft size={17} /> {initialProfileId ? 'Volver a la conversación' : 'Volver al directorio'}</button>
         <div className="tc-public-profile">
           <div className="tc-public-profile__cover" />
           <div className="tc-public-profile__identity">
