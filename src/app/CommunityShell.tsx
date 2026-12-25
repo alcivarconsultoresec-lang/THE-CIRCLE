@@ -20,6 +20,7 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
 
   const loadFeed = useCallback(async () => {
     const result = await request<{ posts: Post[] }>('feed');
@@ -48,6 +49,19 @@ export function CommunityShell({ member, onLogout }: Props) {
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo publicar.'));
     } finally { setBusy(false); }
+  }
+
+  async function comment(postId: string) {
+    const body = (commentDrafts[postId] || '').trim();
+    if (body.length < 2) return;
+    setError('');
+    try {
+      await request('comment', 'POST', { postId, body });
+      setCommentDrafts(current => ({ ...current, [postId]: '' }));
+      await loadFeed();
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudo publicar el comentario.'));
+    }
   }
 
   async function react(postId: string) {
@@ -99,6 +113,8 @@ export function CommunityShell({ member, onLogout }: Props) {
                     <p className="tc-post__body">{post.body}</p>
                     {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}`} alt="Imagen compartida por un miembro" loading="lazy" />}
                     <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span></div>
+                    {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <p key={commentItem.id}><strong>{commentItem.authorAlias}</strong> {commentItem.body}</p>)}</div>}
+                    <form className="tc-comment-form" onSubmit={event => { event.preventDefault(); void comment(post.id); }}><input aria-label="Escribe un comentario" value={commentDrafts[post.id] || ''} onChange={event => setCommentDrafts(current => ({ ...current, [post.id]: event.target.value }))} minLength={2} maxLength={600} placeholder="Añade una respuesta…" /><button type="submit" disabled={(commentDrafts[post.id] || '').trim().length < 2}><Send size={16} /><span>Responder</span></button></form>
                   </article>
                 ))}
               </div>
