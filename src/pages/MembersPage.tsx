@@ -341,22 +341,39 @@ export function MembersPage() {
     <main className="circle-app">
       <div className="circle-app-container">
         {loading ? <div className="circle-surface circle-loading">Comprobando tu sesión…</div> : !member ? (
-          <div className="circle-access-layout">
-            <div className="circle-access-intro"><span className="circle-eyebrow">THE CIRCLE · COMUNIDAD ABIERTA · +18</span><h1>El placer de explorar, compartir y conectar.</h1><p>Una comunidad para personas adultas que quieren hablar de deseo, sexualidad, fantasías, curiosidad y experiencias con libertad, respeto y consentimiento.</p><div className="circle-access-values"><span>Deseo</span><span>Placer</span><span>Libertad</span><span>Conexión</span></div></div>
-            <section className="circle-surface circle-access-card">
-              <div className="circle-access-icon"><UserRound size={20}/></div><span className="circle-eyebrow">REGISTRO E INICIO DE SESIÓN</span><h2>{authMode === 'register' ? 'Crea tu perfil y entra.' : 'Bienvenido de vuelta.'}</h2><p>{authMode === 'register' ? 'Una cuenta personal para participar, conversar y conectar.' : 'Accede a tu espacio en THE CIRCLE.'}</p>
+          <div className="circle-access-layout circle-access-v2">
+            <div className="circle-access-intro circle-access-intro-v2">
+              <a className="circle-entry-brand" href="/" aria-label="THE CIRCLE, inicio">
+                <img src="/assets/brand/the-circle-mark-coral.png" alt="" />
+                <span>THE CIRCLE</span>
+              </a>
+              <span className="circle-eyebrow">SANTIAGO · COMUNIDAD PARA ADULTOS · +18</span>
+              <h1>El deseo nos acerca. <em>El respeto nos conecta.</em></h1>
+              <p className="circle-entry-lead">Un espacio para hablar de sexualidad, explorar curiosidades y compartir experiencias sin vergüenza ni juicios. Conoce personas, encuentra conversaciones y construye conexiones a tu propio ritmo.</p>
+              <div className="circle-entry-principles">
+                <div><span>01</span><strong>Libertad sin presión</strong><small>Tu curiosidad, tus decisiones y tus tiempos.</small></div>
+                <div><span>02</span><strong>Consentimiento siempre</strong><small>Los límites se escuchan y se respetan.</small></div>
+                <div><span>03</span><strong>Privacidad bajo tu control</strong><small>Tú eliges qué compartir y con quién.</small></div>
+              </div>
+              <div className="circle-entry-note"><span className="circle-entry-live-dot"></span> Primera etapa gratuita <i>·</i> Comunidad inicial de hasta 500 miembros</div>
+            </div>
+            <section className="circle-surface circle-access-card circle-access-card-v2">
+              <div className="circle-access-card-top"><span className="circle-access-icon"><UserRound size={20}/></span><span className="circle-eyebrow">{authMode === 'register' ? 'TU ESPACIO EMPIEZA AQUÍ' : 'QUÉ BUENO TENERTE DE VUELTA'}</span></div>
+              <h2>{authMode === 'register' ? 'Entra a THE CIRCLE.' : 'Vuelve a tu comunidad.'}</h2>
+              <p>{authMode === 'register' ? 'Crea tu cuenta gratuita. Te tomará solo un momento.' : 'Inicia sesión para continuar donde lo dejaste.'}</p>
               {error && <div className="circle-feedback is-error" role="alert" style={{ margin: '0 0 1rem' }}>{error}</div>}
               {notice && <div className="circle-feedback" role="status" style={{ margin: '0 0 1rem' }}>{notice}</div>}
               <form onSubmit={submitAuth} className="circle-form">
-                {authMode === 'register' && <label>Alias<input autoComplete="nickname" value={newAlias} onChange={e => setNewAlias(e.target.value)} maxLength={40} minLength={2} required placeholder="Cómo te conocerá la comunidad"/></label>}
+                {authMode === 'register' && <label>¿Cómo quieres que te conozcan?<input autoComplete="nickname" value={newAlias} onChange={e => setNewAlias(e.target.value)} maxLength={40} minLength={2} required placeholder="Tu alias en la comunidad"/></label>}
                 <label>Correo electrónico<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required placeholder="tu@correo.com"/></label>
                 <label>Contraseña<input type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={128} required placeholder="Mínimo 10 caracteres"/></label>
-                <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto las normas de privacidad, respeto y consentimiento.</label>
-                <button disabled={busy || !adultConfirmed} className="circle-primary-button">{busy ? 'Un momento…' : authMode === 'register' ? 'Crear cuenta y entrar' : 'Iniciar sesión'} <ArrowRight size={15}/></button>
+                <label className="circle-check-label"><input type="checkbox" checked={adultConfirmed} onChange={e => setAdultConfirmed(e.target.checked)}/> Confirmo que tengo 18 años o más y acepto participar respetando la privacidad, los límites y el consentimiento de otras personas.</label>
+                <button disabled={busy || !adultConfirmed} className="circle-primary-button">{busy ? 'Un momento…' : authMode === 'register' ? 'Crear cuenta gratuita' : 'Iniciar sesión'} <ArrowRight size={15}/></button>
               </form>
-              <p className="circle-muted-note">{authMode === 'register' ? 'Al crear tu cuenta confirmas que tienes 18 años o más. El límite de la primera etapa es de 500 miembros.' : 'Tu cuenta y tus publicaciones permanecen dentro de la comunidad.'}</p>
-              <button type="button" className="circle-text-button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setError(''); setNotice(''); }}>{authMode === 'register' ? '¿Ya tienes una cuenta? Inicia sesión.' : '¿Aún no tienes cuenta? Regístrate.'}</button>
-</section>
+              <p className="circle-muted-note">{authMode === 'register' ? 'Al registrarte confirmas que eres mayor de edad. No necesitas publicar fotos ni completar tu perfil para entrar.' : 'Tus datos de acceso son privados. Nunca compartas tu contraseña.'}</p>
+              <div className="circle-auth-switch">{authMode === 'register' ? '¿Ya tienes una cuenta?' : '¿Todavía no formas parte?'} <button type="button" className="circle-text-button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setError(''); setNotice(''); }}>{authMode === 'register' ? 'Inicia sesión' : 'Crea tu cuenta'}</button></div>
+            </section>
+            <div className="circle-entry-bottom">THE CIRCLE <span>SEXO · PLACER · CONEXIÓN HUMANA</span><span>La libertad de cada persona empieza por respetar la de las demás.</span></div>
           </div>
         ) : (
           <div className="circle-workspace">
