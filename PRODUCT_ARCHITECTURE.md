@@ -317,3 +317,23 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 **Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`, `195affbe493f701bf9d0e1d8dcbbcaea0bb707b2`.
 
 **Límite de verificación:** contratos contrastados con el backend. No se ejecutó build ni prueba real con dos cuentas. Estado: implementación escrita; validación de compilación y recorrido real pendiente.
+
+
+### Paquete de ingeniería 06 — Historias efímeras
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Carril de historias integrado encima del compositor del feed.
+- Creación de historia con texto, imagen o ambos; reutiliza el procesador de imagen y el límite de 1,5 MB.
+- Agrupación visual por autor, acceso a las historias propias y visor con navegación entre historias de la misma persona.
+- Expiración de 24 horas aplicada por el contrato backend existente; el listado omite historias vencidas, ocultas o pertenecientes a cuentas inactivas/bloqueadas.
+- Las imágenes se sirven mediante el endpoint privado autenticado `media`, con `storyId` como vínculo de autorización.
+- Rollback del archivo de imagen si falla la escritura del registro de historia; la interfaz diferencia publicación exitosa de fallo de refresco.
+
+**Archivos:**
+- Nuevo: `src/features/stories/StoriesBar.tsx`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
+
+**Contratos:** `stories` (GET), `story` (POST), `media` (GET con `storyId`).
+
+**Límite de verificación:** contrato contrastado con el backend de la rama. No se ejecutó build, prueba de carga/lectura ni recorrido en navegador; no se creó despliegue y no se modificó `main`.
