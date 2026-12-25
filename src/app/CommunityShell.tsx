@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound, ImagePlus, X, Plus } from 'lucide-react';
+import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Flag, Sparkles, Users, UserRound, ImagePlus, X, Plus } from 'lucide-react';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { MessagingPage } from '../features/messaging/MessagingPage';
@@ -42,6 +42,12 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [reportTarget, setReportTarget] = useState<{ type: 'post' | 'comment'; id: string; parentId?: string } | null>(null);
+  const [reportReason, setReportReason] = useState('acoso');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [reportNotice, setReportNotice] = useState('');
 
   const loadFeed = useCallback(async () => {
     setFeedLoading(true);
@@ -112,6 +118,24 @@ export function CommunityShell({ member, onLogout }: Props) {
     }
   }
 
+  async function submitReport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!reportTarget || reportBusy) return;
+    const reason = [reportReason, reportDetails.trim()].filter(Boolean).join(': ').slice(0, 240);
+    setReportBusy(true); setReportError('');
+    try {
+      await request('report', 'POST', { ...reportTarget, reason });
+      setReportTarget(null);
+      setReportDetails('');
+      setReportNotice('Gracias. Hemos recibido tu denuncia para revisión.');
+      window.setTimeout(() => setReportNotice(''), 6000);
+    } catch (cause) {
+      setReportError(messageOf(cause, 'No se pudo enviar la denuncia. Inténtalo nuevamente.'));
+    } finally {
+      setReportBusy(false);
+    }
+  }
+
   async function react(postId: string) {
     setError('');
     try {
@@ -171,8 +195,8 @@ export function CommunityShell({ member, onLogout }: Props) {
                     <div className="tc-post__meta"><button type="button" className="tc-post__author" onClick={() => openMemberProfile(post.authorId)} aria-label={`Ver perfil de ${post.authorAlias}`}><span className="tc-avatar tc-avatar--small">{post.authorHasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(post.authorId)}`} alt="" loading="lazy" /> : post.authorAlias.slice(0,1).toUpperCase()}</span><span className="tc-post__author-copy"><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></span></button></div>
                     {post.body && <p className="tc-post__body">{post.body}</p>}
                     {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}&postId=${encodeURIComponent(post.id)}`} alt="Imagen compartida por un miembro" loading="lazy" /> }
-                    <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span></div>
-                    {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <p key={commentItem.id}><button type="button" className="tc-inline-profile-link" onClick={() => openMemberProfile(commentItem.authorId)}>{commentItem.authorAlias}</button> {commentItem.body}</p>)}</div>}
+                    <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span>{post.authorId !== currentMember.id && <button type="button" className="tc-report-trigger" onClick={() => { setReportTarget({ type: 'post', id: post.id }); setReportReason('acoso'); setReportDetails(''); setReportError(''); }}><Flag size={15} /> Denunciar</button>}</div>
+                    {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <div className="tc-comment-item" key={commentItem.id}><p><button type="button" className="tc-inline-profile-link" onClick={() => openMemberProfile(commentItem.authorId)}>{commentItem.authorAlias}</button> {commentItem.body}</p>{commentItem.authorId !== currentMember.id && <button type="button" className="tc-report-trigger tc-report-trigger--comment" onClick={() => { setReportTarget({ type: 'comment', id: commentItem.id, parentId: post.id }); setReportReason('acoso'); setReportDetails(''); setReportError(''); }} aria-label={`Denunciar comentario de ${commentItem.authorAlias}`}><Flag size={13} /> Denunciar</button>}</div>)}</div>}
                     <form className="tc-comment-form" onSubmit={event => { event.preventDefault(); void comment(post.id); }}><input aria-label="Escribe un comentario" value={commentDrafts[post.id] || ''} onChange={event => setCommentDrafts(current => ({ ...current, [post.id]: event.target.value }))} minLength={2} maxLength={600} placeholder="Añade una respuesta…" /><button type="submit" disabled={(commentDrafts[post.id] || '').trim().length < 2}><Send size={16} /><span>Responder</span></button></form>
                   </article>
                 ))}
@@ -183,6 +207,31 @@ export function CommunityShell({ member, onLogout }: Props) {
           )}
         </main>
       </div>
+      {reportNotice && <p className="tc-report-confirmation" role="status">{reportNotice}</p>}
+      {reportTarget && <div className="tc-report-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !reportBusy) setReportTarget(null); }}>
+        <section className="tc-report-dialog" role="dialog" aria-modal="true" aria-labelledby="tc-report-title">
+          <button type="button" className="tc-report-close" onClick={() => setReportTarget(null)} disabled={reportBusy} aria-label="Cerrar denuncia"><X size={19} /></button>
+          <span className="tc-eyebrow">CUIDAMOS EL ESPACIO</span>
+          <h2 id="tc-report-title">Denunciar {reportTarget.type === 'post' ? 'publicación' : 'comentario'}</h2>
+          <p>La denuncia es privada. El equipo responsable podrá revisar el contenido y tomar las medidas correspondientes.</p>
+          <form onSubmit={submitReport}>
+            <label htmlFor="tc-report-reason">Motivo</label>
+            <select id="tc-report-reason" value={reportReason} onChange={event => setReportReason(event.target.value)} disabled={reportBusy}>
+              <option value="acoso">Acoso o intimidación</option>
+              <option value="consentimiento">Falta de respeto al consentimiento o los límites</option>
+              <option value="odio">Discriminación o discurso de odio</option>
+              <option value="exposicion">Exposición de datos o imágenes privadas</option>
+              <option value="contenido">Contenido sexual no solicitado o inapropiado</option>
+              <option value="spam">Spam, fraude o suplantación</option>
+              <option value="otro">Otro motivo</option>
+            </select>
+            <label htmlFor="tc-report-details">Detalles adicionales (opcional)</label>
+            <textarea id="tc-report-details" value={reportDetails} onChange={event => setReportDetails(event.target.value)} maxLength={150} rows={3} placeholder="Describe brevemente lo ocurrido…" disabled={reportBusy} />
+            {reportError && <p className="tc-form-error" role="alert">{reportError}</p>}
+            <div className="tc-report-dialog__actions"><button type="button" onClick={() => setReportTarget(null)} disabled={reportBusy}>Cancelar</button><button type="submit" className="tc-primary-button" disabled={reportBusy}>{reportBusy ? 'Enviando…' : 'Enviar denuncia'}</button></div>
+          </form>
+        </section>
+      </div>}
       <nav className="tc-bottom-nav" aria-label="Navegación móvil">
         {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => setSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
       </nav>
