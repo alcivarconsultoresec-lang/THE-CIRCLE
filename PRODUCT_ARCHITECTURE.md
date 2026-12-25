@@ -232,8 +232,8 @@ La separación por carpetas se completará progresivamente al reconstruir cada p
 1. Acceso y contenedor comunitario (paquete 01).
 2. Perfil, avatar y privacidad (implementado en código; pendiente validación de build/navegador).
 3. Publicaciones, medios, comentarios y reacciones como módulo completo (implementación de texto e imagen incorporada; pendiente validación de build/navegador).
-4. Descubrimiento, directorio y perfiles públicos.
-5. Mensajería y controles de contacto/bloqueo.
+4. Descubrimiento, directorio y perfiles públicos (implementación incorporada; pendiente validación de build/navegador).
+5. Mensajería y controles de contacto.
 6. Historias y medios.
 7. Editorial / aprendizaje independiente del foro.
 8. Integración final de navegación, responsive, accesibilidad y PWA.
@@ -276,3 +276,24 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
 
 **Límite de verificación:** el contrato `post` y la autorización de `media` se contrastaron en el código. No se ejecutó build, carga real de imagen, lectura desde navegador ni despliegue. Estado: implementación escrita; validación de compilación e interacción pendiente.
+
+
+### Paquete de ingeniería 04 — Descubrimiento, directorio y perfiles públicos
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Directorio autenticado con búsqueda local por alias, ciudad, biografía e intereses.
+- Tarjetas de miembros con avatar privado cuando existe, ciudad, biografía e intereses compartidos.
+- Vista de perfil público con solo los campos que el backend devuelve como visibles; los deseos y límites ocultos no se reciben desde la API.
+- Acceso a avatares ajenos mediante el endpoint autenticado `avatar&memberId=...`.
+- Bloqueo desde el perfil y vista de cuentas bloqueadas con opción de desbloquear.
+- Actualización del cliente HTTP para admitir parámetros de consulta sin concatenarlos al nombre de acción.
+- Integración del directorio en el destino «Explorar» de la navegación autenticada.
+
+**Contratos reutilizados:** `members`, `member-profile`, `avatar`, `block`, `blocked`, `unblock`.
+
+**Archivos:**
+- Nuevo: `src/features/discovery/DiscoveryPage.tsx`.
+- Modificados: `src/app/api.ts`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+
+**Límite de verificación:** contratos contrastados con `api/community.js`. No se ejecutó build ni pruebas de dos cuentas en navegador. Estado: implementación escrita; validación de compilación y comportamiento real pendiente.
