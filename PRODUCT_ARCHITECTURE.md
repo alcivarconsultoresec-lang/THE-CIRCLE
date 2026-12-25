@@ -425,3 +425,12 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - Tras subir el avatar, el estado compartido del miembro se actualiza localmente y el avatar se refresca con una versión de URL. Si la imagen no puede renderizarse, vuelve a mostrarse la inicial del alias.
 - Los campos de intereses personales y límites conservan sus controles de visibilidad independientes; no se cambió el contrato de privacidad del backend.
 - No se añadió exposición pública nueva ni se modificaron datos persistentes.
+
+
+## Paquete 12 — Identidad navegable desde publicaciones y comentarios
+
+- Los nombres de autor en el feed y en los comentarios se convierten en accesos al perfil público correspondiente.
+- Si la autoría corresponde al miembro autenticado, el acceso abre su propio perfil editable; no se consulta el endpoint público que deliberadamente rechaza perfiles propios.
+- La respuesta del feed incluye indicadores de avatar del autor y de cada comentarista, calculados desde los registros activos. Los archivos siguen sirviéndose por el endpoint privado de avatar, que verifica sesión, estado y bloqueos en ambos sentidos.
+- Desde un perfil abierto desde el feed, el retorno conduce a la conversación original. Si se bloquea a esa persona, se actualiza el feed y se vuelve a Comunidad.
+- El endpoint de feed continúa filtrando publicaciones y comentarios de miembros inactivos o bloqueados. No se exponen campos personales adicionales.
