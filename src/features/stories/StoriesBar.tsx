@@ -75,7 +75,8 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
       setDraft('');
       setImage(null);
       setCreating(false);
-      await loadStories();
+      try { await loadStories(); }
+      catch { setError('Tu historia se publicó, pero no se pudo actualizar la lista.'); }
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo publicar la historia.'));
     } finally { setBusy(false); }
