@@ -43,11 +43,7 @@ export function DiscoveryPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    void loadInitial().finally(() => { if (!active) return; });
-    return () => { active = false; };
-  }, [loadInitial]);
+  useEffect(() => { void loadInitial(); }, [loadInitial]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
