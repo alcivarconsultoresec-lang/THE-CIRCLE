@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ArrowLeft, LoaderCircle, MessageCircle, Search, Send, UserRound, Users } from 'lucide-react';
+import { messageOf, request } from '../../app/api';
+import type { Member } from '../../app/types';
+
+type MessageItem = { id: string; fromId: string; toId: string; body: string; createdAt: string };
+type Thread = { memberId: string; alias: string; messages: MessageItem[] };
+type Contact = Pick<Member, 'id' | 'alias' | 'city' | 'hasAvatar'>;
+type Props = { currentMemberId: string };
+
+export function MessagingPage({ currentMemberId }: Props) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [activeId, setActiveId] = useState('');
+  const [draftContact, setDraftContact] = useState<Contact | null>(null);
+  const [body, setBody] = useState('');
+  const [search, setSearch] = useState('');
+  const [contactMode, setContactMode] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const loadInbox = useCallback(async () => {
+    const result = await request<{ threads: Thread[] }>('inbox');
+    setThreads(result.threads || []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([request<{ threads: Thread[] }>('inbox'), request<{ members: Contact[] }>('members')])
+      .then(([inbox, directory]) => {
+        if (!active) return;
+        setThreads(inbox.threads || []);
+        setContacts(directory.members || []);
+      })
+      .catch(cause => { if (active) setError(messageOf(cause, 'No se pudieron cargar tus conversaciones.')); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const activeThread = useMemo(() => {
+    const existing = threads.find(thread => thread.memberId === activeId);
+    if (existing) return existing;
+    return draftContact && draftContact.id === activeId
+      ? { memberId: draftContact.id, alias: draftContact.alias, messages: [] }
+      : null;
+  }, [threads, activeId, draftContact]);
+
+  const visibleThreads = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('es');
+    return threads.filter(thread => !query || thread.alias.toLocaleLowerCase('es').includes(query));
+  }, [threads, search]);
+
+  const visibleContacts = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('es');
+    return contacts.filter(contact => !query || [contact.alias, contact.city].join(' ').toLocaleLowerCase('es').includes(query));
+  }, [contacts, search]);
+
+  function startConversation(contact: Contact) {
+    setActiveId(contact.id);
+    setDraftContact(contact);
+    setContactMode(false);
+    setSearch('');
+    setError('');
+    setNotice('');
+  }
+
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = body.trim();
+    if (!activeThread || !message || sending) return;
+    setSending(true); setError(''); setNotice('');
+    try {
+      await request('message', 'POST', { toId: activeThread.memberId, body: message });
+      setBody('');
+      await loadInbox();
+      setDraftContact(null);
+      setNotice('Mensaje enviado.');
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudo enviar el mensaje.'));
+    } finally { setSending(false); }
+  }
+
+  function formatTime(value: string) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+  }
+
+  return (
+    <section className="tc-messaging">
+      <div className="tc-messaging__heading"><span className="tc-eyebrow">CONVERSACIONES PRIVADAS</span><h1>Conectar,<br /><em>con respeto.</em></h1><p>Un mensaje es una invitación, no una obligación. Respeta los límites y la decisión de cada persona.</p></div>
+      {error && <p className="tc-form-error" role="alert">{error}</p>}
+      {notice && <p className="tc-success-message" role="status">{notice}</p>}
+      <div className="tc-messaging__workspace">
+        <aside className={activeThread ? 'tc-inbox tc-inbox--compact' : 'tc-inbox'}>
+          <div className="tc-inbox__header"><h2>Mensajes</h2><button type="button" onClick={() => { setContactMode(true); setActiveId(''); setDraftContact(null); setSearch(''); }}><Users size={16} /> Nuevo</button></div>
+          <label className="tc-inbox__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={contactMode ? 'Buscar miembros' : 'Buscar conversación'} /></label>
+          {loading ? <div className="tc-discovery__loading"><LoaderCircle className="tc-spin" /> Cargando…</div> : contactMode ? (
+            <div className="tc-inbox__list">
+              {visibleContacts.map(contact => <button type="button" className="tc-thread-row" key={contact.id} onClick={() => startConversation(contact)}><span className="tc-thread-row__avatar">{contact.hasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(contact.id)}`} alt="" /> : <UserRound size={18} />}</span><span><strong>{contact.alias}</strong><small>{contact.city || 'Miembro de THE CIRCLE'}</small></span></button>)}
+              {visibleContacts.length === 0 && <p className="tc-inbox__empty">No hay miembros que coincidan con tu búsqueda.</p>}
+            </div>
+          ) : (
+            <div className="tc-inbox__list">
+              {visibleThreads.map(thread => <button type="button" className={activeId === thread.memberId ? 'tc-thread-row is-active' : 'tc-thread-row'} key={thread.memberId} onClick={() => { setActiveId(thread.memberId); setDraftContact(null); setNotice(''); }}><span className="tc-thread-row__avatar"><UserRound size={18} /></span><span><strong>{thread.alias}</strong><small>{thread.messages.at(-1)?.body || 'Conversación'}</small></span><time>{thread.messages.at(-1) ? formatTime(thread.messages.at(-1).createdAt) : ''}</time></button>)}
+              {visibleThreads.length === 0 && <p className="tc-inbox__empty">Todavía no tienes conversaciones. Puedes iniciar una desde «Nuevo».</p>}
+            </div>
+          )}
+        </aside>
+        <div className={activeThread ? 'tc-chat tc-chat--active' : 'tc-chat'}>
+          {activeThread ? (
+            <>
+              <header className="tc-chat__header"><button className="tc-chat__back" type="button" onClick={() => { setActiveId(''); setDraftContact(null); }} aria-label="Volver a conversaciones"><ArrowLeft size={18} /></button><span className="tc-thread-row__avatar"><UserRound size={18} /></span><div><strong>{activeThread.alias}</strong><small>Conversación privada</small></div></header>
+              <div className="tc-chat__messages">
+                {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Empieza con respeto.</h3><p>Un saludo sencillo puede abrir una conversación. La otra persona siempre puede decidir si responder.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time></div>)}
+              </div>
+              <form className="tc-chat__composer" onSubmit={sendMessage}><textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1200} rows={2} placeholder="Escribe un mensaje…" /><button type="submit" disabled={sending || !body.trim()} aria-label="Enviar mensaje">{sending ? <LoaderCircle className="tc-spin" size={18} /> : <Send size={18} />}</button></form>
+            </>
+          ) : <div className="tc-chat__empty tc-chat__empty--welcome"><MessageCircle size={30} /><h3>Tu espacio de conversación.</h3><p>Elige una conversación o inicia una nueva con alguien del directorio.</p></div>}
+        </div>
+      </div>
+      <p className="tc-messaging__privacy"><span>Privacidad y límites</span> Las cuentas bloqueadas no pueden intercambiar mensajes. No compartas datos personales o de contacto sin confianza y consentimiento.</p>
+    </section>
+  );
+}
