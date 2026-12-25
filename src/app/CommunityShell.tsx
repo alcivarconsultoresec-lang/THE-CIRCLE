@@ -6,6 +6,7 @@ import { MessagingPage } from '../features/messaging/MessagingPage';
 import { StoriesBar } from '../features/stories/StoriesBar';
 import { EditorialPage } from '../features/editorial/EditorialPage';
 import { ConnectionPage } from '../features/connections/ConnectionPage';
+import { InstallAppButton } from '../features/pwa/InstallAppButton';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
@@ -22,6 +23,7 @@ const sections = [
 export function CommunityShell({ member, onLogout }: Props) {
   const [section, setSection] = useState('comunidad');
   const [feedFilter, setFeedFilter] = useState('todas');
+  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); setSection(next); };
   const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState('');
@@ -113,13 +115,13 @@ export function CommunityShell({ member, onLogout }: Props) {
     <div className="tc-community">
       <header className="tc-topbar">
         <a className="tc-brand tc-brand--compact" href="/miembros/comunidad"><img src="/assets/brand/lockup-principal.webp" alt="THE CIRCLE" /></a>
-        <div className="tc-topbar__right"><button className="tc-profile-shortcut" type="button" onClick={() => setSection('perfil')}><span className="tc-profile-shortcut__avatar">{currentMember.hasAvatar ? <img src="/api/community?action=avatar" alt="" /> : currentMember.alias.slice(0,1).toUpperCase() || <UserRound size={17} />}</span><span>Mi perfil</span></button><span className="tc-member-greeting">Hola, {currentMember.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
+        <div className="tc-topbar__right"><InstallAppButton /><button className="tc-profile-shortcut" type="button" onClick={() => openSection('perfil')} aria-label="Abrir mi perfil"><span className="tc-profile-shortcut__avatar">{currentMember.hasAvatar ? <img src="/api/community?action=avatar" alt="" /> : currentMember.alias.slice(0,1).toUpperCase() || <UserRound size={17} />}</span><span>Mi perfil</span></button><span className="tc-member-greeting">Hola, {currentMember.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
       </header>
       <div className="tc-layout">
         <aside className="tc-sidebar">
           <div className="tc-sidebar__welcome"><span className="tc-eyebrow">TU COMUNIDAD</span><h2>Un espacio<br /><em>compartido.</em></h2><p>Curiosidad, libertad y conexión con respeto.</p></div>
           <nav aria-label="Navegación principal" className="tc-side-nav">
-            {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => setSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
+            {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => openSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
           </nav>
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
@@ -135,7 +137,7 @@ export function CommunityShell({ member, onLogout }: Props) {
                 <div className="tc-composer__bottom">
                   <div className="tc-composer__tools">
                     <label className="tc-image-picker"><ImagePlus size={17} /><span>{preparingImage ? 'Preparando…' : 'Añadir imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparingImage || busy} /></label>
-                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option></select>
+                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option><option value="experiencias">Experiencias</option><option value="fantasias">Fantasías</option><option value="fetichismos">Fetichismos</option><option value="bdsm">BDSM</option><option value="swinging">Swinging</option><option value="nudismo">Nudismo</option></select>
                   </div>
                   <button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparingImage || (!draft.trim() && !selectedImage)}><Send size={16} /> {busy ? 'Publicando…' : 'Publicar'}</button>
                 </div>
