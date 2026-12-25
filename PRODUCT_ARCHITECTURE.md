@@ -463,3 +463,10 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 **Verificación:** se comprobó estáticamente que las cuatro rutas de imagen existen en el árbol del repositorio y que cada artículo declara su recurso. No se ejecutó build ni recorrido de navegador. Estado: cambios escritos; validación de ejecución pendiente.
 
 - Se hizo explícito en el texto de acceso que THE CIRCLE trata sobre deseo, placer, curiosidad y vínculos entre personas adultas; los perfiles sin ciudad ya no aparecen etiquetados automáticamente como Santiago.
+
+
+### Integración visual adicional de la experiencia comunitaria — 25-12-2026
+
+- El directorio temático de Conectar ahora utiliza imágenes reales del repositorio para distinguir visualmente sus categorías, con recorte adaptable y carga diferida. Se reutilizan recursos de `public/assets/editorial` y `public/assets/subgroups`; no se introducen imágenes externas.
+- El perfil propio deja de presentar `Santiago · THE CIRCLE` como ubicación predeterminada. Si la persona no indicó ciudad, se muestra `Ubicación no compartida`, en coherencia con el criterio aplicado al directorio y a los perfiles públicos.
+- Verificación realizada: inspección estática de los cambios y comprobación de rutas de imágenes contra el inventario del árbol Git. No equivale a compilación ni a prueba visual en navegador.
