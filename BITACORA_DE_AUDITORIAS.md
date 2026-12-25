@@ -364,3 +364,164 @@ Continuar sobre el mismo commit de referencia, sin crear ramas ni modificar cód
 
 **Criterio de cierre:** ningún módulo se marca como auditado por el mero hecho de haber localizado su archivo. Debe existir evidencia de su implementación y, cuando corresponda, prueba en ejecución.
 
+
+
+---
+
+## Registro 003 — Inventario del frontend, sistema visual, PWA y recursos
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama / commit:** `ux/package-01-entry` / `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- **Método:** lectura de todos los archivos de entrada del frontend, archivo principal de página, estilos globales y de secciones, manifiesto, service worker, panel administrativo estático y árbol Git recursivo.
+- **Tipo:** inventario de microcomponentes / arquitectura frontend / recursos / revisión estática.
+- **Cambios de producto:** ninguno.
+
+### 1. Inventario de código
+
+El árbol recuperado contiene 64 archivos en total, de los cuales 7 están bajo `src/`:
+
+| Archivo | Tamaño aproximado | Responsabilidad |
+|---|---:|---|
+| `src/main.tsx` | 467 B | Entrada React, CSS global y registro de service worker |
+| `src/App.tsx` | 1.1 KB | Router, carga lazy de página, MotionConfig y Lenis |
+| `src/components/LenisProvider.tsx` | 1.3 KB | Scroll suave, hash y preferencia de movimiento reducido |
+| `src/pages/MembersPage.tsx` | 56.8 KB | Experiencia de acceso y aplicación social completa |
+| `src/styles/tokens.css` | 2.2 KB | Paleta, tipografía, escala, espaciado y capas |
+| `src/styles/global.css` | 5.2 KB | Reset, tipografía base, botones y accesibilidad base |
+| `src/styles/sections.css` | 88.5 KB | Estilos de landing heredados y aplicación comunitaria |
+
+**Observación de arquitectura:** la experiencia social se concentra en un solo componente de aproximadamente 498 líneas y 56.8 KB. El archivo contiene estado, llamadas a API, formularios, lógica de imagen, directorio, feed, mensajes, perfil y composición de vistas. Esto hace más difícil probar microcomponentes, aislar errores y modificar una sección sin efectos colaterales. Es deuda de mantenibilidad; no es por sí sola una falla funcional.
+
+### 2. Enrutamiento y navegación
+
+Rutas principales identificadas:
+
+- `/` y `/miembros/*` montan el mismo componente `MembersPage`.
+- Las secciones se determinan leyendo el último segmento de la ruta.
+- Se reconocen: `comunidad`, `explorar`, `aprender`, `partners`, `conectar`, `mensajes`, `perfil` y `descubrir`.
+- Los perfiles públicos usan `/miembros/persona/:id`.
+- Las rutas desconocidas redirigen a `/` desde el router, mientras que segmentos desconocidos dentro de `/miembros/*` muestran un estado de no disponibilidad.
+
+**Hallazgo UX-MOB-01 — Navegación móvil con cinco destinos en cuatro columnas.** El marcado de `circle-mobile-nav` contiene cinco botones (Aprender, Comunidad, Explorar, Conectar y Mensajes), pero la regla CSS principal declara `grid-template-columns: repeat(4,1fr)`. El quinto elemento puede pasar a una segunda fila dentro de una barra fija. Se debe corregir el diseño o priorizar cuatro destinos y ofrecer el quinto por otra vía. Severidad preliminar: alta para usabilidad móvil. No se modificó CSS.
+
+**Hallazgo UX-NAV-02 — Menú de escritorio y navegación móvil no son equivalentes.** La interfaz ofrece un conjunto de destinos distinto en la barra móvil. Se requiere verificar consistencia, visibilidad de estado activo y acceso a Perfil/Partners en móvil. Pendiente de prueba visual.
+
+### 3. Inventario de microcomponentes y acciones detectadas
+
+El componente principal contiene, al menos, los siguientes bloques funcionales:
+
+| Bloque | Elementos y estados observados | Acciones / dependencias |
+|---|---|---|
+| Acceso | Registro/login, confirmación +18, errores y avisos | `me`, `register`, `login` |
+| Navegación de aplicación | Sidebar, cabecera móvil, navegación inferior | React Router |
+| Historias | Composer, archivo de imagen, lista y estado vacío | `stories`, `story`, `media` |
+| Composer de publicación | Categoría, texto, imagen, contador y botón | `post`, `media`, `feed` |
+| Feed | Tarjetas, autor, categoría, contenido, imagen, reacciones y comentarios | `feed`, `react`, `comment`, `report` |
+| Directorio | Tarjetas de persona, intereses, avatar y acciones | `members`, `block`, `unblock` |
+| Perfil público | Datos visibles, mensaje y bloqueo | `member-profile`, `message`, `block` |
+| Perfil propio | Alias, bio, ciudad, intereses, deseos, límites y visibilidad | `profile`, `avatar`, `blocked`, `delete-account` |
+| Mensajes | Selector de destinatario, editor y threads | `inbox`, `message` |
+| Aprender | Cuatro artículos educativos estáticos | Navegación interna |
+| Explorar | Tarjetas de categorías y contador de publicaciones | Filtro del feed |
+| Partners | Formulario y estado de envío | `partner-inquiry` |
+| Estados transversales | Loading, busy, error, notice, empty states | Estado React y respuestas API |
+
+Conteos aproximados obtenidos por análisis estático del archivo: 47 referencias a hooks, 89 atributos de eventos, 8 formularios, 58 botones, 13 etiquetas `img`, 23 etiquetas `label`, 42 encabezados y 10 secciones semánticas. Son conteos de marcado/código, no una evaluación de accesibilidad ni de interacción efectiva.
+
+### 4. Sistema visual y CSS
+
+- `tokens.css` define marfil, carbón, coral, terracota y cobalto; escalas tipográficas fluidas; espaciado y capas.
+- `global.css` define reset, tipografía base, foco visible y movimiento reducido.
+- `sections.css` contiene 2.598 líneas y 49 bloques `@media` detectados.
+- El archivo de secciones contiene una gran cantidad de selectores de landing editorial (hero, universe, interests, community mosaic, culture, join, article, etc.) que no aparecen en el JSX de la aplicación social auditada.
+
+**Hallazgo CSS-01 — Hoja de estilos monolítica con estilos heredados.** El archivo combina estilos de la landing anterior y de la aplicación comunitaria. Esto dificulta conocer qué reglas afectan cada pantalla, detectar overrides y controlar regresiones responsive. Recomendar separar estilos por sistema/base y por área funcional después de cerrar la auditoría visual.
+
+**Hallazgo CSS-02 — Posibles reglas duplicadas/sobrescritas.** Se observan múltiples bloques responsive para `circle-mobile-nav`, `circle-mobile-header` y otras clases en diferentes zonas del archivo. No se declara que sean defectuosos sin computar la cascada completa, pero requieren consolidación y prueba por breakpoint.
+
+**Hallazgo CSS-03 — Clases no conciliadas.** El análisis de coincidencia simple JSX/CSS no encontró selectores directos para `circle-discovery-composer`, `circle-topic-image-grid` y `topic-orb--rose`. Como el parser de clases no resuelve todos los selectores compuestos ni clases dinámicas, quedan como candidatos de inspección manual, no como prueba definitiva de estilos ausentes.
+
+### 5. Recursos gráficos y empaquetado público
+
+El árbol registra 40 recursos bajo `public/assets/` en cinco grupos: marca, icono de aplicación, editorial, originales y subgrupos. Se identificaron:
+
+- 7 recursos de marca/iconografía;
+- 18 imágenes editoriales;
+- 7 archivos originales de trabajo;
+- 5 imágenes de subgrupos;
+- 1 icono SVG de aplicación.
+
+Los recursos de `public/assets/originales/` incluyen variantes con nombres de trabajo y archivos de hasta aproximadamente 550 KB. Como todo lo que permanece bajo `public/` es potencialmente servible por URL, los originales de proceso no deberían publicarse sin una razón de producto explícita.
+
+**Hallazgo ASSET-01 — Recursos originales de trabajo en directorio público.** Se debe revisar si estos siete archivos son necesarios para la experiencia final. Los originales de diseño no deben confundirse con recursos finales. No se eliminaron archivos.
+
+**Hallazgo ASSET-02 — Desacople entre inventario gráfico y página social actual.** El componente `MembersPage` referencia directamente muy pocos recursos de `/assets/`; gran parte de la biblioteca editorial/subgrupos parece pertenecer a la landing anterior o estar sin integrar en esta experiencia. El análisis de referencias directas no detecta referencias construidas dinámicamente o desde CSS, por lo que el inventario de uso requiere rastrear también estilos y HTML.
+
+### 6. PWA y caché
+
+**Manifest:**
+- Nombre THE CIRCLE, modo standalone y orientación portrait.
+- Un único icono SVG con `sizes: any` y `purpose: any maskable`.
+- `start_url` y `scope` en raíz.
+
+**Service worker:**
+- Se registra solo en producción.
+- Cachea raíz y manifiesto en instalación.
+- Usa una caché llamada `the-circle-shell-v1`.
+- Intercepta navegación con red primero y fallback a `/`.
+- Para JS/CSS/SVG/PNG/fuentes usa caché primero.
+- Excluye solicitudes `/api/`.
+
+**Hallazgo PWA-01 — Estrategia cache-first sin versionado de recursos.** El nombre de caché permanece fijo y los recursos estáticos encontrados en caché se sirven antes de consultar la red. El service worker no muestra una estrategia explícita para revalidar o sustituir esos recursos ya almacenados. Esto puede mantener JS/CSS antiguos después de una publicación, provocando una experiencia desfasada o incoherente. Severidad preliminar: alta por riesgo de versiones obsoletas. Requiere prueba en navegador y política de actualización.
+
+**Hallazgo PWA-02 — Iconografía PWA incompleta para compatibilidad amplia.** El manifiesto declara únicamente un SVG con `sizes:any` y propósito `any maskable`; conviene comprobar instalación real en Android/iOS y agregar tamaños raster adecuados si hace falta.
+
+### 7. Panel administrativo heredado
+
+Se inspeccionó `public/community-admin.html`:
+
+- El archivo se sirve como recurso estático si se despliega dentro de `public/`.
+- La UI ofrece cargar denuncias y miembros, suspender/reactivar cuentas y ocultar contenido.
+- Busca `#message`, pero no existe un elemento con ese ID en el documento.
+- No presenta un campo para introducir clave administrativa.
+- Permite enviar una clave mediante `ownerLink` en query string.
+- El enlace «Volver al centro de administración» apunta a `/admin.html`, cuya existencia no está confirmada en el árbol inspeccionado.
+
+**Hallazgo OPS-ADMIN-01 — Panel heredado con referencias DOM inexistentes y navegación no verificada.** Las operaciones que intentan escribir el resultado en `message.textContent` no tienen un nodo de destino. El panel no ofrece ingreso manual de clave y depende de un enlace de propietario en la URL. No se probó el endpoint administrativo ni se declaró exposición de datos; sí se confirma que la interfaz necesita saneamiento o retiro controlado.
+
+### 8. Documentación y coherencia de gobierno
+
+El `README.md` de esta rama todavía dice que el proyecto usa una única rama de trabajo `main`, mientras que `PRODUCT_ARCHITECTURE.md` define la rama de trabajo `ux/package-01-entry` y una política de auditoría distinta.
+
+**Hallazgo DOC-02 — Documentación contradictoria.** El README puede inducir a nuevos agentes/desarrolladores a operar en la rama equivocada. Se debe corregir cuando se cierre la política de ramas, no mediante cambios improvisados durante la auditoría.
+
+### 9. Registro de hallazgos acumulados
+
+| ID | Hallazgo | Severidad preliminar | Estado |
+|---|---|---|---|
+| UX-MOB-01 | Cinco destinos móviles con grid de cuatro columnas | Alta | Abierto |
+| UX-NAV-02 | Diferencias entre navegación desktop y mobile | Media | Pendiente visual |
+| CSS-01 | Hoja CSS monolítica con estilos heredados | Media | Abierto |
+| CSS-02 | Bloques responsive repetidos | Media | Pendiente cascada |
+| CSS-03 | Tres clases no conciliadas por análisis simple | Baja | Por confirmar |
+| ASSET-01 | Originales de diseño bajo directorio público | Media | Abierto |
+| ASSET-02 | Biblioteca editorial poco referenciada por MembersPage | Media | Pendiente rastreo completo |
+| PWA-01 | Caché estática cache-first sin política clara de revalidación | Alta | Abierto |
+| PWA-02 | Un único icono SVG en manifest | Baja/media | Pendiente prueba de instalación |
+| OPS-ADMIN-01 | Panel heredado con referencias DOM ausentes y ruta de retorno dudosa | Alta | Abierto |
+| DOC-02 | README contradice la rama/política documentada | Media | Abierto |
+
+### 10. Próximo paquete de auditoría
+
+Continuar con la inspección profunda de la lógica de `MembersPage.tsx` y su correspondencia con `api/community.js`:
+
+1. Matriz de cada botón/formulario → handler → acción API → respuesta → estado visual.
+2. Revisar carga inicial, estados de error, vacíos, busy y avisos.
+3. Revisar perfil, subida de avatar, compresión, persistencia y reemplazo.
+4. Revisar composer, carga de medios, publicación, reacciones, comentarios y denuncias.
+5. Revisar directorio, perfil público, bloqueo y desbloqueo.
+6. Revisar mensajería, historias, partners y eliminación de cuenta.
+7. Identificar controles sin acción, rutas inaccesibles, estados sin feedback y errores de UX.
+8. Mantener toda la inspección en el mismo commit, sin modificar la aplicación.
+
+**Criterio de cierre:** cada microcomponente debe tener archivo, propósito, estado, handler, dependencia, feedback de éxito/error, riesgo y evidencia. Un componente no se marca como verificado solo por estar presente en el JSX.
