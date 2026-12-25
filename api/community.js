@@ -532,13 +532,18 @@ export default async function handler(req, res) {
         list({ prefix: 'community/stories/', limit: 500 }),
         list({ prefix: 'community/members/', limit: 500 })
       ]);
-      const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
+      const memberRecords = await Promise.all(memberBlobs.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }));
+      const allMembers = memberRecords.filter(Boolean);
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const activeIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
-      const stories = (await Promise.all(found.blobs.map(async blob => ({ value: await readBlob(blob) }))))
-        .map(({value}) => value)
-        .filter(value => value.expiresAt > Date.now() && value.status === 'active' && !value.hidden && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
+      const storyRecords = await Promise.all(found.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }));
+      const stories = storyRecords
+        .filter(value => value && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now() && value.status === 'active' && !value.hidden && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
         .map(value => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
       stories.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { stories });
