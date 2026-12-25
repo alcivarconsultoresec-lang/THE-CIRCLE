@@ -67,8 +67,12 @@ export function CommunityShell({ member, onLogout }: Props) {
       await request('post', 'POST', { category, body: draft.trim(), mime: selectedImage?.mime, data: selectedImage?.data });
       setDraft('');
       setSelectedImage(null);
-      await loadFeed();
       setNotice('Tu publicación ya forma parte de la conversación.');
+      try {
+        await loadFeed();
+      } catch {
+        setError('Tu publicación se guardó, pero no se pudo actualizar el feed. Puedes reintentar la carga.');
+      }
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo publicar.'));
     } finally { setBusy(false); }
@@ -94,7 +98,8 @@ export function CommunityShell({ member, onLogout }: Props) {
     try {
       await request('comment', 'POST', { postId, body });
       setCommentDrafts(current => ({ ...current, [postId]: '' }));
-      await loadFeed();
+      try { await loadFeed(); }
+      catch { setError('Tu comentario se publicó, pero no se pudo actualizar el feed.'); }
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo publicar el comentario.'));
     }
@@ -102,8 +107,11 @@ export function CommunityShell({ member, onLogout }: Props) {
 
   async function react(postId: string) {
     setError('');
-    try { await request('react', 'POST', { postId }); await loadFeed(); }
-    catch (cause) { setError(messageOf(cause, 'No se pudo actualizar la reacción.')); }
+    try {
+      await request('react', 'POST', { postId });
+      try { await loadFeed(); }
+      catch { setError('La reacción se guardó, pero no se pudo actualizar el feed.'); }
+    } catch (cause) { setError(messageOf(cause, 'No se pudo actualizar la reacción.')); }
   }
 
   async function logout() {
