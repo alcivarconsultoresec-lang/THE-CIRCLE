@@ -1123,8 +1123,8 @@ Se mantienen estas restricciones:
 - **Archivos modificados:** `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
 - **Experiencia incorporada:** bandeja, búsqueda de conversaciones, selección de miembro desde el directorio, hilo privado y envío de mensajes de texto.
 - **Contratos reutilizados:** `inbox`, `members), `message`.
-- **Corrección de privacidad backend:** `inbox` ahora omite los hilos si el interlocutor bloqueó al miembro actual, además de respetar los bloqueos realizados por el propio miembro y los estados de cuenta no activa.
+- **Corrección de privacidad backend:** `inbox` ahora omite los hilos si el interlocutor bloqueó al miembro actual, además de respetar los bloqueos realizados por el propio miembro y los estados de cuenta no activa. La consulta de contrapartes usa una sola lectura del índice de miembros, no una búsqueda individual por cada hilo.
 - **Límites:** no hay adjuntos, llamadas, notificaciones push ni indicador de lectura en este paquete. No se han añadido datos de contacto externo.
-- **Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`.
+- **Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`, `195affbe493f701bf9d0e1d8dcbbcaea0bb707b2`.
 - **Comportamiento de confirmación:** la interfaz confirma el envío tras respuesta satisfactoria de `message`; si falla la recarga de bandeja posterior, informa que el mensaje sí fue enviado y que solo falló la actualización.
 - **Estado:** implementación escrita e integrada en la navegación «Mensajes». No se ejecutó build ni prueba real con dos cuentas; no se declara validado en navegador.
