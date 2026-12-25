@@ -543,7 +543,7 @@
 /* Safety controls across profiles, stories and private conversations. */
 .tc-safety-report{display:inline-flex;align-items:center;min-width:0}
 .tc-safety-report .tc-report-confirmation{white-space:normal}
-.tc-story-viewer__controls{display:flex;align-items:center;gap:12px}
+.tc-story-viewer__top>.tc-story-viewer__controls{display:flex;align-items:center;gap:12px}.tc-story-viewer__controls>.tc-safety-report .tc-report-trigger{color:#f0e3d6}.tc-story-viewer__controls>button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#39312c;color:white}
 .tc-story-viewer__controls>.tc-safety-report{margin-left:auto}
 .tc-chat__messages .tc-message .tc-safety-report{display:flex;justify-content:flex-end;margin-top:5px}
 .tc-chat__messages .tc-message .tc-report-trigger{margin:0;font-size:.65rem}
