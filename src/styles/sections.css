@@ -2459,3 +2459,41 @@
 @media(max-width:860px){.circle-education-grid{grid-template-columns:1fr}.circle-partner-strip{align-items:flex-start;flex-direction:column}.circle-discovery-art{width:30%;min-width:150px}}
 @media(max-width:720px){.circle-discovery-art{width:100%;min-width:0;min-height:150px;max-height:170px;margin-top:18px}.circle-3d-orb{width:132px}.circle-topic-visual{height:76px}.circle-education-grid{grid-template-columns:1fr}.circle-partner-strip{padding:22px 19px}.circle-partner-strip .circle-light-button{width:100%;justify-content:center}.circle-learning-list article{padding:19px}.circle-partner-form{padding:19px}}
 @media(prefers-reduced-motion:reduce){.circle-3d-orb,.circle-3d-orb::before,.circle-topic-visual::before,.circle-topic-visual i{animation:none!important}}
+
+
+/* Community-first UX: the feed is the member home, not the decorative discovery screen. */
+.circle-main-nav button.is-current,
+.circle-mobile-nav button.is-current{color:#f0a0b7}
+.circle-post-list{display:grid;gap:14px}
+.circle-post-card{border:1px solid rgba(255,255,255,.09);background:#1b1720}
+.circle-post-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.circle-post-meta strong{color:#fff}
+.circle-post-meta span{color:#a99cac;font-size:11px}
+.circle-post-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.circle-post-actions button{min-height:36px;padding:6px 9px;border-radius:9px}
+.circle-post-actions button:hover{background:rgba(255,255,255,.07)}
+.circle-comment-compose{display:flex;gap:8px}
+.circle-comment-compose input{min-width:0;flex:1}
+.circle-section>.circle-composer{margin-bottom:18px}
+.circle-section>.circle-filter-row{margin:14px 0 18px}
+.circle-discovery-art,.circle-3d-orb,.circle-topic-visual{display:none!important}
+@media(max-width:720px){
+ .circle-mobile-nav{padding-top:8px;min-height:62px}
+ .circle-mobile-nav button{min-width:0;gap:4px}
+ .circle-mobile-nav button span{white-space:nowrap}
+ .circle-main-panel{padding-bottom:20px}
+ .circle-post-card{padding:16px}
+ .circle-post-image{max-height:420px}
+ .circle-comment-compose input{font-size:13px}
+}
+
+
+/* Public member profiles and author navigation */
+.circle-author-link{display:inline-flex;align-items:center;padding:0;border:0;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.circle-author-link:hover{color:#f0a0b7;text-decoration:underline;text-underline-offset:3px}
+.circle-author-link:focus-visible{outline:2px solid #f0a0b7;outline-offset:4px;border-radius:4px}
+.circle-public-profile{align-items:flex-start;padding:clamp(20px,4vw,34px)}
+.circle-public-profile .circle-person-avatar{width:104px;height:104px;flex:0 0 104px}
+.circle-public-profile .circle-person-info h2{margin:0 0 8px;color:#fff;font:400 clamp(26px,4vw,36px) var(--font-display)}
+.circle-public-profile .circle-person-info>p{line-height:1.75}
+@media(max-width:720px){.circle-public-profile{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px}.circle-public-profile .circle-person-avatar{width:72px;height:72px}.circle-public-profile .circle-person-actions{grid-column:1/-1;width:100%}.circle-public-profile .circle-person-actions button{flex:1}}
