@@ -39,6 +39,21 @@ async function write(path, value) {
 async function writeOnce(path, value) {
   return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
 }
+async function purgeExpiredStories() {
+  const found = await list({ prefix: 'community/stories/', limit: 500 });
+  const expired = (await Promise.all(found.blobs.map(async blob => ({ blob, value: await readBlob(blob) }))))
+    .filter(item => !item.value.expiresAt || item.value.expiresAt <= Date.now());
+  for (const item of expired) {
+    await del(item.blob.url).catch(() => {});
+    if (item.value.mediaId) {
+      const media = await list({ prefix: 'community/media/' + item.value.mediaId, limit: 1 });
+      for (const blob of media.blobs) {
+        if (blob.pathname === 'community/media/' + item.value.mediaId) await del(blob.url).catch(() => {});
+      }
+    }
+  }
+  return expired.length;
+}
 function normalizedEmail(value) {
   return cleanText(value, 254).toLowerCase();
 }
@@ -415,10 +430,17 @@ export default async function handler(req, res) {
       if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const path = 'community/avatars/' + member.id + '.' + ext;
+      const previousPath = member.avatarPath;
       await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
       member.avatarPath = path;
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
+      if (previousPath && previousPath !== path) {
+        const previous = await list({ prefix: previousPath, limit: 1 });
+        for (const blob of previous.blobs) {
+          if (blob.pathname === previousPath) await del(blob.url).catch(() => {});
+        }
+      }
       return json(res, 200, { ok: true });
     }
 
@@ -519,6 +541,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'story' && req.method === 'POST') {
+      await purgeExpiredStories();
       const body = cleanText(req.body?.body, 420);
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
