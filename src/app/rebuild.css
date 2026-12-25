@@ -442,3 +442,12 @@
 @media(min-width:681px) {
   .tc-bottom-nav { display:none !important; }
 }
+
+
+/* Paquete 10: recuperación visible sin ocultar módulos que sí cargaron */
+.tc-recovery{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.tc-recovery .tc-form-error{flex:1;min-width:220px}
+.tc-recovery>button,.tc-feed-state{padding:10px 13px;border:1px solid #d8c8b8;border-radius:4px;background:#fffdf8;color:#754a3c;font:inherit;font-size:.82rem}
+.tc-recovery>button:disabled{opacity:.55;cursor:wait}
+.tc-feed-state{padding:24px;color:#786d62;border-style:dashed}
+@media(max-width:600px){.tc-recovery{align-items:stretch;flex-direction:column}.tc-recovery>button{min-height:44px}}
