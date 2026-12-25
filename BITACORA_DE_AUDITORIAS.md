@@ -1156,3 +1156,17 @@ Se mantienen estas restricciones:
 - **Diseño responsive:** portada, tarjetas y lectura adaptadas a pantallas estrechas.
 - **Alcance real:** contenido editorial estático versionado en el repositorio. No existe todavía CMS, panel de edición, API editorial, comentarios editoriales ni publicación dinámica; no se simula ninguna de esas capacidades.
 - **Estado:** código incorporado en la rama de trabajo. No se ejecutó build ni recorrido en navegador; no se desplegó ni se fusionó a `main`.
+
+
+### 2026-12-25 — Paquete de ingeniería 08: Conectar y conversaciones temáticas
+
+- Rama: `ux/package-01-entry`.
+- Implementación: índice de 11 categorías temáticas conectado al feed existente.
+- Nuevo componente: `src/features/connections/ConnectionPage.tsx`.
+- Integración: `src/app/CommunityShell.tsx`; estilos: `src/app/rebuild.css`.
+- Los contadores y extractos se derivan de publicaciones reales devueltas por `feed`; los temas sin publicaciones se presentan vacíos y permiten iniciar la primera conversación.
+- Seleccionar un tema filtra el feed y preselecciona la categoría correspondiente en el compositor.
+- No se añadieron salas privadas, membresías de grupos ni chats simulados. No se modificó el backend ni datos persistentes.
+- Pruebas ejecutadas: lectura de contratos y escritura/lectura de archivos en la rama. No se ejecutó build ni navegador.
+- Preview: no generado. Producción/main: sin cambios.
+- Estado: implementación escrita; pendiente validación de compilación y experiencia real.
