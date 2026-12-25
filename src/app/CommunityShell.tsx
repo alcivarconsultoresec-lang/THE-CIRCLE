@@ -4,6 +4,7 @@ import { ProfilePage } from '../features/profile/ProfilePage';
 import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { MessagingPage } from '../features/messaging/MessagingPage';
 import { StoriesBar } from '../features/stories/StoriesBar';
+import { EditorialPage } from '../features/editorial/EditorialPage';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
@@ -12,7 +13,7 @@ type Props = { member: Member; onLogout: () => void };
 const sections = [
   { id: 'comunidad', label: 'Comunidad', icon: Home },
   { id: 'explorar', label: 'Explorar', icon: Compass },
-  { id: 'aprender', label: 'Aprender', icon: Sparkles },
+  { id: 'aprender', label: 'Editorial', icon: Sparkles },
   { id: 'conectar', label: 'Conectar', icon: Users },
   { id: 'mensajes', label: 'Mensajes', icon: MessageCircle }
 ];
@@ -121,7 +122,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
