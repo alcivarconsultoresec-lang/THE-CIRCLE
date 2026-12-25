@@ -1099,7 +1099,7 @@ Se mantienen estas restricciones:
 - **Comportamiento incorporado:** texto opcional; imagen opcional; permite imagen sola; previsualización y eliminación del adjunto; compresión antes de enviar; límite final de 1,5 MB; JPG/PNG/WebP; consulta de medio con `mediaId` y `postId`.
 - **Protección de almacenamiento:** el handler valida el contenido antes de persistir la imagen y elimina el objeto recién creado si no logra escribir el registro de publicación.
 - **Privacidad:** se mantiene el almacenamiento privado y la autorización autenticada del endpoint `media`; no se generan enlaces públicos.
-- **Commit de cierre del registro:** pendiente de los cambios documentales siguientes.
+- **Commits de implementación:** `9c79488e4f7a0e479bec36456b0a1c6469bf6126`, `47a8c681c9f774727e6475c3c2a91530162bd41a`, `971f874be81a9242939deca87572edc244a80fd7`, `cf6bc45498ed64aeedca1e7c2dd44eb5d6ce4b34`, `2dab3e4b16bb6b6066401dd404a6c532eb8201da`.
 - **Estado:** código incorporado en la rama. No se ejecutó build, prueba real de subida/lectura ni despliegue. No se certifica como validado en navegador.
 
 
@@ -1109,9 +1109,10 @@ Se mantienen estas restricciones:
 - **Componente nuevo:** `src/features/discovery/DiscoveryPage.tsx`.
 - **Archivos modificados:** `src/app/api.ts`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
 - **Experiencia incorporada:** directorio con búsqueda por alias, ciudad, biografía e intereses; tarjetas de miembros; perfil público; vista de cuentas bloqueadas y acción de desbloqueo.
-- **Privacidad:** el perfil público representa únicamente los campos que entrega `member-profile); los campos personales no visibles se filtran en el backend. Los avatares se sirven por endpoint autenticado.
+- **Privacidad:** el perfil público representa únicamente los campos que entrega `member-profile`; los campos personales no visibles se filtran en el backend. Los avatares se sirven por endpoint autenticado.
 - **Bloqueo:** se reutilizan `block`, `blocked` y `unblock`; el backend existente aplica exclusión de perfiles y contenido entre cuentas bloqueadas.
 - **Cliente HTTP:** `src/app/api.ts` ahora admite parámetros de consulta mediante `URLSearchParams`, manteniendo el nombre de acción separado.
+- **Commits de implementación:** `4d06014321f7e78496eb2dc61b80eafaf4f85280`, `8442b01fc1421d2347cd2b98d3ac8ba32cc306c7`, `87f30f806079be0a6e32283b92839822e35240b2`, `ef6e33fbd6fbcddf7d0d274574485138013f301f`, `bccb17725bbced66f91ce9e9c9cf787429600ffd`.
 - **Estado:** implementación escrita e integrada en la navegación «Explorar». No se ejecutó build ni recorrido real con dos cuentas; no se declara validado en navegador.
 
 
@@ -1124,4 +1125,6 @@ Se mantienen estas restricciones:
 - **Contratos reutilizados:** `inbox`, `members), `message`.
 - **Corrección de privacidad backend:** `inbox` ahora omite los hilos si el interlocutor bloqueó al miembro actual, además de respetar los bloqueos realizados por el propio miembro y los estados de cuenta no activa.
 - **Límites:** no hay adjuntos, llamadas, notificaciones push ni indicador de lectura en este paquete. No se han añadido datos de contacto externo.
+- **Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`.
+- **Comportamiento de confirmación:** la interfaz confirma el envío tras respuesta satisfactoria de `message`; si falla la recarga de bandeja posterior, informa que el mensaje sí fue enviado y que solo falló la actualización.
 - **Estado:** implementación escrita e integrada en la navegación «Mensajes». No se ejecutó build ni prueba real con dos cuentas; no se declara validado en navegador.
