@@ -525,3 +525,109 @@ Continuar con la inspección profunda de la lógica de `MembersPage.tsx` y su co
 8. Mantener toda la inspección en el mismo commit, sin modificar la aplicación.
 
 **Criterio de cierre:** cada microcomponente debe tener archivo, propósito, estado, handler, dependencia, feedback de éxito/error, riesgo y evidencia. Un componente no se marca como verificado solo por estar presente en el JSX.
+
+
+---
+
+## Registro 004 — Correspondencia de handlers, API y estados de interacción
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama / commit de referencia:** `ux/package-01-entry` / `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- **Método:** lectura de funciones y estados de `MembersPage.tsx`, comparación con ramas de acción en `api/community.js` y revisión de condiciones de habilitación de controles.
+- **Tipo:** auditoría estática de microinteracciones y contratos frontend/API.
+- **Cambios de producto:** ninguno.
+
+### 1. Matriz de interacción
+
+| Microcomponente | Handler frontend | Acción API | Estado / feedback | Resultado de revisión estática |
+|---|---|---|---|---|
+| Registro | `submitAuth` | `register` | busy, error, notice | Contrato presente; sin alta real |
+| Inicio de sesión | `submitAuth` | `login` | busy, error, notice | Contrato presente; sin login real |
+| Carga de sesión | efecto inicial | `me` | loading | Si falla, error se descarta y se muestra acceso |
+| Carga de comunidad | efecto inicial / `refresh` | `feed`, `members`, `blocked`, `stories`, `inbox` | estados por colección | Un `Promise.all` hace fallar el conjunto si falla una sola consulta |
+| Guardar perfil | `saveProfile` | `profile` PATCH | busy, error, notice | Contrato presente |
+| Foto de perfil | `selectAvatar`, `saveAvatar` | `avatar` POST y GET | preview, avatarUploading, verificación posterior | Incluye compresión en cliente y comprobación posterior |
+| Publicar | `publish` | `post` POST y `feed` GET | busy, error | **Desajuste confirmado para publicaciones solo con imagen** |
+| Reaccionar | `react` | `react` POST y `feed` GET | busy, error | Contrato presente |
+| Comentar | `comment` | `comment` POST y `feed` GET | busy, error | UI permite activar con un carácter; API exige al menos dos |
+| Denunciar | `reportContent` | `report` POST | prompt, busy, notice/error | Usa `window.prompt`, no formulario integrado |
+| Bloquear | `blockMember` | `block` POST y refresh | confirm, busy, notice/error | Confirmación nativa; sin flujo de feedback personalizado |
+| Desbloquear | `unblockMember` | `unblock` POST y refresh | busy, notice/error | Contrato presente |
+| Crear historia | `publishStory` | `story` POST y `stories` GET | busy, notice/error | Admite texto o imagen |
+| Enviar mensaje | `sendMessage` | `message` POST y `inbox` GET | busy, notice/error | Envío directo, sin solicitud/aceptación |
+| Solicitud partner | `submitPartnerInquiry` | `partner-inquiry` POST | busy, partnerSent, notice/error | Contrato presente |
+| Eliminar cuenta | `deleteAccount` | `delete-account` POST | confirm, busy, error | La UI afirma eliminación definitiva; la garantía integral sigue sin probar |
+| Cerrar sesión | `logout` | `logout` POST | notice al completar | No tiene captura local de error ni busy específico |
+
+### 2. Hallazgos funcionales confirmados por lectura de código
+
+**UX-FUNC-01 — Publicación solo con imagen queda habilitada pero no se ejecuta.**
+
+- El botón de publicar se habilita cuando existe texto o una imagen.
+- El handler `publish` termina inmediatamente si `draft.trim()` está vacío.
+- La API sí contempla una publicación que tenga imagen sin texto.
+- Resultado: el usuario puede seleccionar una imagen, ver el botón habilitado y pulsarlo, pero no se envía nada ni se muestra error.
+
+Severidad preliminar: alta para la función de publicación. Requiere corrección y prueba en navegador.
+
+**UX-STATE-01 — Fallo parcial de carga inicial puede dejar una comunidad incompleta sin explicación.**
+
+- Tras obtener `me`, el cliente solicita feed, directorio, bloqueos, historias y bandeja con un único `Promise.all`.
+- Si falla cualquiera de esas cinco consultas, no se actualizan las colecciones del grupo.
+- El `catch` del efecto inicial descarta el error con `.catch(() => {})`.
+- El miembro ya puede estar autenticado, pero la interfaz puede quedar vacía o incompleta sin explicar qué falló.
+
+Severidad preliminar: alta. Recomendación: separar errores por módulo, mantener los datos que sí cargaron y mostrar estados de reintento.
+
+**UX-FUNC-02 — Comentario de un carácter puede enviarse desde la UI aunque la API lo rechace.**
+
+- El frontend habilita el botón con cualquier texto no vacío.
+- La API exige un mínimo de dos caracteres.
+- Resultado: error evitable en una interacción cotidiana.
+
+Severidad preliminar: baja/media.
+
+**UX-ERR-01 — Cerrar sesión no presenta manejo local de errores.**
+
+La función `logout` espera la respuesta de API sin `try/catch`; si la petición falla, no se ejecutan la limpieza de estado ni el mensaje de confirmación, y puede producirse un rechazo no manejado. Severidad preliminar: media.
+
+**UX-REPORT-01 — Denuncia usa un prompt nativo.**
+
+El motivo se solicita con `window.prompt`; no existe una selección guiada de categorías, descripción opcional, explicación de confidencialidad ni estado de cancelación integrado. Esto interrumpe el lenguaje visual y puede resultar incómodo en móvil. Severidad preliminar: media.
+
+### 3. Contratos y validaciones observados
+
+- Las categorías del frontend coinciden con el conjunto permitido por la API en esta versión.
+- Las imágenes de publicaciones e historias admiten JPG, PNG y WebP y se limitan a 1,5 MB después de lectura/optimización, según los handlers revisados.
+- La foto de perfil acepta originales de hasta 8 MB en cliente, luego intenta optimizar a un máximo cercano a 1,5 MB.
+- El backend vuelve a validar MIME y tamaño de las imágenes recibidas.
+- La API valida UUID para IDs de miembros, publicaciones y medios en varias operaciones.
+- El bloqueo se comprueba al consultar perfiles, feed, medios y al enviar mensajes; se debe validar cada escenario de ambos lados en pruebas reales.
+- La mensajería no incorpora una solicitud de contacto ni aceptación del destinatario.
+- La carga inicial obtiene también toda la bandeja de mensajes, lo que puede añadir latencia incluso al abrir secciones que no requieren mensajería.
+
+### 4. Riesgos de experiencia y arquitectura derivados
+
+| ID | Hallazgo | Severidad preliminar | Estado |
+|---|---|---|---|
+| UX-FUNC-01 | Botón permite imagen sin texto, handler no la publica | Alta | Confirmado estáticamente |
+| UX-STATE-01 | `Promise.all` y catch silencioso en carga inicial | Alta | Confirmado estáticamente |
+| UX-FUNC-02 | Comentario de un carácter habilitado pero rechazado por API | Baja/media | Confirmado estáticamente |
+| UX-ERR-01 | Logout sin manejo local de errores | Media | Confirmado estáticamente |
+| UX-REPORT-01 | Denuncia basada en prompt del navegador | Media | Confirmado estáticamente |
+| UX-MSG-01 | Mensajería directa sin solicitud de contacto | Alta | Confirmado estáticamente |
+| PERF-01 | Carga de inbox junto a todas las colecciones en el arranque | Media | Confirmado estáticamente; impacto por medir |
+
+### 5. Próxima auditoría
+
+Continuar en `api/community.js` con una matriz de autorización y persistencia por acción:
+
+1. Identificar exactamente qué rutas requieren sesión y cuáles requieren admin.
+2. Revisar límites de lectura/listado, paginación, consistencia y concurrencia.
+3. Examinar borrado de cuenta, medios huérfanos y retención de historias.
+4. Comprobar el control de acceso a imágenes privadas y relaciones bloqueador/bloqueado.
+5. Revisar autenticación, expiración de sesión, cookies, rate limiting y mensajes de error.
+6. Comparar la API de la rama activa con `fix/storage-guardrails` sin integrar cambios.
+7. Registrar pruebas necesarias y no declarar seguridad funcional sin ejecución controlada.
+
+**Criterio de cierre:** cada acción debe quedar asociada a método HTTP, requisito de autenticación, validación, dato leído/escrito, límite de tamaño/cantidad, respuesta y caso de prueba.
