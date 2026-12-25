@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { ArrowLeft, LoaderCircle, MessageCircle, Search, Send, UserRound, Users } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
+import { SafetyReportButton } from '../community/SafetyReportButton';
 
 type MessageItem = { id: string; fromId: string; toId: string; body: string; createdAt: string };
 type Thread = { memberId: string; alias: string; messages: MessageItem[] };
@@ -133,7 +134,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
             <>
               <header className="tc-chat__header"><button className="tc-chat__back" type="button" onClick={() => { setActiveId(''); setDraftContact(null); }} aria-label="Volver a conversaciones"><ArrowLeft size={18} /></button><span className="tc-thread-row__avatar"><UserRound size={18} /></span><div><strong>{activeThread.alias}</strong><small>Conversación privada</small></div></header>
               <div className="tc-chat__messages">
-                {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Empieza con respeto.</h3><p>Un saludo sencillo puede abrir una conversación. La otra persona siempre puede decidir si responder.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time></div>)}
+                {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Empieza con respeto.</h3><p>Un saludo sencillo puede abrir una conversación. La otra persona siempre puede decidir si responder.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time>{item.fromId !== currentMemberId && <SafetyReportButton type="message" id={item.id} compact />}</div>)}
               </div>
               <form className="tc-chat__composer" onSubmit={sendMessage}><textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1200} rows={2} placeholder="Escribe un mensaje…" /><button type="submit" disabled={sending || !body.trim()} aria-label="Enviar mensaje">{sending ? <LoaderCircle className="tc-spin" size={18} /> : <Send size={18} />}</button></form>
             </>
