@@ -480,6 +480,10 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
       const post = await readPath('community/posts/' + postId + '.json');
       if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const author = await readPath('community/members/' + post.value.authorId + '.json');
+      const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
+      const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
+      if (!author || author.value.status !== 'active' || blocked || blockedByAuthor) return json(res, 404, { error: 'Publicación no disponible.' });
       const reactionPath = 'community/reactions/' + postId + '/' + member.id + '.json';
       const existing = await readPath(reactionPath);
       if (existing) {
@@ -637,6 +641,10 @@ export default async function handler(req, res) {
       if (!postId || body.length < 2) return json(res, 400, { error: 'Escribe un comentario válido.' });
       const post = await readPath('community/posts/' + postId + '.json');
       if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const author = await readPath('community/members/' + post.value.authorId + '.json');
+      const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
+      const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
+      if (!author || author.value.status !== 'active' || blocked || blockedByAuthor) return json(res, 404, { error: 'Publicación no disponible.' });
       const comment = { id: randomUUID(), postId, authorId: member.id, authorAlias: member.alias, body, createdAt: new Date().toISOString() };
       await write('community/comments/' + postId + '/' + comment.id + '.json', comment);
       return json(res, 201, { ok: true, comment });
