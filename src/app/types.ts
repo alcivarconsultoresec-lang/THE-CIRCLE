@@ -5,6 +5,10 @@ export type Member = {
   city?: string;
   interests?: string[];
   hasAvatar?: boolean;
+  desires?: string;
+  boundaries?: string;
+  showDesires?: boolean;
+  showBoundaries?: boolean;
 };
 
 export type Comment = {
