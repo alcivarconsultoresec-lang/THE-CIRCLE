@@ -37,7 +37,7 @@ export function MembersPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentSection = location.pathname.split('/').filter(Boolean).at(-1) || 'comunidad';
-  const publicProfileId = location.pathname.match(/^\\/miembros\\/persona\\/([^/]+)$/)?.[1] || '';
+  const publicProfileId = location.pathname.startsWith('/miembros/persona/') ? location.pathname.slice('/miembros/persona/'.length).split('/')[0] : '';
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
