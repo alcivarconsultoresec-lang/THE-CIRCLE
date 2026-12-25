@@ -890,3 +890,82 @@ La inspección adicional no aporta evidencia suficiente para declarar que la rut
 La capa actual contiene controles básicos de sesión, cifrado y separación de contenido, pero no está lista para abrirse a usuarios externos sin resolver primero los riesgos de abuso de autenticación, assurance de edad, integridad de registro, exposición del secreto administrativo, coherencia de bloqueo y limpieza de archivos huérfanos.
 
 **No se realizaron pruebas destructivas ni se modificaron cuentas, publicaciones, mensajes, archivos persistentes, configuración, código de aplicación o despliegues.** Las conclusiones son estáticas; las protecciones externas de infraestructura y el comportamiento real en ejecución siguen fuera de esta comprobación.
+
+
+---
+
+## Registro 008 — Matriz de aceptación para pruebas de navegador del frontend
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama de referencia:** `ux/package-01-entry`
+- **Archivo principal:** `src/pages/MembersPage.tsx`
+- **Base técnica:** Registro 003 (inventario frontend), Registro 004 (handlers UI/API), Registro 007 (autorización y consistencia API).
+- **Método:** diseño de casos a partir de handlers, formularios, rutas y respuestas API. No se ejecutó navegador ni se modificaron datos.
+- **Estado general:** matriz preparada; todos los casos quedan **NO EJECUTADOS** hasta disponer de una sesión de navegador sobre el Preview correcto.
+
+### 1. Entorno y reglas de ejecución
+
+- URL de referencia: Preview de la rama UX, sujeto a confirmar que el despliegue corresponde al commit candidato actual y que permite acceso al navegador de pruebas.
+- Resoluciones mínimas: 360 × 800, 390 × 844, 768 × 1024, 1024 × 768 y 1440 × 900.
+- Navegadores/dispositivos: Chrome Android, Safari iOS si está disponible, Chrome/Edge escritorio.
+- Usar únicamente cuentas de prueba controladas por el propietario. No invitar usuarios externos.
+- No ejecutar eliminación de cuenta ni acciones de borrado masivo durante la aceptación visual. El borrado se valida primero mediante revisión estática y, cuando exista entorno desechable, con cuenta creada exclusivamente para esa prueba.
+- Registrar para cada caso: URL, resolución, cuenta de prueba, pasos, resultado esperado, resultado real, captura y consola/red cuando sea posible.
+
+### 2. Casos de prueba
+
+| ID | Flujo | Pasos y resultado esperado | Prioridad / estado |
+|---|---|---|---|
+| NAV-01 | Entrada sin sesión | Abrir `/` y `/miembros`. Debe aparecer acceso/registro y no una pantalla vacía; la navegación debe conducir a una ruta coherente. | P0 · No ejecutado |
+| AUTH-01 | Registro sin confirmar +18 | Dejar el checkbox desmarcado e intentar enviar. El formulario debe impedir el envío y explicar la razón. | P0 · No ejecutado |
+| AUTH-02 | Registro válido | Completar alias, email, contraseña de 10+ caracteres y confirmación +18. Debe crear sesión y abrir la comunidad sin recargar a una pantalla incoherente. | P0 · No ejecutado |
+| AUTH-03 | Email duplicado / datos inválidos | Repetir un correo existente y probar contraseña corta/alias corto. Debe mostrarse el error de API sin perder los datos útiles del formulario. | P0 · No ejecutado |
+| AUTH-04 | Inicio de sesión | Cambiar a login y acceder con cuenta de prueba. Debe autenticar sin exigir una confirmación +18 repetida si la política decide que no es necesaria en login. El código actual sí la exige en el handler de interfaz. | P0 · No ejecutado; discrepancia UX registrada |
+| AUTH-05 | Sesión persistente | Recargar y abrir una ruta interna directamente. La sesión válida debe mantenerse; una sesión inválida debe volver al acceso con mensaje comprensible. | P0 · No ejecutado |
+| AUTH-06 | Cierre de sesión | Cerrar sesión y volver atrás/recargar. No debe quedar contenido privado accesible ni una excepción sin tratar si falla la API. | P0 · No ejecutado |
+| NAV-02 | Navegación escritorio | Recorrer Comunidad, Explorar, Aprender, Conectar, Mensajes y Perfil. Todas las áreas deben ser accesibles y marcar correctamente la sección activa. | P1 · No ejecutado |
+| NAV-03 | Navegación móvil | Repetir recorrido con ancho 360–390 px. Los cinco botones inferiores deben permanecer en una sola barra usable, sin salto de fila, solapamiento ni ocultar contenido. CSS actual declara cuatro columnas para cinco botones; riesgo previamente identificado. | P0 · No ejecutado |
+| FEED-01 | Carga inicial | Entrar con sesión y comprobar feed, directorio, bloqueados, historias y bandeja. Un fallo de un servicio no debe dejar toda la experiencia vacía sin explicación. | P0 · No ejecutado |
+| FEED-02 | Publicación de texto | Publicar texto de 2 a 2.400 caracteres con categoría válida. Debe aparecer una sola vez, conservar categoría y autor, y actualizar el feed. | P0 · No ejecutado |
+| FEED-03 | Publicación solo con imagen | Adjuntar imagen sin texto y publicar. El frontend debe permitirlo si el producto admite publicaciones visuales. El handler actual retorna cuando el texto está vacío, aunque el botón se habilita por la imagen. | P0 · Defecto estático confirmado; prueba no ejecutada |
+| FEED-04 | Imagen inválida / pesada | Probar tipo no admitido y archivo superior a 1,5 MB. Debe rechazarse antes de subir y sin dejar archivo huérfano. | P1 · No ejecutado |
+| FEED-05 | Reacción | Pulsar corazón dos veces. El estado y contador deben alternar una vez por acción y mantenerse tras recargar. | P1 · No ejecutado |
+| FEED-06 | Comentarios | Probar 1, 2 y 600 caracteres. El mínimo de interfaz debe coincidir con el mínimo API; hoy la interfaz permite un carácter, pero la API exige dos. | P1 · Discrepancia estática confirmada |
+| FEED-07 | Denuncia | Abrir denuncia, cancelar, enviar motivo corto y enviar motivo válido. Debe existir una interfaz integrada y accesible; actualmente se usa `window.prompt`. | P1 · No ejecutado |
+| STORY-01 | Historias | Publicar texto e imagen, comprobar aparición y caducidad de 24 horas. No debe mostrarse una historia vencida ni fallar la carga de su imagen. | P1 · No ejecutado |
+| PROFILE-01 | Perfil y privacidad | Guardar alias, bio, ciudad e intereses. Deseos y límites deben permanecer ocultos cuando sus toggles estén desactivados y solo mostrarse al activarlos. | P0 · No ejecutado |
+| PROFILE-02 | Avatar | Probar JPG, PNG, WebP, imagen original >8 MB y compresión final. Debe confirmar persistencia tras recarga y re-login; cambiar MIME debe reemplazar la imagen anterior sin residuos. | P0 · No ejecutado |
+| SOCIAL-01 | Directorio y perfil público | Abrir perfil de otra cuenta, comprobar campos visibles, foto, navegación de regreso y mensaje. No deben aparecer datos privados. | P0 · No ejecutado |
+| SOCIAL-02 | Bloquear / desbloquear | Bloquear una cuenta de prueba desde perfil/directorio. Deben desaparecer perfiles, publicaciones, comentarios, fotos e hilos según la política; desbloquear debe restaurar visibilidad sin duplicados. | P0 · No ejecutado |
+| MSG-01 | Mensajería | Enviar texto a otro miembro de prueba y comprobar hilo en ambas cuentas. Bloqueo en cualquiera de los sentidos debe ocultar o restringir la conversación según la política de producto. | P0 · No ejecutado |
+| PARTNER-01 | Colaboraciones | Completar formulario con mensaje de menos de 20 caracteres y luego válido. Debe anticipar el mínimo en interfaz y confirmar el envío solo tras respuesta satisfactoria. | P2 · No ejecutado |
+| PWA-01 | Instalación y caché | Instalar en Android y comprobar icono, nombre, orientación, apertura standalone y actualización después de desplegar nueva versión. | P1 · No ejecutado |
+| A11Y-01 | Accesibilidad básica | Navegar con teclado, comprobar foco visible, etiquetas, contraste, textos alternativos, mensajes de error y estados de carga. | P1 · No ejecutado |
+| DELETION-01 | Eliminar cuenta | No ejecutar en Preview con cuentas compartidas de prueba. Preparar una cuenta desechable y verificar en almacenamiento la desaparición de todos los objetos relacionados y la invalidez de sesiones. | P0 · Bloqueado por seguridad de datos |
+
+### 3. Defectos estáticos que ya deben corregirse antes de declarar aceptación
+
+| ID | Defecto | Criterio de corrección |
+|---|---|---|
+| UX-FUNC-01 | Publicar solo imagen no ejecuta el handler si el texto está vacío. | Admitir imagen sola o deshabilitarla de forma coherente con la API y el diseño elegido. |
+| UX-FUNC-02 | La interfaz acepta comentario de un carácter; API exige dos. | Unificar validación y feedback en ambos lados. |
+| UX-STATE-01 | Una sola promesa fallida en el grupo inicial puede ocultar todas las cargas secundarias. | Mostrar estado parcial/error por módulo y permitir reintentar. |
+| UX-ERR-01 | Logout no captura errores. | Gestionar fallo sin excepción no controlada ni estado de sesión engañoso. |
+| UX-REPORT-01 | Denuncia depende de `window.prompt`. | Formulario/modal integrado con categorías y cancelación accesible. |
+| UX-MOB-01 | Cinco controles móviles declarados en cuatro columnas. | Rehacer barra inferior para cinco destinos y probar anchos estrechos. |
+| PWA-01 | Cache-first de estáticos con nombre de caché fijo. | Versionar caché y asegurar invalidación/actualización tras despliegue. |
+| AUTH-UI-01 | El checkbox +18 bloquea también el login. | Decidir y aplicar una regla explícita; no confundir confirmación de edad de registro con requisito de cada inicio de sesión. |
+| ADMIN-UI-01 | Panel administrativo tiene un nodo de feedback inexistente y clave normal sin campo. | No usar el panel actual hasta reparar el contrato de autenticación y el feedback. |
+
+### 4. Criterio de aceptación del paquete frontend
+
+El paquete no se declara aceptado por compilar ni por mostrar las rutas. Debe cumplir:
+
+1. Todos los casos P0 ejecutados y aprobados, salvo DELETION-01, que requiere entorno desechable.
+2. Cero errores no controlados en consola durante los recorridos principales.
+3. Cero fallos de red inesperados en registro, login, carga de comunidad, perfil, publicación, mensajería y privacidad.
+4. Navegación móvil estable en 360–390 px y sin controles ocultos.
+5. La política de privacidad y bloqueo coincide entre perfil, directorio, feed, medios y mensajes.
+6. Las capturas demuestran el estado real de cada recorrido; no sustituir evidencia visual por revisión de código.
+
+**Resultado de este registro:** matriz documentada y priorizada. No se certifica ninguna prueba de navegador como ejecutada. La siguiente ejecución válida es recorrer el Preview con navegador y registrar resultados reales, no volver a inferirlos del código.
