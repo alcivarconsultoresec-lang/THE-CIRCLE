@@ -726,3 +726,88 @@ Severidad preliminar: media. Confirmado por orden de operaciones estático; frec
 6. No ejecutar operaciones destructivas sobre los datos de prueba.
 
 **Criterio de cierre:** una operación de eliminación solo se considera verificada cuando se comprueba que todos los objetos relacionados han desaparecido y la respuesta no oculta errores parciales.
+
+
+---
+
+## Registro 006 — Configuración de build, dependencias y automatización de calidad
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama / commit de referencia del código:** `ux/package-01-entry` / `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- **Archivos:** `package.json`, `vite.config.ts`, `tsconfig*.json`, `.gitignore` y árbol completo del repositorio.
+- **Método:** inspección estática de scripts, configuración TypeScript/Vite y presencia de archivos de automatización.
+- **Cambios de producto:** ninguno.
+
+### 1. Scripts disponibles
+
+| Script | Comando | Evaluación |
+|---|---|---|
+| `dev` | `vite` | Servidor de desarrollo |
+| `build` | `tsc -b && vite build` | Compila tipos antes de empaquetar |
+| `lint` | `oxlint` | Linter disponible |
+| `preview` | `vite preview` | Vista local del build |
+| `test` | No definido | No hay comando de pruebas |
+
+No se identificó un script de test, framework de pruebas ni carpeta de tests en el árbol auditado. Tampoco se encontraron workflows de GitHub Actions en el inventario de esta rama.
+
+**QA-02 — Ausencia de pruebas automatizadas identificables.** No hay evidencia en el árbol de pruebas unitarias, de integración, API o end-to-end. La verificación depende principalmente del build y pruebas manuales no registradas. Severidad preliminar: alta para un producto con autenticación, mensajería, contenido y privacidad.
+
+### 2. TypeScript
+
+La configuración de la aplicación activa:
+
+- `noEmit`;
+- `noUnusedLocals`;
+- `noUnusedParameters`;
+- `noFallthroughCasesInSwitch`;
+- `strict` no aparece explícitamente en el archivo revisado;
+- `skipLibCheck` está habilitado.
+
+El build usa `tsc -b` antes de Vite. Esto explica por qué errores de tipos o variables sin uso detienen el despliegue antes de generar el paquete.
+
+**QA-03 — Calidad de tipos parcialmente estricta.** Se aplican controles útiles de código no utilizado, pero no se declara `strict: true` en `tsconfig.app.json`. No se recomienda cambiarlo durante la auditoría: primero se debe medir el impacto y decidirlo como paquete de calidad independiente.
+
+### 3. Dependencias
+
+Dependencias directas declaradas incluyen React 19, React DOM, React Router, Framer Motion, Lenis, Lucide React, Swiper y Vercel Blob.
+
+En el código fuente inspeccionado:
+
+- React, React Router, Framer Motion, Lenis y Lucide tienen referencias directas.
+- No se identificó importación de Swiper en los siete archivos de `src/` de esta rama.
+- Framer Motion se usa en la envoltura `MotionConfig`; no se identificó uso de componentes animados en la página principal auditada.
+
+**DEP-01 — Dependencias potencialmente heredadas.** Swiper y parte de la infraestructura de animación pueden ser restos de la landing anterior. No se deben eliminar hasta confirmar que no existan imports dinámicos, estilos o módulos omitidos fuera del árbol revisado.
+
+### 4. Vite y despliegue
+
+- `vite.config.ts` define `base` a partir de `VITE_BASE_PATH` o `/`.
+- `vercel.json` reescribe rutas a `/index.html`.
+- No se observan aliases, plugins adicionales, separación de chunks ni configuración explícita de análisis de bundle.
+- El frontend usa rutas SPA y una función serverless bajo `api/`.
+
+### 5. Repositorio y automatización
+
+En el árbol revisado no aparecen:
+
+- `.github/workflows/`;
+- carpeta `tests/` o `e2e/`;
+- archivos de configuración de Playwright, Cypress, Vitest o Jest;
+- un pipeline declarado para build/lint antes de aceptar cambios.
+
+Esto no excluye controles externos configurados en GitHub o Vercel, pero no hay evidencia de ellos en los archivos versionados inspeccionados.
+
+### 6. Riesgos registrados
+
+| ID | Hallazgo | Severidad preliminar | Estado |
+|---|---|---|---|
+| QA-02 | Sin pruebas automatizadas identificables | Alta | Confirmado en árbol |
+| QA-03 | TypeScript no declara strict global | Media | Confirmado en configuración |
+| DEP-01 | Swiper potencialmente no usado en el frontend actual | Baja | Pendiente de confirmar |
+| OPS-CI-01 | Sin workflow CI versionado | Media/alta | Confirmado en árbol |
+
+### 7. Próximo paquete
+
+La siguiente fase será completar la matriz de autorización por endpoint y revisar consistencia de datos y operaciones administrativas, seguida por un plan de pruebas de navegador. No ejecutar build, lint ni tests en un entorno local inexistente; registrar como no ejecutados hasta disponer de un checkout reproducible o una herramienta de ejecución asociada al repositorio.
+
+**Criterio de cierre:** cada commit candidato debe pasar build y lint, y los flujos críticos deben contar con pruebas reproducibles antes de considerar el paquete listo para Preview.
