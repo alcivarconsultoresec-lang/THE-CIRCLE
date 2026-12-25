@@ -1088,3 +1088,16 @@ Se mantienen estas restricciones:
 - **Implicación de integración:** el cliente debe incluir `postId` al solicitar el medio asociado a una publicación. No se deben exponer URLs públicas ni eliminar la autorización por sesión.
 - **Alcance de reconstrucción:** compositor con texto opcional, categoría, selección y previsualización de imagen, compresión en cliente, estados de carga/error, renderizado de imagen privada y compatibilidad con publicación solo de imagen.
 - **Límite:** no modificar ni limpiar datos existentes; cualquier ajuste backend se limitará a un contrato concreto necesario para seguridad o integridad de medios.
+
+
+### 5. Paquete 03 — Publicaciones y medios (implementación incorporada)
+
+- **Rama:** `ux/package-01-entry`.
+- **Componentes:** compositor de publicación, preparación de imagen en navegador y renderizado de medios privados en feed.
+- **Archivos nuevos:** `src/features/community/prepareCommunityImage.ts`.
+- **Archivos modificados:** `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
+- **Comportamiento incorporado:** texto opcional; imagen opcional; permite imagen sola; previsualización y eliminación del adjunto; compresión antes de enviar; límite final de 1,5 MB; JPG/PNG/WebP; consulta de medio con `mediaId` y `postId`.
+- **Protección de almacenamiento:** el handler valida el contenido antes de persistir la imagen y elimina el objeto recién creado si no logra escribir el registro de publicación.
+- **Privacidad:** se mantiene el almacenamiento privado y la autorización autenticada del endpoint `media`; no se generan enlaces públicos.
+- **Commit de cierre del registro:** pendiente de los cambios documentales siguientes.
+- **Estado:** código incorporado en la rama. No se ejecutó build, prueba real de subida/lectura ni despliegue. No se certifica como validado en navegador.
