@@ -27,18 +27,27 @@ export function DiscoveryPage() {
     setBlocked(result.members || []);
   }, []);
 
+  const loadInitial = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const [directory, blockedResult] = await Promise.allSettled([
+      request<{ members: DirectoryMember[] }>('members'),
+      request<{ members: DirectoryMember[] }>('blocked')
+    ]);
+    const errors: string[] = [];
+    if (directory.status === 'fulfilled') setMembers(directory.value.members || []);
+    else errors.push('No se pudo cargar el directorio.');
+    if (blockedResult.status === 'fulfilled') setBlocked(blockedResult.value.members || []);
+    else errors.push('No se pudo cargar la lista de bloqueados.');
+    setError(errors.join(' '));
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
     let active = true;
-    Promise.all([request<{ members: DirectoryMember[] }>('members'), request<{ members: DirectoryMember[] }>('blocked')])
-      .then(([directory, blockedResult]) => {
-        if (!active) return;
-        setMembers(directory.members || []);
-        setBlocked(blockedResult.members || []);
-      })
-      .catch(cause => { if (active) setError(messageOf(cause, 'No se pudo cargar el directorio.')); })
-      .finally(() => { if (active) setLoading(false); });
+    void loadInitial().finally(() => { if (!active) return; });
     return () => { active = false; };
-  }, []);
+  }, [loadInitial]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
@@ -110,7 +119,7 @@ export function DiscoveryPage() {
         <button type="button" className={view === 'blocked' ? 'is-active' : ''} onClick={() => { setView('blocked'); setSearch(''); setNotice(''); }}><Ban size={16} /> Bloqueados <span>{blocked.length}</span></button>
       </div>
       <label className="tc-discovery__search"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar por alias, ciudad o intereses" /></label>
-      {error && <p className="tc-form-error" role="alert">{error}</p>}
+      {error && <div className="tc-recovery" role="alert"><p className="tc-form-error">{error}</p><button type="button" onClick={() => void loadInitial()} disabled={loading}>Reintentar carga</button></div>}
       {notice && <p className="tc-success-message" role="status">{notice}</p>}
       {loading ? <div className="tc-discovery__loading"><LoaderCircle className="tc-spin" /> Cargando miembros…</div> : filtered.length === 0 ? (
         <div className="tc-empty-state"><Users size={22} /><h3>{view === 'blocked' ? 'No tienes cuentas bloqueadas.' : 'Todavía no hay coincidencias.'}</h3><p>{view === 'blocked' ? 'Las cuentas que bloquees aparecerán aquí y podrás desbloquearlas.' : 'Prueba con otro término o vuelve más tarde.'}</p></div>
