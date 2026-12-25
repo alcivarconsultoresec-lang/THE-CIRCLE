@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound, ImagePlus, X, Plus } from 'lucide-react';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
