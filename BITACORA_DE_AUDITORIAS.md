@@ -1281,3 +1281,11 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - Cambio implementado en `api/community.js`.
 - Commit: `471193a28a2f6b2e5d06ff50ec20fbb27a9e6598`.
 - Alcance: rama `ux/package-01-entry`. No se modificó `main`, no se creó despliegue ni se ejecutó una prueba de runtime.
+
+
+## 2026-12-25 — Robustez de lectura y validación automatizada de rama
+
+- La consulta de historias ahora tolera registros de historia o perfiles individuales que no puedan descifrarse: los omite sin hacer fallar todo el carril. La fecha de expiración también debe ser numérica y vigente.
+- Se incorporó `.github/workflows/build.yml` para ejecutar `npm ci` y `npm run build` en pushes a `ux/package-01-entry` y bajo ejecución manual.
+- Commits: `17c0430cdbeb47e334b661b40f57cb5386906584` (API), `a2d3b05faff0260bb904a9c70b1cfa60c4e3ea23` (CI).
+- Estado observado al registrar: no se encontró una ejecución de GitHub Actions para el commit de CI. El estado de commit disponible reportó un fallo de Vercel por límite de builds del plan; no equivale a un resultado de compilación de la rama. No se modificó `main` ni se inició un despliegue manual.
