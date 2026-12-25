@@ -126,7 +126,7 @@ export function ProfilePage({ member, onUpdated }: Props) {
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={uploading} />
           </label>
         </div>
-        <div><strong>{member.alias}</strong><span>{member.city || 'Santiago · THE CIRCLE'}</span><small>Foto privada para miembros con acceso a tu perfil.</small></div>
+        <div><strong>{member.alias}</strong><span>{member.city || 'Ubicación no compartida'}</span><small>Foto privada para miembros con acceso a tu perfil.</small></div>
       </div>
       <div className="tc-profile-progress" aria-label={`Perfil completado al ${completion}%`}>
         <div className="tc-profile-progress__heading"><div><span className="tc-eyebrow">TU PERFIL</span><strong>{completion}% completo</strong></div><span>Comparte a tu ritmo</span></div>
