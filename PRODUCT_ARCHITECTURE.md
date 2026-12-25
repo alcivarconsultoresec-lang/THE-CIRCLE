@@ -356,3 +356,22 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 **Límite funcional deliberado:** la biblioteca se sirve desde contenido versionado en el repositorio. No se afirma que exista un CMS ni una API editorial. El panel de autoría, persistencia dinámica y publicación editorial desde la comunidad quedan fuera de este paquete.
 
 **Límite de verificación:** no se ejecutó build ni recorrido en navegador; no se creó despliegue y no se modificó `main`.
+
+
+### Paquete de ingeniería 08 — Conectar y conversaciones temáticas
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Se reemplazó el destino provisional «Conectar» por un índice de 11 temas que corresponden exactamente a las categorías aceptadas por el backend de publicaciones.
+- Cada tema muestra su descripción, el número real de publicaciones disponibles y la publicación más reciente cuando existe.
+- La búsqueda filtra los temas por nombre y descripción.
+- «Ver conversaciones» abre el feed comunitario filtrado por la categoría seleccionada y deja esa categoría preseleccionada en el compositor para que una nueva publicación no se etiquete por error.
+- Los temas sin publicaciones muestran un estado vacío real y permiten iniciar la primera conversación.
+- La página explica expresamente que son temas dentro del feed, no grupos privados ni chats independientes; no se simulan miembros, actividad ni salas.
+- Se reutilizan feed, publicaciones y permisos existentes. No se modificó el backend ni el almacenamiento.
+
+**Archivos:**
+- Nuevo: `src/features/connections/ConnectionPage.tsx`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+
+**Límite de verificación:** la lista de categorías se contrastó con el conjunto de categorías admitidas por `api/community.js`; los cambios y las rutas de integración quedaron escritos en GitHub. No se ejecutó build, pruebas automatizadas ni recorrido en navegador. No se creó Preview ni se modificó `main`.
