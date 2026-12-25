@@ -1212,3 +1212,16 @@ Se mantienen estas restricciones:
 - Archivos modificados: `src/features/profile/ProfilePage.tsx`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
 - Verificación de código: cálculo del porcentaje desde los cinco elementos; ausencia de dependencia de `me` después de la escritura del avatar; actualización compartida del estado y fallback de imagen; documentación del paquete.
 - No se ejecutó build, prueba de carga real ni navegador. No se generó Preview, no se desplegó y no se modificó `main` ni producción.
+
+
+### 2026-12-25 — Paquete de ingeniería 12: identidad navegable en comunidad
+
+- Rama: `ux/package-01-entry`.
+- Autores de publicaciones y comentarios ahora son enlaces funcionales a perfiles públicos.
+- Los enlaces al propio autor abren el perfil editable del miembro autenticado.
+- El feed entrega indicadores de avatar derivados de registros de miembros; los bytes continúan protegidos por el endpoint privado existente.
+- La vuelta desde perfil contextual regresa a Comunidad; al bloquear, el feed se refresca y vuelve a Comunidad.
+- Se conserva el filtrado backend de publicaciones, comentarios, avatares y perfiles cuando hay bloqueos o cuentas inactivas.
+- Archivos modificados: `src/app/CommunityShell.tsx`, `src/app/types.ts`, `src/features/discovery/DiscoveryPage.tsx`, `api/community.js`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
+- Verificación de código: contratos de autor, conexiones de navegación, enriquecimiento de avatares y retorno contextual. No se ejecutó build ni navegador.
+- No se generó Preview, no se desplegó y no se modificó `main` ni producción.
