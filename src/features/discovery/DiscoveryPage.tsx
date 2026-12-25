@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Ban, LoaderCircle, Search, ShieldCheck, UserRound, Users, UserCheck, MessageCircle } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
+import { SafetyReportButton } from '../community/SafetyReportButton';
 
 type DirectoryMember = Pick<Member, 'id' | 'alias' | 'bio' | 'city' | 'interests' | 'desires' | 'boundaries' | 'hasAvatar'>;
 type PublicProfile = DirectoryMember;
@@ -105,7 +106,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
           {profile.interests?.length ? <section className="tc-public-profile__section"><h2>Intereses</h2><div className="tc-interest-tags">{profile.interests.map(item => <span key={item}>{item}</span>)}</div></section> : null}
           {profile.desires && <section className="tc-public-profile__section"><h2>Intereses personales</h2><p>{profile.desires}</p></section>}
           {profile.boundaries && <section className="tc-public-profile__section"><h2>Límites y acuerdos</h2><p>{profile.boundaries}</p></section>}
-          <div className="tc-public-profile__actions"><p><ShieldCheck size={17} /> Solo ves la información que esta persona decidió compartir.</p><div className="tc-public-profile__buttons"><button type="button" className="tc-primary-button tc-primary-button--small" onClick={() => onMessage?.({ id: profile.id, alias: profile.alias, city: profile.city, hasAvatar: profile.hasAvatar })}><MessageCircle size={16} /> Enviar mensaje</button><button type="button" className="tc-danger-button" disabled={actionBusy} onClick={() => void blockMember(profile.id)}><Ban size={16} /> Bloquear cuenta</button></div></div>
+          <div className="tc-public-profile__actions"><p><ShieldCheck size={17} /> Solo ves la información que esta persona decidió compartir.</p><div className="tc-public-profile__buttons"><button type="button" className="tc-primary-button tc-primary-button--small" onClick={() => onMessage?.({ id: profile.id, alias: profile.alias, city: profile.city, hasAvatar: profile.hasAvatar })}><MessageCircle size={16} /> Enviar mensaje</button><SafetyReportButton type="profile" id={profile.id} /><button type="button" className="tc-danger-button" disabled={actionBusy} onClick={() => void blockMember(profile.id)}><Ban size={16} /> Bloquear cuenta</button></div></div>
         </div>
       </section>
     );
