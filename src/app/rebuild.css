@@ -451,3 +451,17 @@
 .tc-recovery>button:disabled{opacity:.55;cursor:wait}
 .tc-feed-state{padding:24px;color:#786d62;border-style:dashed}
 @media(max-width:600px){.tc-recovery{align-items:stretch;flex-direction:column}.tc-recovery>button{min-height:44px}}
+
+
+/* Paquete 11: identidad y progreso del perfil */
+.tc-profile-progress{margin:0 0 26px;padding:20px 22px;border:1px solid #e5d9cb;background:#fffdf8}
+.tc-profile-progress__heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tc-profile-progress__heading>div{display:flex;align-items:center;gap:12px}
+.tc-profile-progress__heading strong{color:#42372f;font-size:.88rem}
+.tc-profile-progress__heading>span{color:#887a6d;font-size:.72rem}
+.tc-profile-progress__track{height:6px;margin:15px 0;background:#eee5d9;border-radius:99px;overflow:hidden}
+.tc-profile-progress__track span{display:block;height:100%;background:#b8644d;border-radius:99px;transition:width .25s ease}
+.tc-profile-progress ul{display:flex;flex-wrap:wrap;gap:9px 18px;margin:0;padding:0;list-style:none}
+.tc-profile-progress li{display:flex;align-items:center;gap:6px;color:#76695d;font-size:.72rem}
+.tc-profile-progress li svg{color:#a6533e;flex:0 0 auto}
+@media(max-width:600px){.tc-profile-progress{padding:17px}.tc-profile-progress__heading{align-items:flex-start;flex-direction:column;gap:5px}.tc-profile-progress ul{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
