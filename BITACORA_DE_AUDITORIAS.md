@@ -1101,3 +1101,15 @@ Se mantienen estas restricciones:
 - **Privacidad:** se mantiene el almacenamiento privado y la autorización autenticada del endpoint `media`; no se generan enlaces públicos.
 - **Commit de cierre del registro:** pendiente de los cambios documentales siguientes.
 - **Estado:** código incorporado en la rama. No se ejecutó build, prueba real de subida/lectura ni despliegue. No se certifica como validado en navegador.
+
+
+### 6. Paquete 04 — Descubrimiento, directorio y perfiles públicos
+
+- **Rama:** `ux/package-01-entry`.
+- **Componente nuevo:** `src/features/discovery/DiscoveryPage.tsx`.
+- **Archivos modificados:** `src/app/api.ts`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+- **Experiencia incorporada:** directorio con búsqueda por alias, ciudad, biografía e intereses; tarjetas de miembros; perfil público; vista de cuentas bloqueadas y acción de desbloqueo.
+- **Privacidad:** el perfil público representa únicamente los campos que entrega `member-profile); los campos personales no visibles se filtran en el backend. Los avatares se sirven por endpoint autenticado.
+- **Bloqueo:** se reutilizan `block`, `blocked` y `unblock`; el backend existente aplica exclusión de perfiles y contenido entre cuentas bloqueadas.
+- **Cliente HTTP:** `src/app/api.ts` ahora admite parámetros de consulta mediante `URLSearchParams`, manteniendo el nombre de acción separado.
+- **Estado:** implementación escrita e integrada en la navegación «Explorar». No se ejecutó build ni recorrido real con dos cuentas; no se declara validado en navegador.
