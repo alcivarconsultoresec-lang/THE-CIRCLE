@@ -521,19 +521,22 @@ export default async function handler(req, res) {
     }
 
     if (action === 'inbox' && req.method === 'GET') {
-      const found=await list({prefix:'community/messages/',limit:1000});
-      const all=(await Promise.all(found.blobs.map(readBlob))).filter(m=>m.fromId===member.id||m.toId===member.id);
-      const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
-      const threads=new Map();
+      const found = await list({ prefix: 'community/messages/', limit: 1000 });
+      const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => m.fromId === member.id || m.toId === member.id);
+      const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
+      const counterparts = await Promise.all(counterpartIds.map(id => readPath('community/members/' + id + '.json')));
+      const unavailable = new Set(counterparts.filter(item => !item || item.value.status !== 'active' || (Array.isArray(item.value.blockedMemberIds) && item.value.blockedMemberIds.includes(member.id))).map(item => item?.value?.id).filter(Boolean));
+      const threads = new Map();
       for (const message of all) {
-        const otherId=message.fromId===member.id?message.toId:message.fromId;
-        if (blocked.has(otherId)) continue;
-        const current=threads.get(otherId)||{memberId:otherId,alias:message.fromId===member.id?message.toAlias:message.fromAlias,messages:[]};
-        current.messages.push({id:message.id,fromId:message.fromId,toId:message.toId,body:message.body,createdAt:message.createdAt});
-        threads.set(otherId,current);
+        const otherId = message.fromId === member.id ? message.toId : message.fromId;
+        if (blocked.has(otherId) || unavailable.has(otherId)) continue;
+        const current = threads.get(otherId) || { memberId: otherId, alias: message.fromId === member.id ? message.toAlias : message.fromAlias, messages: [] };
+        current.messages.push({ id: message.id, fromId: message.fromId, toId: message.toId, body: message.body, createdAt: message.createdAt });
+        threads.set(otherId, current);
       }
-      const result=[...threads.values()].map(t=>({...t,messages:t.messages.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(-50)})).sort((a,b)=>(b.messages.at(-1)?.createdAt||'').localeCompare(a.messages.at(-1)?.createdAt||''));
-      return json(res,200,{threads:result});
+      const result = [...threads.values()].map(thread => ({ ...thread, messages: thread.messages.sort((a,b) => a.createdAt.localeCompare(b.createdAt)).slice(-50) })).sort((a,b) => (b.messages[b.messages.length - 1]?.createdAt || '').localeCompare(a.messages[a.messages.length - 1]?.createdAt || ''));
+      return json(res, 200, { threads: result });
     }
 
     if (action === 'message' && req.method === 'POST') {
