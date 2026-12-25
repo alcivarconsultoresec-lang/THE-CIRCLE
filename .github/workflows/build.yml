@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: circle-build-${{ github.ref }}
@@ -28,6 +28,15 @@ jobs:
           cache: npm
       - name: Reconcile lockfile with package manifest
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit reconciled lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync npm lockfile"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
       - name: Install clean dependency tree
         run: npm ci --no-audit --no-fund
       - name: Compile and build
