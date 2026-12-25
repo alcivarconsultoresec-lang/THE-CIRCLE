@@ -212,3 +212,155 @@ Esta entrada documenta una revisión estática de código y configuración. No a
 
 #### Conclusión
 - 
+
+
+---
+
+## Registro 002 — Auditoría integral de repositorio, ramas y despliegues
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama auditada:** `ux/package-01-entry`
+- **Commit de referencia de la rama:** `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- **Proyecto Vercel:** `the-circle-community`
+- **Método:** inspección de GitHub (ramas, commits, árbol, archivos y comparaciones) y consultas de Vercel (proyecto, despliegues, dominios, variables de entorno y eventos de compilación).
+- **Tipo:** inventario / arquitectura / despliegues / revisión estática.
+- **Cambios realizados durante la auditoría:** ninguno en código, ramas, despliegues o datos. Esta actualización documental sí añade el presente registro.
+
+### 1. Inventario de ramas y divergencia
+
+En el momento de la consulta se identificaron cuatro ramas relevantes:
+
+| Rama | Diferencia reportada respecto de `main` | Observación |
+|---|---:|---|
+| `main` | Base | Rama predeterminada y referencia de producción |
+| `ux/package-01-entry` | 12 commits adelante | Rama examinada para el paquete de experiencia |
+| `ux/community-first` | 8 commits adelante | Línea anterior de trabajo de comunidad |
+| `fix/storage-guardrails` | 1 commit adelante | Cambio aislado de límites y limpieza de almacenamiento |
+
+La divergencia confirma que los cambios no están consolidados en una sola línea. Los cambios del paquete de UX afectan también `api/community.js`; por ello, la separación frontend/backend no es absoluta. La rama de guardrails contiene cambios de API que no se deben asumir presentes en producción.
+
+**Precaución:** los conteos son una fotografía de la consulta y deben recalcularse antes de cualquier merge. No se declara que las ramas estén limpias, integradas o listas para fusionar.
+
+### 2. Inventario de despliegues
+
+Se consultaron dos páginas del historial de Vercel, con un total de 135 registros visibles en el conjunto recuperado:
+
+| Estado | Cantidad |
+|---|---:|
+| READY | 85 |
+| CANCELED | 30 |
+| ERROR | 20 |
+| **Total** | **135** |
+
+Distribución por referencia Git reportada por Vercel:
+
+| Rama | Despliegues |
+|---|---:|
+| `main` | 122 |
+| `ux/package-01-entry` | 4 |
+| `ux/community-first` | 8 |
+| `fix/storage-guardrails` | 1 |
+| **Total** | **135** |
+
+Los despliegues `READY` indican que Vercel completó el proceso de despliegue, no que los flujos de producto hayan pasado pruebas funcionales. Los despliegues `ERROR` y `CANCELED` permanecen en el historial y no deben confundirse con versiones actualmente servidas.
+
+**Protección de Preview:** el proyecto tiene SSO habilitado para previews. Esto limita los recorridos anónimos externos; un estado `READY` no elimina esa barrera.
+
+### 3. Eventos de compilación
+
+Los registros disponibles de despliegues fallidos muestran fallos durante `npm run build`, con mensajes asociados a TypeScript e integración de componentes. Entre los patrones reportados se encuentran:
+
+- sintaxis TypeScript inválida;
+- tipos incompatibles entre callbacks y funciones;
+- propiedades usadas por la interfaz que no estaban declaradas en los tipos;
+- imports de componentes no disponibles;
+- variables declaradas pero no utilizadas.
+
+No se debe asumir que todos los 20 fallos corresponden a una misma causa raíz. Para cerrar este punto se requiere agrupar cada despliegue por commit y conservar el error principal de cada build. Tampoco se debe inferir que el código actual sigue fallando por el hecho de que una versión histórica falló.
+
+### 4. Estructura del repositorio en la rama examinada
+
+El árbol recuperado contiene, entre otros:
+
+- `api/community.js`: API serverless concentrada en un único archivo.
+- `src/`: aplicación React/TypeScript y estilos.
+- `public/assets/brand/`: logotipos, isotipos y favicon.
+- `public/assets/editorial/`: imágenes editoriales y de comunidad.
+- `public/assets/originales/`: archivos originales de trabajo y variantes.
+- `public/assets/subgroups/`: recursos de subgrupos.
+- `public/`: recursos estáticos y herramientas auxiliares.
+- `package.json` y `package-lock.json`: scripts y dependencias.
+- `vercel.json`: configuración de despliegue.
+- `PRODUCT_ARCHITECTURE.md`, `INVENTARIO_RECURSOS.md` y esta bitácora: documentación de proyecto.
+
+La existencia de archivos dentro de `public/` implica que son candidatos a formar parte del artefacto público del sitio, salvo exclusión específica del build. Se debe revisar con especial cuidado la carpeta de originales, archivos de prueba y paneles administrativos antiguos antes de considerar saneado el paquete público.
+
+### 5. Componentes y módulos funcionales inspeccionados estáticamente
+
+Se revisaron referencias de implementación para:
+
+- registro, inicio de sesión y sesión;
+- perfil y preferencias;
+- directorio y visibilidad;
+- feed, publicaciones, comentarios y reacciones;
+- historias con caducidad;
+- mensajería;
+- bloqueo y denuncias;
+- operaciones administrativas;
+- solicitudes de partners;
+- cierre y eliminación de cuenta.
+
+La revisión previa también identificó el archivo `public/community-admin.html`. Su presencia en el árbol debe considerarse deuda heredada hasta determinar si está enlazado, desplegado y protegido como se espera.
+
+### 6. Riesgos técnicos a mantener abiertos
+
+| ID | Riesgo | Severidad preliminar | Estado |
+|---|---|---|---|
+| ARC-01 | API concentrada en un único archivo, con alto acoplamiento | Media | Abierto |
+| ARC-02 | Consultas de feed y relaciones pueden crecer en coste/latencia | Alta al crecer | Abierto |
+| SEC-01 | Mensajería directa sin solicitud/aceptación previa | Alta | Abierto |
+| SEC-02 | Controles antiabuso y limitación de intentos no evidenciados | Alta | Pendiente de inspección completa |
+| SEC-03 | Confirmación +18 declarativa, no verificación de edad | Alta | Abierto |
+| SEC-04 | Recuperación de contraseña y verificación de correo no identificadas en el flujo | Alta | Abierto |
+| DAT-01 | Eliminación de cuenta no demuestra borrado íntegro de todos los objetos | Alta | Abierto |
+| DAT-02 | Límite de capacidad no atómico ante registros simultáneos | Media/alta | Abierto |
+| STO-01 | Guardrails de almacenamiento están en rama separada | Alta | No integrado |
+| OPS-01 | Panel administrativo heredado en `public/` | Alta | Pendiente de determinar exposición/uso |
+| DOC-01 | README y documento rector no describen el mismo modelo operativo | Media | Abierto |
+| QA-01 | No se identificó una suite automatizada de pruebas en la inspección inicial | Alta | Pendiente de inventario exhaustivo |
+
+La severidad es preliminar y no equivale a una vulnerabilidad explotada. Los riesgos de seguridad requieren prueba controlada y revisión de controles completos antes de emitir un dictamen definitivo.
+
+### 7. Configuración Vercel y secretos
+
+Se inspeccionó el inventario de variables de entorno sin exponer ni copiar valores secretos. Aparecen nombres asociados a credenciales y administración heredada. Se debe determinar para cada variable:
+
+- entornos donde está habilitada;
+- si la referencia de código actual la consume;
+- si pertenece a una función todavía desplegada;
+- si es redundante o puede retirarse mediante un cambio controlado.
+
+No se incluye ningún valor secreto en esta bitácora. No se modificaron variables.
+
+### 8. Límites y correcciones de alcance
+
+- La auditoría de ramas y despliegues es una fotografía temporal, no una prueba de equivalencia de contenido.
+- La inspección estática no certifica que un endpoint sea explotable ni que un flujo funcione en navegador.
+- Los errores de builds históricos no demuestran que el commit actual tenga esos errores.
+- Los datos existentes de cuentas y publicaciones son datos de prueba del propietario, según la declaración del proyecto; no constituyen adopción externa.
+- No se realizaron merges, eliminaciones, cambios de configuración, limpiezas ni despliegues.
+
+### 9. Próximo paquete de auditoría: inventario de frontend y recursos
+
+Continuar sobre el mismo commit de referencia, sin crear ramas ni modificar código:
+
+1. Enumerar todos los archivos de `src/`, componentes, páginas, hooks, utilidades y hojas de estilo.
+2. Construir un mapa de dependencias: entrada de aplicación → layouts → páginas → componentes → servicios/API.
+3. Identificar rutas, estados, modales, formularios, botones y acciones; distinguir controles funcionales de elementos visuales.
+4. Inventariar todos los recursos gráficos por carpeta, tamaño, formato y referencias desde el código.
+5. Revisar imágenes duplicadas, originales de trabajo y recursos no utilizados.
+6. Inspeccionar CSS global, tokens, breakpoints, responsive, tipografía, contraste y reglas de movimiento.
+7. Registrar por componente: archivo, responsabilidad, dependencias, estados, acciones, endpoint asociado, riesgo y pruebas pendientes.
+
+**Criterio de cierre:** ningún módulo se marca como auditado por el mero hecho de haber localizado su archivo. Debe existir evidencia de su implementación y, cuando corresponda, prueba en ejecución.
+
