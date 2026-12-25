@@ -21,7 +21,7 @@ const topics: Topic[] = [
   { id: 'fantasias', title: 'Fantasías', description: 'Imaginación y conversación; compartir una fantasía no implica querer realizarla.', prompt: 'Respeta el contexto y los límites de cada conversación.', icon: Flame, image: '/assets/editorial/cultura-seda.webp' },
   { id: 'fetichismos', title: 'Fetichismos', description: 'Intereses y prácticas desde la información, el respeto y el consentimiento.', prompt: 'Evita etiquetas, burlas o presiones.', icon: Eye, image: '/assets/subgroups/fetichismos.webp' },
   { id: 'bdsm', title: 'BDSM', description: 'Conocimiento, comunicación, acuerdos y prácticas responsables.', prompt: 'El consentimiento informado y los límites son indispensables.', icon: ShieldCheck, image: '/assets/editorial/fetichismos-editorial.webp' },
-  { id: 'swinging', title: 'Swinging', description: 'Perspectivas y conversaciones sobre acuerdos, vínculos y experiencias compartidas.', prompt: 'Cada relación define sus propios acuerdos.', icon: Users },
+  { id: 'swinging', title: 'Swinging', description: 'Perspectivas y conversaciones sobre acuerdos, vínculos y experiencias compartidas.', prompt: 'Cada relación define sus propios acuerdos.', icon: Users, image: '/assets/editorial/swingers-editorial.webp' },
   { id: 'nudismo', title: 'Nudismo', description: 'Naturaleza, cuerpo y libertad desde el respeto y la convivencia.', prompt: 'La comodidad y el consentimiento de cada persona van primero.', icon: Leaf, image: '/assets/subgroups/nudismo.webp' }
 ];
 
