@@ -22,8 +22,15 @@ const sections = [
 
 export function CommunityShell({ member, onLogout }: Props) {
   const [section, setSection] = useState('comunidad');
+  const [profileTargetId, setProfileTargetId] = useState<string | undefined>(undefined);
   const [feedFilter, setFeedFilter] = useState('todas');
-  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); setSection(next); };
+  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); if (next !== 'explorar') setProfileTargetId(undefined); setSection(next); };
+  const openMemberProfile = (memberId: string) => {
+    if (memberId === currentMember.id) { openSection('perfil'); return; }
+    setProfileTargetId(memberId);
+    setSection('explorar');
+  };
+  const closeMemberProfile = () => { setProfileTargetId(undefined); setSection('comunidad'); };
   const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -139,7 +146,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
@@ -161,11 +168,11 @@ export function CommunityShell({ member, onLogout }: Props) {
               <div className="tc-feed">
                 {feedLoading && posts.length === 0 ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : feedLoading ? <div className="tc-feed-state" role="status">Actualizando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'La conversación empieza contigo.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
                   <article className="tc-post" key={post.id}>
-                    <div className="tc-post__meta"><div className="tc-avatar tc-avatar--small">{post.authorAlias.slice(0,1).toUpperCase()}</div><div><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></div></div>
+                    <div className="tc-post__meta"><button type="button" className="tc-post__author" onClick={() => openMemberProfile(post.authorId)} aria-label={`Ver perfil de ${post.authorAlias}`}><span className="tc-avatar tc-avatar--small">{post.authorHasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(post.authorId)}`} alt="" loading="lazy" /> : post.authorAlias.slice(0,1).toUpperCase()}</span><span className="tc-post__author-copy"><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></span></button></div>
                     {post.body && <p className="tc-post__body">{post.body}</p>}
                     {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}&postId=${encodeURIComponent(post.id)}`} alt="Imagen compartida por un miembro" loading="lazy" /> }
                     <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span></div>
-                    {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <p key={commentItem.id}><strong>{commentItem.authorAlias}</strong> {commentItem.body}</p>)}</div>}
+                    {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <p key={commentItem.id}><button type="button" className="tc-inline-profile-link" onClick={() => openMemberProfile(commentItem.authorId)}>{commentItem.authorAlias}</button> {commentItem.body}</p>)}</div>}
                     <form className="tc-comment-form" onSubmit={event => { event.preventDefault(); void comment(post.id); }}><input aria-label="Escribe un comentario" value={commentDrafts[post.id] || ''} onChange={event => setCommentDrafts(current => ({ ...current, [post.id]: event.target.value }))} minLength={2} maxLength={600} placeholder="Añade una respuesta…" /><button type="submit" disabled={(commentDrafts[post.id] || '').trim().length < 2}><Send size={16} /><span>Responder</span></button></form>
                   </article>
                 ))}
