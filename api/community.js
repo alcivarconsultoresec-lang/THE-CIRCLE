@@ -554,17 +554,27 @@ export default async function handler(req, res) {
       const category = cleanText(req.body?.category, 32);
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
+      if ((!body || body.length < 2) && !encoded || !CATEGORIES.has(category)) {
+        return json(res, 400, { error: 'Escribe al menos dos caracteres o añade una imagen y selecciona una categoría.' });
+      }
       let mediaId = null;
       if (encoded) {
-        if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
-        const bytes=Buffer.from(encoded,'base64');
-        if (!bytes.length||bytes.length>1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
-        mediaId=randomUUID();
-        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return json(res, 400, { error: 'Formato de imagen no válido.' });
+        const bytes = Buffer.from(encoded, 'base64');
+        if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
+        mediaId = randomUUID();
+        await put('community/media/' + mediaId, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: mime });
       }
-      if ((!body||body.length<2) && !mediaId || !CATEGORIES.has(category)) return json(res, 400, { error: 'Escribe una publicación o añade una imagen y selecciona una categoría.' });
       const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
-      await write('community/posts/' + post.id + '.json', post);
+      try {
+        await write('community/posts/' + post.id + '.json', post);
+      } catch (error) {
+        if (mediaId) {
+          const orphan = await list({ prefix: 'community/media/' + mediaId, limit: 1 });
+          for (const blob of orphan.blobs) if (blob.pathname === 'community/media/' + mediaId) await del(blob.url).catch(() => {});
+        }
+        throw error;
+      }
       return json(res, 201, { ok: true, post });
     }
 
