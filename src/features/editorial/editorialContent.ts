@@ -2,6 +2,7 @@ export type EditorialCategory = 'Consentimiento' | 'Bienestar' | 'Cultura' | 'Ex
 
 export type EditorialArticle = {
   id: string;
+  image: string;
   category: EditorialCategory;
   title: string;
   excerpt: string;
@@ -19,6 +20,7 @@ export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cul
 export const editorialArticles: EditorialArticle[] = [
   {
     id: 'consentimiento-conversacion',
+    image: '/assets/editorial/convivencia-respeto.webp',
     category: 'Consentimiento',
     title: 'El consentimiento también es una conversación',
     excerpt: 'No es una casilla que se marca una vez. Es una práctica compartida, clara y libre de presión.',
@@ -36,6 +38,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'limites-sin-culpa',
+    image: '/assets/editorial/comunidad-movimiento.webp',
     category: 'Bienestar',
     title: 'Poner límites sin sentir culpa',
     excerpt: 'Conocer tus propios límites es una forma de cuidado y también una manera de relacionarte con honestidad.',
@@ -52,6 +55,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'privacidad-digital',
+    image: '/assets/editorial/cultura-manos.webp',
     category: 'Cultura',
     title: 'Intimidad y privacidad en la vida digital',
     excerpt: 'Compartir una parte de ti no significa renunciar al control sobre tus imágenes, conversaciones o datos.',
@@ -68,6 +72,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'curiosidad-exploracion',
+    image: '/assets/editorial/costa-cobalto.webp',
     category: 'Exploración',
     title: 'La curiosidad no obliga a nada',
     excerpt: 'Explorar ideas, deseos y preguntas puede ser valioso incluso cuando decides que algo no es para ti.',
