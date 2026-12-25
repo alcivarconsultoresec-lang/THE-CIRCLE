@@ -5,6 +5,7 @@ import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { MessagingPage } from '../features/messaging/MessagingPage';
 import { StoriesBar } from '../features/stories/StoriesBar';
 import { EditorialPage } from '../features/editorial/EditorialPage';
+import { ConnectionPage } from '../features/connections/ConnectionPage';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
@@ -20,6 +21,7 @@ const sections = [
 
 export function CommunityShell({ member, onLogout }: Props) {
   const [section, setSection] = useState('comunidad');
+  const [feedFilter, setFeedFilter] = useState('todas');
   const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState('');
@@ -122,7 +124,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
@@ -140,9 +142,9 @@ export function CommunityShell({ member, onLogout }: Props) {
               </form>
               {error && <p className="tc-form-error tc-inline-message" role="alert">{error}</p>}
               {notice && <p className="tc-success-message" role="status">{notice}</p>}
-              <div className="tc-feed-heading"><h2>Lo que se está compartiendo</h2><span>{posts.length} publicaciones</span></div>
+              <div className="tc-feed-heading"><div><h2>{feedFilter === 'todas' ? 'Lo que se está compartiendo' : 'Conversaciones por tema'}</h2><button type="button" className="tc-feed-reset" onClick={() => setFeedFilter('todas')}>Ver todas</button></div><span>{posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length} publicaciones</span></div>
               <div className="tc-feed">
-                {posts.length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>La conversación empieza contigo.</h3><p>Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.</p></div> : posts.map(post => (
+                {posts.length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>La conversación empieza contigo.</h3><p>Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.</p></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
                   <article className="tc-post" key={post.id}>
                     <div className="tc-post__meta"><div className="tc-avatar tc-avatar--small">{post.authorAlias.slice(0,1).toUpperCase()}</div><div><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></div></div>
                     {post.body && <p className="tc-post__body">{post.body}</p>}
