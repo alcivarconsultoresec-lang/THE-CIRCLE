@@ -3,6 +3,7 @@ import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkle
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { MessagingPage } from '../features/messaging/MessagingPage';
+import { StoriesBar } from '../features/stories/StoriesBar';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
@@ -123,6 +124,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
+              <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
               <form className="tc-composer" onSubmit={publish}>
                 <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
                 <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="¿Qué te gustaría poner en conversación?" />
