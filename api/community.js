@@ -362,9 +362,16 @@ export default async function handler(req, res) {
       const authorId = type === 'profile' ? id : type === 'message' ? target.value.fromId : target.value.authorId;
       if (authorId === member.id) return json(res, 400, { error: 'No puedes denunciar tu propio contenido.' });
       if (type === 'comment' && target.value.postId !== parentId) return json(res, 400, { error: 'El comentario no corresponde a esa publicación.' });
-      if (type === 'comment') {
-        const parent = await readPath('community/posts/' + parentId + '.json');
-        if (!parent || parent.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
+      if (type === 'comment' || type === 'post') {
+        const postId = type === 'post' ? id : parentId;
+        const post = await readPath('community/posts/' + postId + '.json');
+        if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
+        const postAuthor = await readPath('community/members/' + post.value.authorId + '.json');
+        if (!postAuthor || postAuthor.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId)) || (Array.isArray(postAuthor.value.blockedMemberIds) && postAuthor.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Contenido no disponible.' });
+        if (type === 'comment') {
+          const commentAuthor = await readPath('community/members/' + authorId + '.json');
+          if (!commentAuthor || commentAuthor.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(authorId)) || (Array.isArray(commentAuthor.value.blockedMemberIds) && commentAuthor.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Comentario no disponible.' });
+        }
       }
       if (type === 'story' && (target.value.expiresAt <= Date.now() || target.value.status !== 'active')) return json(res, 404, { error: 'Historia no disponible.' });
       if (type === 'story') {
@@ -553,7 +560,7 @@ export default async function handler(req, res) {
       }
       if (storyId) {
         const story = await readPath('community/stories/'+storyId+'.json');
-        if (story && story.value.expiresAt>Date.now() && story.value.status==='active' && story.value.mediaId===mediaId) {
+        if (story && story.value.expiresAt>Date.now() && story.value.status==='active' && !story.value.hidden && story.value.mediaId===mediaId) {
           const author = await readPath('community/members/'+story.value.authorId+'.json');
           allowed = Boolean(author && author.value.status==='active' && !hiddenIds.has(story.value.authorId) && !(Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id)));
         }
