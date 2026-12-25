@@ -383,7 +383,6 @@ export default async function handler(req, res) {
       const targetId = cleanText(req.query?.id, 64);
       if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === member.id) return json(res, 400, { error: 'Perfil no válido.' });
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
-      const allMembers = await listAll('community/members/');
       const target = await readPath('community/members/' + targetId + '.json');
       if (!target || target.value.status !== 'active' || hiddenIds.has(targetId) || (Array.isArray(target.value.blockedMemberIds) && target.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Este perfil no está disponible.' });
       const p = target.value;
@@ -407,6 +406,7 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return res.status(400).end();
       const target = targetId === member.id ? member : (await readPath('community/members/' + targetId + '.json'))?.value;
       if (!target || target.status !== 'active' || !target.avatarPath) return res.status(404).end();
+      if (targetId !== member.id && ((Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(targetId)) || (Array.isArray(target.blockedMemberIds) && target.blockedMemberIds.includes(member.id)))) return res.status(404).end();
       const found = await list({ prefix: target.avatarPath, limit: 1 });
       const blob = found.blobs.find(x => x.pathname === target.avatarPath);
       if (!blob) return res.status(404).end();
