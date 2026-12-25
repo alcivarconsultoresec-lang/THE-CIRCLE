@@ -1142,3 +1142,17 @@ Se mantienen estas restricciones:
 - **Manejo de errores:** la interfaz distingue el éxito de publicación de un fallo posterior al refrescar la lista.
 - **Contrato reutilizado:** `stories` (GET), `story` (POST), `media` (GET con `storyId`).
 - **Estado:** implementación incorporada en la rama de trabajo. No se ejecutó build, prueba de carga/lectura de medios ni recorrido en navegador. No se desplegó ni se fusionó a `main`.
+
+
+## Paquete 07 — Espacio editorial independiente
+
+- **Rama:** `ux/package-01-entry`.
+- **Componente principal:** `src/features/editorial/EditorialPage.tsx`.
+- **Biblioteca de contenido:** `src/features/editorial/editorialContent.ts`.
+- **Integración:** destino «Editorial» en la navegación autenticada; mantiene el identificador interno `aprender` y reemplaza la pantalla provisional.
+- **Experiencia:** portada editorial con artículo destacado, biblioteca en tarjetas, filtros por categoría, búsqueda por título/resumen/tema, lectura completa y enlaces a otras lecturas.
+- **Contenido inicial:** cuatro artículos desarrollados sobre consentimiento, límites personales, privacidad digital y curiosidad/exploración. Cada artículo tiene introducción, secciones, recomendaciones prácticas y cierre.
+- **Separación del foro:** los artículos se leen en una interfaz editorial propia; no se mezclan con publicaciones, reacciones ni comentarios del feed.
+- **Diseño responsive:** portada, tarjetas y lectura adaptadas a pantallas estrechas.
+- **Alcance real:** contenido editorial estático versionado en el repositorio. No existe todavía CMS, panel de edición, API editorial, comentarios editoriales ni publicación dinámica; no se simula ninguna de esas capacidades.
+- **Estado:** código incorporado en la rama de trabajo. No se ejecutó build ni recorrido en navegador; no se desplegó ni se fusionó a `main`.
