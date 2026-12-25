@@ -1257,3 +1257,5 @@ Archivos: `src/app/AccessScreen.tsx`, `src/app/rebuild.css`, `src/features/edito
 Commits: `2b9ee7651273eb708d2f2a10f822eb0cc4b9ddc7`, `3aa8430822e4fc0828cbab2a382568fe71b8b68f`, `e8edd9ec9a35388abb11e9c088bf0ccf24d1b58f`, `97eb7457b0345402c41aa78f34b13326ee5bf217`, `592f1dca81a675895f2e5521d38b3ff344c42afc`.
 
 Verificación ejecutada: revisión estática de rutas de recursos e integración de componentes. No se ejecutó build, lint ni prueba de navegador. No se generó Preview, no se desplegó y no se modificó `main` ni el almacenamiento.
+
+Corrección complementaria del mismo entregable: la pantalla de entrada expresa de forma directa el propósito adulto de la comunidad (deseo, placer, curiosidad y vínculos); los perfiles sin ciudad dejan de mostrar Santiago como ubicación supuesta. No se modifica ningún dato de perfil.
