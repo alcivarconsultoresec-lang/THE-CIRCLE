@@ -525,8 +525,13 @@ export default async function handler(req, res) {
       const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => m.fromId === member.id || m.toId === member.id);
       const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
-      const counterparts = await Promise.all(counterpartIds.map(id => readPath('community/members/' + id + '.json')));
-      const unavailable = new Set(counterparts.filter(item => !item || item.value.status !== 'active' || (Array.isArray(item.value.blockedMemberIds) && item.value.blockedMemberIds.includes(member.id))).map(item => item?.value?.id).filter(Boolean));
+      const memberRecords = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
+      const activeMembers = await Promise.all(memberRecords.blobs.map(readBlob));
+      const memberById = new Map(activeMembers.map(item => [item.id, item]));
+      const unavailable = new Set(counterpartIds.filter(id => {
+        const other = memberById.get(id);
+        return !other || other.status !== 'active' || (Array.isArray(other.blockedMemberIds) && other.blockedMemberIds.includes(member.id));
+      }));
       const threads = new Map();
       for (const message of all) {
         const otherId = message.fromId === member.id ? message.toId : message.fromId;
