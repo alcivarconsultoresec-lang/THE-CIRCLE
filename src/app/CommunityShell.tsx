@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound } from 'lucide-react';
+import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound, ImagePlus, X, Plus } from 'lucide-react';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
 
@@ -18,6 +19,8 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState('');
+  const [selectedImage, setSelectedImage] = useState<PreparedCommunityImage | null>(null);
+  const [preparingImage, setPreparingImage] = useState(false);
   const [category, setCategory] = useState('conversacion');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -28,6 +31,10 @@ export function CommunityShell({ member, onLogout }: Props) {
     const result = await request<{ posts: Post[] }>('feed');
     setPosts(result.posts || []);
   }, []);
+
+  useEffect(() => {
+    return () => { if (selectedImage?.previewUrl) URL.revokeObjectURL(selectedImage.previewUrl); };
+  }, [selectedImage]);
 
   useEffect(() => {
     let active = true;
@@ -41,16 +48,30 @@ export function CommunityShell({ member, onLogout }: Props) {
 
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft.trim()) return;
+    if (!draft.trim() && !selectedImage) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      await request('post', 'POST', { category, body: draft.trim() });
+      await request('post', 'POST', { category, body: draft.trim(), mime: selectedImage?.mime, data: selectedImage?.data });
       setDraft('');
+      setSelectedImage(null);
       await loadFeed();
       setNotice('Tu publicación ya forma parte de la conversación.');
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo publicar.'));
     } finally { setBusy(false); }
+  }
+
+  async function chooseImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPreparingImage(true); setError(''); setNotice('');
+    try {
+      const prepared = await prepareCommunityImage(file);
+      setSelectedImage(prepared);
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudo preparar la imagen.'));
+    } finally { setPreparingImage(false); }
   }
 
   async function comment(postId: string) {
@@ -103,7 +124,14 @@ export function CommunityShell({ member, onLogout }: Props) {
               <form className="tc-composer" onSubmit={publish}>
                 <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
                 <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="¿Qué te gustaría poner en conversación?" />
-                <div className="tc-composer__bottom"><select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option></select><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || !draft.trim()}><Send size={16} /> Publicar</button></div>
+                {selectedImage && <div className="tc-composer__preview"><img src={selectedImage.previewUrl} alt="Vista previa de tu imagen" /><button type="button" onClick={() => setSelectedImage(null)} aria-label="Quitar imagen"><X size={17} /></button><span>Imagen optimizada para compartir</span></div>}
+                <div className="tc-composer__bottom">
+                  <div className="tc-composer__tools">
+                    <label className="tc-image-picker"><ImagePlus size={17} /><span>{preparingImage ? 'Preparando…' : 'Añadir imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparingImage || busy} /></label>
+                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option></select>
+                  </div>
+                  <button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparingImage || (!draft.trim() && !selectedImage)}><Send size={16} /> {busy ? 'Publicando…' : 'Publicar'}</button>
+                </div>
               </form>
               {error && <p className="tc-form-error tc-inline-message" role="alert">{error}</p>}
               {notice && <p className="tc-success-message" role="status">{notice}</p>}
@@ -112,8 +140,8 @@ export function CommunityShell({ member, onLogout }: Props) {
                 {posts.length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>La conversación empieza contigo.</h3><p>Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.</p></div> : posts.map(post => (
                   <article className="tc-post" key={post.id}>
                     <div className="tc-post__meta"><div className="tc-avatar tc-avatar--small">{post.authorAlias.slice(0,1).toUpperCase()}</div><div><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></div></div>
-                    <p className="tc-post__body">{post.body}</p>
-                    {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}`} alt="Imagen compartida por un miembro" loading="lazy" />}
+                    {post.body && <p className="tc-post__body">{post.body}</p>}
+                    {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}&postId=${encodeURIComponent(post.id)}`} alt="Imagen compartida por un miembro" loading="lazy" /> }
                     <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span></div>
                     {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <p key={commentItem.id}><strong>{commentItem.authorAlias}</strong> {commentItem.body}</p>)}</div>}
                     <form className="tc-comment-form" onSubmit={event => { event.preventDefault(); void comment(post.id); }}><input aria-label="Escribe un comentario" value={commentDrafts[post.id] || ''} onChange={event => setCommentDrafts(current => ({ ...current, [post.id]: event.target.value }))} minLength={2} maxLength={600} placeholder="Añade una respuesta…" /><button type="submit" disabled={(commentDrafts[post.id] || '').trim().length < 2}><Send size={16} /><span>Responder</span></button></form>
