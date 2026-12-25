@@ -24,6 +24,7 @@ export function EditorialPage() {
         <button type="button" className="tc-editorial-back" onClick={() => setSelected(null)}><ArrowLeft size={17} /> Volver a Editorial</button>
         <article className="tc-article">
           <div className="tc-article__eyebrow"><span>{selected.category}</span><span>{selected.dateLabel}</span></div>
+          <div className="tc-article__hero"><img src={selected.image} alt="" /></div>
           <h1>{selected.title}</h1>
           <p className="tc-article__dek">{selected.excerpt}</p>
           <div className="tc-article__byline"><span>{selected.author}</span><span><Clock3 size={14} /> {selected.readMinutes} min de lectura</span></div>
@@ -56,13 +57,13 @@ export function EditorialPage() {
 
       <div className="tc-editorial__featured">
         <div className="tc-editorial__featured-copy"><span className="tc-editorial-kicker">PARA EMPEZAR · {featured.category.toUpperCase()}</span><h2>{featured.title}</h2><p>{featured.excerpt}</p><div className="tc-editorial__meta"><span>{featured.author}</span><span><Clock3 size={14} /> {featured.readMinutes} min</span></div><button type="button" onClick={() => setSelected(featured)}>Leer artículo <ArrowRight size={17} /></button></div>
-        <div className="tc-editorial__featured-art" aria-hidden="true"><span>01</span><div className="tc-editorial__orbit tc-editorial__orbit--one" /><div className="tc-editorial__orbit tc-editorial__orbit--two" /><div className="tc-editorial__orbit tc-editorial__orbit--three" /><small>ESCUCHAR<br />·<br />COMPRENDER<br />·<br />ELEGIR</small></div>
+        <div className="tc-editorial__featured-art"><img src={featured.image} alt="" /><span>01</span><small>ESCUCHAR · COMPRENDER · ELEGIR</small></div>
       </div>
 
       <div className="tc-editorial__library">
         <div className="tc-editorial__library-heading"><div><span className="tc-eyebrow">LA BIBLIOTECA</span><h2>Lecturas para explorar</h2></div><span>{visible.length} {visible.length === 1 ? 'artículo' : 'artículos'}</span></div>
         <div className="tc-editorial__tools"><div className="tc-editorial__filters" aria-label="Filtrar artículos">{editorialCategories.map(category => <button type="button" key={category} className={filter === category ? 'is-active' : ''} onClick={() => setFilter(category)}>{category}</button>)}</div><label className="tc-editorial__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar una idea…" aria-label="Buscar artículos" /></label></div>
-        {visible.length ? <div className="tc-editorial__grid">{visible.map((article, index) => <article className="tc-editorial-card" key={article.id}><div className={'tc-editorial-card__art tc-editorial-card__art--' + (index % 4 + 1)}><span>{String(index + 1).padStart(2, '0')}</span><i /><small>{article.category.toUpperCase()}</small></div><div className="tc-editorial-card__body"><div className="tc-editorial-card__meta"><span>{article.category}</span><span><Clock3 size={13} /> {article.readMinutes} min</span></div><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Leer artículo <ArrowRight size={16} /></button></div></article>)}</div> : <div className="tc-editorial__empty"><Search size={22} /><h3>No encontramos esa lectura</h3><p>Prueba con otra palabra o cambia la categoría.</p><button type="button" onClick={() => { setFilter('Todas'); setSearch(''); }}>Ver todos los artículos</button></div>}
+        {visible.length ? <div className="tc-editorial__grid">{visible.map((article, index) => <article className="tc-editorial-card" key={article.id}><div className="tc-editorial-card__art"><img src={article.image} alt="" loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span><small>{article.category.toUpperCase()}</small></div><div className="tc-editorial-card__body"><div className="tc-editorial-card__meta"><span>{article.category}</span><span><Clock3 size={13} /> {article.readMinutes} min</span></div><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Leer artículo <ArrowRight size={16} /></button></div></article>)}</div> : <div className="tc-editorial__empty"><Search size={22} /><h3>No encontramos esa lectura</h3><p>Prueba con otra palabra o cambia la categoría.</p><button type="button" onClick={() => { setFilter('Todas'); setSearch(''); }}>Ver todos los artículos</button></div>}
       </div>
       <footer className="tc-editorial__footer"><span>THE CIRCLE / EDITORIAL</span><p>Aprender también es una forma de encontrarnos.</p></footer>
     </section>
