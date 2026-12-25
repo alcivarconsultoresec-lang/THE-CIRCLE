@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Camera, Check, LoaderCircle, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { Camera, Check, Circle, CircleCheck, LoaderCircle, Save, ShieldCheck, UserRound } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
 
@@ -54,6 +54,7 @@ export function ProfilePage({ member, onUpdated }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [avatarVersion, setAvatarVersion] = useState(0);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
     setAlias(member.alias || '');
@@ -65,6 +66,15 @@ export function ProfilePage({ member, onUpdated }: Props) {
     setShowDesires(Boolean(member.showDesires));
     setShowBoundaries(Boolean(member.showBoundaries));
   }, [member]);
+
+  const completionItems = [
+    { label: 'Alias público', done: alias.trim().length >= 2 },
+    { label: 'Ciudad', done: Boolean(city.trim()) },
+    { label: 'Presentación', done: Boolean(bio.trim()) },
+    { label: 'Intereses', done: Boolean(interests.split(',').some(item => item.trim())) },
+    { label: 'Foto de perfil', done: Boolean(member.hasAvatar) }
+  ];
+  const completion = Math.round(completionItems.filter(item => item.done).length / completionItems.length * 100);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,8 +100,8 @@ export function ProfilePage({ member, onUpdated }: Props) {
     try {
       const image = await prepareAvatar(file);
       await request('avatar', 'POST', image);
-      const result = await request<ProfileResponse>('me');
-      onUpdated(result.member);
+      onUpdated({ ...member, hasAvatar: true });
+      setAvatarFailed(false);
       setAvatarVersion(value => value + 1);
       setNotice('Tu foto de perfil está actualizada.');
     } catch (cause) {
@@ -108,8 +118,8 @@ export function ProfilePage({ member, onUpdated }: Props) {
       </div>
       <div className="tc-profile__identity">
         <div className="tc-profile__avatar">
-          {member.hasAvatar
-            ? <img src={`/api/community?action=avatar&v=${avatarVersion}`} alt="Tu foto de perfil" />
+          {member.hasAvatar && !avatarFailed
+            ? <img src={`/api/community?action=avatar&v=${avatarVersion}`} alt="Tu foto de perfil" onError={() => setAvatarFailed(true)} />
             : <span>{member.alias.slice(0, 1).toUpperCase() || <UserRound size={30} />}</span>}
           <label className="tc-profile__camera" title="Cambiar foto">
             {uploading ? <LoaderCircle size={17} className="tc-spin" /> : <Camera size={17} />}
@@ -117,6 +127,11 @@ export function ProfilePage({ member, onUpdated }: Props) {
           </label>
         </div>
         <div><strong>{member.alias}</strong><span>{member.city || 'Santiago · THE CIRCLE'}</span><small>Foto privada para miembros con acceso a tu perfil.</small></div>
+      </div>
+      <div className="tc-profile-progress" aria-label={`Perfil completado al ${completion}%`}>
+        <div className="tc-profile-progress__heading"><div><span className="tc-eyebrow">TU PERFIL</span><strong>{completion}% completo</strong></div><span>Comparte a tu ritmo</span></div>
+        <div className="tc-profile-progress__track"><span style={{ width: `${completion}%` }} /></div>
+        <ul>{completionItems.map(item => <li key={item.label}>{item.done ? <CircleCheck size={16} /> : <Circle size={16} />}<span>{item.label}</span></li>)}</ul>
       </div>
       <form className="tc-profile__form" onSubmit={save}>
         <div className="tc-profile__section-title"><h2>Presentación</h2><span>Lo esencial para reconocerte</span></div>
