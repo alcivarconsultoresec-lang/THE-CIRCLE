@@ -379,6 +379,17 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true });
     }
 
+    if (action === 'member-profile' && req.method === 'GET') {
+      const targetId = cleanText(req.query?.id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === member.id) return json(res, 400, { error: 'Perfil no válido.' });
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      const allMembers = await listAll('community/members/');
+      const target = await readPath('community/members/' + targetId + '.json');
+      if (!target || target.value.status !== 'active' || hiddenIds.has(targetId) || (Array.isArray(target.value.blockedMemberIds) && target.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Este perfil no está disponible.' });
+      const p = target.value;
+      return json(res, 200, { profile: { id:p.id, alias:p.alias, bio:p.bio||'', city:p.city||'', interests:Array.isArray(p.interests)?p.interests:[], desires:p.showDesires?(p.desires||''):'', boundaries:p.showBoundaries?(p.boundaries||''):'', hasAvatar:Boolean(p.avatarPath) } });
+    }
+
     if (action === 'members' && req.method === 'GET') {
       const found = await list({ prefix: 'community/members/', limit: 500 });
       const allMembers = (await Promise.all(found.blobs.map(readBlob))).filter(item => item.status === 'active');
