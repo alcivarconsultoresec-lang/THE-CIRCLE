@@ -340,7 +340,13 @@ export default async function handler(req, res) {
         type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
       if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId)) || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo válido para la denuncia.' });
       const target = await readPath(path);
-      if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
+      if (!target || target.value.hidden) return json(res, 404, { error: 'Contenido no disponible.' });
+      if (target.value.authorId === member.id) return json(res, 400, { error: 'No puedes denunciar tu propio contenido.' });
+      if (type === 'comment' && target.value.postId !== parentId) return json(res, 400, { error: 'El comentario no corresponde a esa publicación.' });
+      if (type === 'comment') {
+        const parent = await readPath('community/posts/' + parentId + '.json');
+        if (!parent || parent.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
+      }
       const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, createdAt: new Date().toISOString(), status: 'open' };
       await write('community/reports/' + report.id + '.json', report);
       return json(res, 201, { ok: true });
