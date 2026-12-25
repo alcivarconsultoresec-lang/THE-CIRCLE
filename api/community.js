@@ -542,6 +542,12 @@ export default async function handler(req, res) {
 
     if (action === 'story' && req.method === 'POST') {
       await purgeExpiredStories();
+      const currentStories = await list({ prefix: 'community/stories/', limit: 500 });
+      if (currentStories.blobs.length >= 500) return json(res, 409, { error: 'La comunidad alcanzó el límite temporal de historias activas. Inténtalo más tarde.' });
+      const ownStories = await Promise.all(currentStories.blobs.map(readBlob));
+      if (ownStories.filter(item => item.authorId === member.id && item.expiresAt > Date.now() && !item.hidden).length >= 3) {
+        return json(res, 429, { error: 'Puedes mantener hasta 3 historias activas al mismo tiempo.' });
+      }
       const body = cleanText(req.body?.body, 420);
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
