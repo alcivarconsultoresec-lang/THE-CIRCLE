@@ -6,9 +6,9 @@ import type { Member } from '../../app/types';
 type MessageItem = { id: string; fromId: string; toId: string; body: string; createdAt: string };
 type Thread = { memberId: string; alias: string; messages: MessageItem[] };
 type Contact = Pick<Member, 'id' | 'alias' | 'city' | 'hasAvatar'>;
-type Props = { currentMemberId: string };
+type Props = { currentMemberId: string; initialContact?: Contact | null };
 
-export function MessagingPage({ currentMemberId }: Props) {
+export function MessagingPage({ currentMemberId, initialContact }: Props) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [activeId, setActiveId] = useState('');
@@ -43,6 +43,16 @@ export function MessagingPage({ currentMemberId }: Props) {
   }, []);
 
   useEffect(() => { void loadInitial(); }, [loadInitial]);
+
+  useEffect(() => {
+    if (!initialContact) return;
+    setDraftContact(initialContact);
+    setActiveId(initialContact.id);
+    setContactMode(false);
+    setSearch('');
+    setError('');
+    setNotice('');
+  }, [initialContact]);
 
   const activeThread = useMemo(() => {
     const existing = threads.find(thread => thread.memberId === activeId);
