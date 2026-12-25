@@ -162,3 +162,80 @@ Orden de precedencia cuando haya contradicciones:
 4. Informes o mensajes históricos.
 
 No asumir que una afirmación antigua sigue vigente. Toda auditoría debe indicar el commit exacto que examinó y separar hechos verificados, inferencias y pruebas no realizadas.
+
+
+---
+
+## 10. Cambio de método: reconstrucción de ingeniería
+
+**Decisión vigente desde el 25 de diciembre de 2026:** se detienen las auditorías repetitivas y las pruebas de aceptación sobre componentes que ya se sabe que no funcionan. Los bloqueos se tratan como problemas de ingeniería: se identifican los componentes y contratos afectados, se reemplazan o reconstruyen y se integran en paquetes funcionales.
+
+### Reglas de ejecución
+
+1. No crear nuevas ramas por paquete ni por auditoría. El trabajo continúa en `ux/package-01-entry`.
+2. No fusionar a `main`, cambiar producción ni modificar datos persistentes sin autorización expresa.
+3. No realizar nuevas auditorías generales ni seguir ampliando matrices para componentes conocidos como defectuosos.
+4. Cada paquete debe entregar componentes implementados, integrados y con responsabilidades claras.
+5. La verificación al cierre de cada paquete se limita a comprobar que la implementación nueva cumple su contrato; no se convierte en otra ronda de diagnóstico.
+6. No utilizar datos simulados para aparentar funcionalidades conectadas. Los estados vacíos deben ser explícitos.
+7. Mantener la prioridad frontend-first. Los contratos backend existentes se reutilizan mientras permitan la experiencia; cualquier reconstrucción backend debe responder a una necesidad concreta del producto.
+8. Preservar las cuentas y publicaciones de prueba existentes. No migrar, borrar ni reinicializar almacenamiento durante esta reconstrucción.
+
+### Arquitectura frontend de destino
+
+La experiencia se reorganiza por dominios funcionales, evitando que una única página concentre estado, transporte HTTP, formularios, navegación y renderizado:
+
+- `src/app/`: composición raíz, sesión, ciclo de vida y cliente HTTP.
+- `src/features/auth/` (migración desde `src/app/AccessScreen.tsx`): registro, inicio y estados de acceso.
+- `src/features/community/` (migración desde `src/app/CommunityShell.tsx`): navegación autenticada y feed.
+- `src/features/profile/`: perfil, avatar y privacidad.
+- `src/features/discovery/`: directorio, filtros y perfiles públicos.
+- `src/features/messaging/`: bandeja, conversaciones y controles de contacto.
+- `src/features/stories/`: historias y medios.
+- `src/features/editorial/`: blog, aprendizaje y contenidos independientes del foro.
+- `src/shared/ui/`: componentes visuales reutilizables.
+- `src/shared/styles/`: tokens y estilos globales por sistema.
+
+La separación por carpetas se completará progresivamente al reconstruir cada paquete; no se moverá código en masa sin migrar sus dependencias.
+
+### Paquete de ingeniería 01 — Acceso y contenedor comunitario
+
+**Implementado en la rama `ux/package-01-entry`:**
+
+- Cliente HTTP común con credenciales same-origin, no-cache, errores normalizados y serialización JSON.
+- Pantalla de registro e inicio de sesión diferenciadas; la confirmación +18 se exige en registro, no en login.
+- Composición raíz con recuperación de sesión mediante `me`.
+- Contenedor comunitario responsive con navegación lateral de escritorio y barra inferior móvil de cinco destinos en una sola fila.
+- Feed conectado a la API para carga, publicación de texto, reacciones y comentarios.
+- Estados de carga inicial, error, vacío y confirmación.
+- Estilos nuevos encapsulados con prefijo `tc-`, sin depender de las clases heredadas de la página monolítica.
+
+**Archivos nuevos:**
+
+- `src/app/api.ts`
+- `src/app/types.ts`
+- `src/app/AccessScreen.tsx`
+- `src/app/CommunityShell.tsx`
+- `src/app/rebuild.css`
+
+**Archivos integrados:**
+
+- `src/App.tsx`
+- `src/main.tsx`
+
+**Límite deliberado del paquete:** Explorar, Aprender, Conectar y Mensajes están visibles en la navegación, pero todavía no están reconstruidos; no se presentan como funcionalidades terminadas. Perfil, avatar, directorio, mensajería, historias, blog y moderación pertenecen a paquetes posteriores.
+
+**Estado de verificación:** cambios escritos en GitHub en la rama de trabajo. No se declara build ni despliegue nuevo, porque el flujo de Preview estaba siendo omitido por la política Ignored Build Step. La integración se considera entregada a nivel de código, no certificada en navegador.
+
+### Orden de reconstrucción
+
+1. Acceso y contenedor comunitario (paquete 01).
+2. Perfil, avatar y privacidad.
+3. Publicaciones, medios, comentarios y reacciones como módulo completo.
+4. Descubrimiento, directorio y perfiles públicos.
+5. Mensajería y controles de contacto/bloqueo.
+6. Historias y medios.
+7. Editorial / aprendizaje independiente del foro.
+8. Integración final de navegación, responsive, accesibilidad y PWA.
+
+No iniciar una nueva auditoría general entre paquetes. Resolver los problemas al construir el dominio correspondiente.
