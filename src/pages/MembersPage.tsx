@@ -36,7 +36,7 @@ function dateLabel(value: string) {
 export function MembersPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const currentSection = location.pathname.split('/').filter(Boolean).at(-1) || 'descubrir';
+  const currentSection = location.pathname.split('/').filter(Boolean).at(-1) || 'comunidad';
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -108,7 +108,7 @@ export function MembersPage() {
   }, []);
 
   useEffect(() => {
-    if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/descubrir', { replace: true });
+    if (member && (location.pathname === '/' || location.pathname === '/miembros')) navigate('/miembros/comunidad', { replace: true });
   }, [member, location.pathname, navigate]);
 
   async function submitAuth(event: FormEvent) {
@@ -346,10 +346,10 @@ export function MembersPage() {
         ) : (
           <div className="circle-workspace">
             <aside className="circle-sidebar">
-              <a href="/miembros/descubrir" className="circle-brand-lockup"><img className="circle-brand-image" src="/assets/brand/the-circle-mark-coral.png" alt="THE CIRCLE"/><span>THE CIRCLE<small>OPEN COMMUNITY</small></span></a>
+              <a href="/miembros/comunidad" className="circle-brand-lockup"><img className="circle-brand-image" src="/assets/brand/the-circle-mark-coral.png" alt="THE CIRCLE"/><span>THE CIRCLE<small>OPEN COMMUNITY</small></span></a>
               <div className="circle-sidebar-member">{member.hasAvatar ? <img className="circle-sidebar-avatar circle-sidebar-avatar-image" src={'/api/community?action=avatar&v='+avatarVersion} alt=""/> : <span className="circle-sidebar-avatar">{member.alias.slice(0,1).toUpperCase()}</span>}<span><strong>{member.alias}</strong><small>Miembro · +18</small></span></div>
               <nav className="circle-main-nav" aria-label="Espacios de THE CIRCLE">
-                <button className={currentSection === 'descubrir' ? 'is-current' : ''} onClick={() => navigate('/miembros/descubrir')}><Compass size={18}/> Descubrir</button>
+                <button className={currentSection === 'aprender' ? 'is-current' : ''} onClick={() => navigate('/miembros/aprender')}><Compass size={18}/> Aprender</button>
                 <button className={currentSection === 'comunidad' ? 'is-current' : ''} onClick={() => navigate('/miembros/comunidad')}><Home size={18}/> Comunidad</button>
                 <button className={currentSection === 'explorar' ? 'is-current' : ''} onClick={() => navigate('/miembros/explorar')}><Search size={18}/> Explorar</button>
                 <button className={currentSection === 'conectar' ? 'is-current' : ''} onClick={() => navigate('/miembros/conectar')}><Users size={18}/> Conectar <span className="circle-nav-count">{directory.length}</span></button>
@@ -359,7 +359,7 @@ export function MembersPage() {
               <div className="circle-sidebar-foot"><span>ABIERTO · +18</span><button onClick={logout}><LogOut size={14}/> Salir</button></div>
             </aside>
             <section className="circle-main-panel">
-              <header className="circle-mobile-header"><a className="circle-mobile-brand" href="/miembros/descubrir" aria-label="THE CIRCLE, inicio"><img className="circle-mobile-brand-mark" src="/assets/brand/the-circle-mark-coral.png" alt=""/><span>THE CIRCLE</span></a><button onClick={() => navigate('/miembros/perfil')}>{member.hasAvatar ? <img className="circle-mobile-avatar-image" src={'/api/community?action=avatar&v='+avatarVersion} alt="Mi perfil"/> : <UserRound size={18}/>}</button></header>
+              <header className="circle-mobile-header"><a className="circle-mobile-brand" href="/miembros/comunidad" aria-label="THE CIRCLE, comunidad"><img className="circle-mobile-brand-mark" src="/assets/brand/the-circle-mark-coral.png" alt=""/><span>THE CIRCLE</span></a><button onClick={() => navigate('/miembros/perfil')}>{member.hasAvatar ? <img className="circle-mobile-avatar-image" src={'/api/community?action=avatar&v='+avatarVersion} alt="Mi perfil"/> : <UserRound size={18}/>}</button></header>
               {(error || notice) && <div className={error ? 'circle-feedback is-error' : 'circle-feedback'} role={error ? 'alert' : 'status'}>{error || notice}<button onClick={() => {setError('');setNotice('');}} aria-label="Cerrar aviso">×</button></div>}
               {currentSection === 'descubrir' && <div className="circle-section">
                 <section className="circle-stories-wrap"><div className="circle-section-subhead"><div><span className="circle-eyebrow">MOMENTOS QUE DESAPARECEN</span><h2>Historias · 24 h</h2></div></div><form className="circle-story-create" onSubmit={publishStory}><input value={storyDraft} onChange={e=>setStoryDraft(e.target.value)} maxLength={420} placeholder="Comparte un momento o una idea…"/><label className="circle-media-button"><Camera size={17}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(f){try{setStoryImage(await readImage(f));}catch(err){setError(err instanceof Error?err.message:'No se pudo leer la imagen.');}}e.target.value='';}}/></label><button disabled={busy||(!storyDraft.trim()&&!storyImage)} className="circle-primary-button">Compartir</button></form>{storyImage&&<p className="circle-muted-note">Imagen de historia preparada.</p>}<div className="circle-stories-row">{stories.map(story=><article className="circle-story-card" key={story.id}>{story.mediaId&&<img src={'/api/community?action=media&id='+story.mediaId+'&storyId='+story.id} alt="Historia" loading="lazy"/>}<strong>{story.authorAlias}</strong>{story.body&&<p>{story.body}</p>}<small>{new Date(story.createdAt).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</small></article>)}{stories.length===0&&<span className="circle-muted-note">Sé de las primeras personas en compartir una historia.</span>}</div></section>
@@ -429,11 +429,11 @@ export function MembersPage() {
                 {directoryView}
               </div>}
               {currentSection === 'perfil' && <div className="circle-section"><div className="circle-section-heading"><div><span className="circle-eyebrow">TU CUENTA</span><h1>Mi perfil</h1><p>Administra lo que compartes y tus controles personales.</p></div></div>{profileEditor}</div>}
-              {!['descubrir','comunidad','explorar','aprender','partners','conectar','mensajes','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/descubrir')}>Volver a Descubrir</button></div></div>}
+              {!['descubrir','comunidad','explorar','aprender','partners','conectar','mensajes','perfil'].includes(currentSection) && <div className="circle-section"><div className="circle-empty-state"><h2>Este espacio todavía no está disponible.</h2><button className="circle-primary-button" onClick={()=>navigate('/miembros/comunidad')}>Volver a Comunidad</button></div></div>}
               <footer className="circle-app-footer">THE CIRCLE · SEXO · PLACER · HEDONISMO <span>Tu libertad termina donde comienza el consentimiento de otra persona.</span></footer>
             </section>
             <nav className="circle-mobile-nav" aria-label="Navegación móvil">
-              <button className={currentSection==='descubrir'?'is-current':''} onClick={()=>navigate('/miembros/descubrir')}><Compass size={19}/><span>Descubrir</span></button>
+              <button className={currentSection==='aprender'?'is-current':''} onClick={()=>navigate('/miembros/aprender')}><Compass size={19}/><span>Aprender</span></button>
               <button className={currentSection==='comunidad'?'is-current':''} onClick={()=>navigate('/miembros/comunidad')}><Home size={19}/><span>Comunidad</span></button>
               <button className={currentSection==='explorar'?'is-current':''} onClick={()=>navigate('/miembros/explorar')}><Search size={19}/><span>Explorar</span></button>
               <button className={currentSection==='conectar'?'is-current':''} onClick={()=>navigate('/miembros/conectar')}><Users size={19}/><span>Conectar</span></button>
