@@ -367,6 +367,15 @@ export default async function handler(req, res) {
         if (!parent || parent.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
       }
       if (type === 'story' && (target.value.expiresAt <= Date.now() || target.value.status !== 'active')) return json(res, 404, { error: 'Historia no disponible.' });
+      if (type === 'story') {
+        const author = await readPath('community/members/' + target.value.authorId + '.json');
+        if (!author || author.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(target.value.authorId)) || (Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Historia no disponible.' });
+      }
+      if (type === 'profile') {
+        const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+        const owner = await readPath('community/members/' + id + '.json');
+        if (!owner || owner.value.status !== 'active' || hiddenIds.has(id) || (Array.isArray(owner.value.blockedMemberIds) && owner.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Perfil no disponible.' });
+      }
       if (type === 'message' && target.value.fromId !== member.id && target.value.toId !== member.id) return json(res, 403, { error: 'No puedes denunciar una conversación ajena.' });
       const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, authorId, createdAt: new Date().toISOString(), status: 'open' };
       await write('community/reports/' + report.id + '.json', report);
@@ -492,7 +501,7 @@ export default async function handler(req, res) {
       const activeIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
       const stories = (await Promise.all(found.blobs.map(async blob => ({ value: await readBlob(blob) }))))
         .map(({value}) => value)
-        .filter(value => value.expiresAt > Date.now() && value.status === 'active' && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
+        .filter(value => value.expiresAt > Date.now() && value.status === 'active' && !value.hidden && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
         .map(value => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
       stories.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { stories });
@@ -558,7 +567,7 @@ export default async function handler(req, res) {
 
     if (action === 'inbox' && req.method === 'GET') {
       const found = await list({ prefix: 'community/messages/', limit: 1000 });
-      const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => m.fromId === member.id || m.toId === member.id);
+      const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => !m.hidden && (m.fromId === member.id || m.toId === member.id));
       const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
       const memberRecords = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
