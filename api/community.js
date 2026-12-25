@@ -41,8 +41,12 @@ async function writeOnce(path, value) {
 }
 async function purgeExpiredStories() {
   const found = await list({ prefix: 'community/stories/', limit: 500 });
-  const expired = (await Promise.all(found.blobs.map(async blob => ({ blob, value: await readBlob(blob) }))))
-    .filter(item => !item.value.expiresAt || item.value.expiresAt <= Date.now());
+  const records = await Promise.all(found.blobs.map(async blob => {
+    try { return { blob, value: await readBlob(blob) }; }
+    catch { return null; }
+  }));
+  // Never infer expiry from missing metadata: preserve incomplete records for safe review.
+  const expired = records.filter(item => item && Number.isFinite(item.value.expiresAt) && item.value.expiresAt <= Date.now());
   for (const item of expired) {
     await del(item.blob.url).catch(() => {});
     if (item.value.mediaId) {
@@ -543,9 +547,11 @@ export default async function handler(req, res) {
     if (action === 'story' && req.method === 'POST') {
       await purgeExpiredStories();
       const currentStories = await list({ prefix: 'community/stories/', limit: 500 });
-      if (currentStories.blobs.length >= 500) return json(res, 409, { error: 'La comunidad alcanzó el límite temporal de historias activas. Inténtalo más tarde.' });
-      const ownStories = await Promise.all(currentStories.blobs.map(readBlob));
-      if (ownStories.filter(item => item.authorId === member.id && item.expiresAt > Date.now() && !item.hidden).length >= 3) {
+      const ownStories = (await Promise.all(currentStories.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }))).filter(item => item && Number.isFinite(item.expiresAt) && item.expiresAt > Date.now() && item.status === 'active' && !item.hidden);
+      if (ownStories.length >= 500) return json(res, 409, { error: 'La comunidad alcanzó el límite temporal de historias activas. Inténtalo más tarde.' });
+      if (ownStories.filter(item => item.authorId === member.id).length >= 3) {
         return json(res, 429, { error: 'Puedes mantener hasta 3 historias activas al mismo tiempo.' });
       }
       const body = cleanText(req.body?.body, 420);
