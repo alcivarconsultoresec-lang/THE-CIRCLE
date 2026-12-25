@@ -1170,3 +1170,18 @@ Se mantienen estas restricciones:
 - Pruebas ejecutadas: lectura de contratos y escritura/lectura de archivos en la rama. No se ejecutó build ni navegador.
 - Preview: no generado. Producción/main: sin cambios.
 - Estado: implementación escrita; pendiente validación de compilación y experiencia real.
+
+
+### 2026-12-25 — Paquete de ingeniería 09: navegación integrada, móvil y PWA
+
+- Rama: `ux/package-01-entry`.
+- Se añadió `InstallAppButton.tsx` con captura de `beforeinstallprompt`; el botón aparece solo si el navegador ofrece instalación.
+- Navegación principal y móvil usan un manejador común; los destinos indican estado activo accesible. El acceso al perfil permanece en la barra superior.
+- Se corrigió la discrepancia del compositor: ahora ofrece las 11 categorías que el backend admite (`CATEGORIES`) y que aparecen en Conectar.
+- Al volver a Comunidad desde otra sección se restablece el feed sin filtro.
+- Se refinó el layout móvil: saludo redundante oculto, áreas táctiles, safe areas y espacio inferior para el menú fijo.
+- Manifest: nombre, descripción, colores, alcance e identificador alineados con la aplicación; se eliminó la orientación vertical forzada.
+- Service worker: versión `the-circle-shell-v2`, navegación network-first con fallback offline, estáticos cache-first. `/api/` y recursos privados quedan fuera de caché. Offline cubre solo el shell; no se almacenan feed, publicaciones, mensajes, perfiles ni medios.
+- Se recuperaron los archivos de GitHub y se inspeccionaron los contratos y reglas anteriores. No se ejecutó build, Lighthouse, instalación real ni pruebas en dispositivo.
+- Preview: no generado. Producción/main: sin cambios.
+- Estado: código y documentación incorporados; validación de runtime pendiente.
