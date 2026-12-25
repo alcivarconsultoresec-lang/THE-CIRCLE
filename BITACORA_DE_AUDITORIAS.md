@@ -1259,3 +1259,10 @@ Commits: `2b9ee7651273eb708d2f2a10f822eb0cc4b9ddc7`, `3aa8430822e4fc0828cbab2a38
 Verificación ejecutada: revisión estática de rutas de recursos e integración de componentes. No se ejecutó build, lint ni prueba de navegador. No se generó Preview, no se desplegó y no se modificó `main` ni el almacenamiento.
 
 Corrección complementaria del mismo entregable: la pantalla de entrada expresa de forma directa el propósito adulto de la comunidad (deseo, placer, curiosidad y vínculos); los perfiles sin ciudad dejan de mostrar Santiago como ubicación supuesta. No se modifica ningún dato de perfil.
+
+
+### Integración visual adicional de la experiencia comunitaria — 25-12-2026
+
+- El directorio temático de Conectar ahora utiliza imágenes reales del repositorio para distinguir visualmente sus categorías, con recorte adaptable y carga diferida. Se reutilizan recursos de `public/assets/editorial` y `public/assets/subgroups`; no se introducen imágenes externas.
+- El perfil propio deja de presentar `Santiago · THE CIRCLE` como ubicación predeterminada. Si la persona no indicó ciudad, se muestra `Ubicación no compartida`, en coherencia con el criterio aplicado al directorio y a los perfiles públicos.
+- Verificación realizada: inspección estática de los cambios y comprobación de rutas de imágenes contra el inventario del árbol Git. No equivale a compilación ni a prueba visual en navegador.
