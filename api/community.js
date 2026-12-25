@@ -421,6 +421,7 @@ export default async function handler(req, res) {
       const memberBlobs = await list({ prefix: 'community/members/', limit: 500 });
       const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
       const activeMemberIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
+      const memberById = new Map(allMembers.map(item => [item.id, item]));
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const found = await list({ prefix: 'community/posts/', limit: 100 });
@@ -428,10 +429,10 @@ export default async function handler(req, res) {
         const post = await readBlob(blob);
         if (!activeMemberIds.has(post.authorId) || hiddenIds.has(post.authorId)) return null;
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
-        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId));
+        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId)).map(item => ({ ...item, authorHasAvatar: Boolean(memberById.get(item.authorId)?.avatarPath) }));
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
         const reactions = await list({ prefix: 'community/reactions/' + post.id + '/', limit: MAX_MEMBERS });
-        return { ...post, comments, reactionCount: reactions.blobs.length, reactedByMe: reactions.blobs.some(item => item.pathname === 'community/reactions/' + post.id + '/' + member.id + '.json') };
+        return { ...post, authorHasAvatar: Boolean(memberById.get(post.authorId)?.avatarPath), comments, reactionCount: reactions.blobs.length, reactedByMe: reactions.blobs.some(item => item.pathname === 'community/reactions/' + post.id + '/' + member.id + '.json') };
       }));
       const visiblePosts = posts.filter(item => item && !item.hidden);
       visiblePosts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
