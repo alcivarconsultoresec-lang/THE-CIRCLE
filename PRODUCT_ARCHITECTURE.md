@@ -337,3 +337,22 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 **Contratos:** `stories` (GET), `story` (POST), `media` (GET con `storyId`).
 
 **Límite de verificación:** contrato contrastado con el backend de la rama. No se ejecutó build, prueba de carga/lectura ni recorrido en navegador; no se creó despliegue y no se modificó `main`.
+
+
+### Paquete de ingeniería 07 — Espacio editorial
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Navegación «Editorial» conectada a una experiencia independiente del feed.
+- Portada con lectura destacada, biblioteca de artículos, filtros por categoría y búsqueda textual.
+- Vista de lectura de formato largo con metadatos, tiempo estimado, secciones, listas y lecturas relacionadas.
+- Biblioteca inicial de cuatro artículos originales: consentimiento, límites personales, privacidad digital y curiosidad/exploración.
+- Diseño responsive para escritorio y móvil.
+
+**Archivos:**
+- Nuevos: `src/features/editorial/EditorialPage.tsx`, `src/features/editorial/editorialContent.ts`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+
+**Límite funcional deliberado:** la biblioteca se sirve desde contenido versionado en el repositorio. No se afirma que exista un CMS ni una API editorial. El panel de autoría, persistencia dinámica y publicación editorial desde la comunidad quedan fuera de este paquete.
+
+**Límite de verificación:** no se ejecutó build ni recorrido en navegador; no se creó despliegue y no se modificó `main`.
