@@ -1,37 +1,164 @@
-# THE CIRCLE — Producto y arquitectura vigente
+# THE CIRCLE — Arquitectura, estado y protocolo de auditoría
 
-## Identidad
-THE CIRCLE es una red social abierta para adultos (+18), centrada en sexo, placer, hedonismo, fantasías, experiencias y conexión humana. La participación se rige por consentimiento, privacidad, respeto y moderación.
+**Documento rector del proyecto.** Actualizar este archivo cada vez que cambie una decisión arquitectónica, una rama de trabajo, el estado de un paquete o una configuración de infraestructura.
 
-## Experiencia
-- Entrada directa a la aplicación.
-- Registro e inicio de sesión con correo electrónico y contraseña.
-- Creación automática del perfil inicial.
-- Perfil editable.
-- Feed comunitario, publicaciones y comentarios.
-- Descubrimiento de temas y conexiones.
-- Denuncias y herramientas de moderación.
-- Primera etapa dimensionada para hasta 500 miembros.
+- Última consolidación: 2026-12-25
+- Repositorio: https://github.com/alcivarconsultoresec-lang/THE-CIRCLE
+- Proyecto Vercel: `the-circle-community`
+- Estado del documento: vigente para orientar trabajo y auditorías; no sustituye pruebas de ejecución.
 
-## Reglas de acceso
-- No hay invitaciones individuales.
-- No hay claves compartidas de acceso.
-- No hay aprobación manual para el registro.
-- La API valida credenciales con scrypt y firma sesiones seguras.
-- La persona confirma ser mayor de 18 años antes de iniciar el registro.
+## 1. Producto y propósito
 
-## Arquitectura técnica
-- Un solo repositorio: `alcivarconsultoresec-lang/THE-CIRCLE`.
-- Una sola rama de trabajo: `main`.
-- Un solo despliegue oficial: Vercel.
-- Frontend: React, TypeScript y Vite.
-- Backend: Vercel Functions.
-- Persistencia: Vercel Blob.
-- Sesiones: cookie HttpOnly y firma HMAC.
-- Autenticación: Autenticación propia con scrypt, sesiones firmadas y almacenamiento privado cifrado.
+THE CIRCLE es una comunidad/plataforma social para personas adultas (+18), inicialmente en Santiago, con una primera capacidad objetivo de hasta 500 miembros. Su razón de ser es la conexión humana, sexualidad, placer, hedonismo, curiosidad y experiencias compartidas sin vergüenza, dentro de un marco explícito de consentimiento, respeto, privacidad, educación y moderación.
 
-## Datos y seguridad
-Preservar los registros existentes. No eliminar perfiles, publicaciones ni archivos de datos durante la limpieza del código. Mantener secretos de infraestructura exclusivamente en variables de entorno de Vercel. Los datos íntimos y los intereses son voluntarios y deben tener controles de privacidad.
+No es un club VIP, una productora de eventos ni un grupo de WhatsApp. La comunidad se construye primero; la monetización se desarrollará después mediante alianzas, contenido/información y participación.
 
-## Estado de integración
-El registro no depende de proveedores OAuth externos. El flujo requiere validar en producción el alta, el inicio de sesión, la sesión y las operaciones sociales.
+Principios de producto:
+- Entrada sencilla y comprensión inmediata del propósito.
+- Registro abierto, sin invitaciones ni aprobación manual.
+- Experiencia social real: perfil, feed, publicaciones y descubrimiento.
+- Seguridad y control de privacidad; especial atención a que la experiencia sea acogedora para mujeres.
+- Diseño urbano, cosmopolita, diverso y cálido; evitar estética genérica de club nocturno.
+- Mobile-first y responsive en móvil, tablet y escritorio.
+- Captación inicial orgánica; no asumir inversión publicitaria ni dependencia de Instagram.
+
+## 2. Mapa funcional del producto
+
+La experiencia se organiza en seis paquetes de frontend:
+
+1. **Identidad y primera impresión:** portada, propuesta de valor, bienvenida, acceso y registro.
+2. **Experiencia comunitaria:** feed, publicaciones, historias, categorías, comentarios y reacciones.
+3. **Identidad personal:** perfil, foto, biografía, intereses, preferencias y privacidad visible.
+4. **Interacción social:** directorio, descubrimiento, conexiones y mensajería.
+5. **Universo editorial:** blog independiente del foro, educación, anuncios, actividades y colaboraciones.
+6. **Sistema visual:** tipografía, color, iconografía, imágenes, animación y responsive.
+
+Criterios de aceptación:
+- La propuesta se entiende en pocos segundos.
+- El lenguaje expresa libertad, placer, diversidad y respeto sin moralizar ni convertir el proyecto en un club.
+- Las interacciones visibles funcionan; no hay botones decorativos ni pantallas vacías sin explicación.
+- No se presentan textos de prueba como contenido real.
+- La composición y los controles funcionan en móvil, tablet y escritorio.
+- La identidad visual es coherente y usa los recursos gráficos del repositorio.
+
+## 3. Arquitectura técnica conocida
+
+- Repositorio único: `alcivarconsultoresec-lang/THE-CIRCLE`.
+- Frontend: React + TypeScript + Vite.
+- Backend: funciones serverless de Vercel en `api/`.
+- Hosting y despliegue: proyecto Vercel `the-circle-community`.
+- Enrutamiento SPA: rewrite a `/index.html` en `vercel.json`.
+- Persistencia y autenticación descritas por la arquitectura previa: Vercel Blob, credenciales con scrypt, sesiones firmadas y cookie HttpOnly.
+- Los detalles de cifrado, retención, límites de archivos, moderación y recuperación deben verificarse en código y configuración antes de declararlos como garantías de producción.
+
+**Regla de seguridad:** no borrar, migrar, reinicializar ni sobrescribir registros o archivos persistentes durante auditorías de frontend. No exponer secretos. No hacer pruebas destructivas con datos reales.
+
+## 4. Repositorio y control de cambios
+
+La política vigente es deliberadamente simple:
+
+| Elemento | Función | Regla |
+|---|---|---|
+| `main` | Rama oficial vinculada a producción | No usar para experimentación. Solo recibe cambios aprobados. |
+| `ux/package-01-entry` | Rama única de trabajo frontend | Reutilizarla para todos los paquetes y correcciones de UX. |
+| `fix/storage-guardrails` | Trabajo aislado de backend/storage | Conservar separada mientras backend esté pausado. |
+| `ux/community-first` | Rama anterior de UX | Su trabajo está contenido en `ux/package-01-entry`; no continuar desarrollando aquí. No borrar sin decisión explícita. |
+
+No crear ramas por paquete, auditoría o corrección. No fusionar a `main` sin aprobación expresa de la experiencia por parte del responsable del producto.
+
+Las auditorías son de solo lectura. No deben crear ramas, editar archivos, abrir despliegues ni modificar datos. Si una auditoría descubre un problema, documentar evidencia y corregirlo en la rama activa únicamente cuando se autorice la ejecución.
+
+## 5. Vercel: producción y previews
+
+Proyecto: `the-circle-community`  
+ID conocido: `prj_BoNd9NWNifFZ9nkI73bQJ2JqgXVj`  
+Dominio principal: `https://the-circle-community.vercel.app/`
+
+Referencia de producción comprobada al consolidar este documento:
+- Deployment: `dpl_H6odZjH3ParQ1xhQknFsDhB2HibY`
+- Commit: `0450ace74c58d1a15f27ce8f684ff607275ae474` (`main`)
+- Estado observado: READY.
+- URL de deployment: `https://the-circle-community-chjg1fpxv.vercel.app`
+
+Preview de trabajo observado:
+- Deployment: `dpl_4as3Ch4z6QT1cpP5dW4UzcmtWDXr`
+- Commit: `bcd0b1b0b638da3aea7255b1e197ac4f99680834`
+- Rama: `ux/package-01-entry`
+- Estado observado: READY.
+- URL: `https://the-circle-community-2htmc5ydi.vercel.app`
+
+Estos estados son una fotografía del momento de revisión, no una garantía de disponibilidad futura. Un estado READY confirma que Vercel terminó el despliegue; no demuestra por sí solo que el flujo funcional haya sido probado.
+
+### Control de despliegues configurado
+
+El plan Hobby no permite Deployment Policies avanzadas; Vercel rechazó esa configuración con `pro_plan_required`. Se configuró en el proyecto el **Ignored Build Step** con esta política:
+
+- `main`: continuar siempre con el build de producción.
+- `ux/package-01-entry`: continuar solo si el mensaje del commit contiene `[preview]`.
+- Cualquier otra rama Git: ignorar/cancelar el build.
+
+Por tanto, los commits ordinarios de auditoría/documentación/corrección en la rama activa no deben producir previews READY. Para solicitar un Preview deliberado, el commit de cierre del paquete debe incluir literalmente `[preview]` en su mensaje.
+
+**Limitación importante:** Vercel crea el registro del intento antes de ejecutar el Ignored Build Step. Los intentos ignorados pueden seguir apareciendo como CANCELED en el historial. Esta regla reduce builds y previews READY, pero no garantiza que el contador histórico de registros deje de crecer. No borrar despliegues históricos indiscriminadamente.
+
+**No cambiar esta política** sin actualizar este documento y verificar el efecto. La política avanzada para filtrar fuentes Git/CLI requiere un plan superior; no se ha activado.
+
+## 6. Protocolo de trabajo por paquete
+
+1. Trabajar en `ux/package-01-entry`; no crear otra rama.
+2. Leer este documento, el estado de la rama y los archivos implicados antes de editar.
+3. Agrupar cambios por paquete de entregables, no por microtareas.
+4. Hacer auditoría de solo lectura antes y después de los cambios.
+5. Ejecutar comprobaciones técnicas disponibles (build, lint, pruebas automatizadas) y registrar exactamente cuáles se ejecutaron y sus resultados.
+6. No llamar READY a una funcionalidad solo porque el build terminó. Probar el flujo real cuando exista acceso a navegador/entorno adecuado.
+7. Generar un Preview solo al cerrar un paquete y solo con un commit cuyo mensaje contenga `[preview]`.
+8. El responsable del producto revisa la URL del Preview y aprueba o solicita correcciones.
+9. Solo después de aprobación expresa se integra el paquete a `main`, generando un único despliegue de producción por liberación aprobada.
+10. Registrar en la sección 8 qué cambió, commit, Preview/producción y pruebas ejecutadas.
+
+## 7. Prioridad y límites actuales
+
+- Prioridad: completar y aprobar el frontend antes de retomar optimizaciones o cambios de backend.
+- Backend/storage permanece pausado salvo que una limitación bloquee la presentación o el uso de una funcionalidad frontend.
+- No recuperar, migrar ni reactivar datos de pruebas históricas o sistemas antiguos de admisión.
+- No duplicar paneles administrativos, sistemas de invitación ni proyectos Vercel.
+- No afirmar que se recorrió visualmente el sitio, se completó un registro real o se verificó una interacción si no se ejecutó esa prueba.
+
+## 8. Registro de estado y decisiones
+
+### 2026-12-25 — Paquete 1: entrada y primera impresión
+- Rama: `ux/package-01-entry`.
+- Commit de referencia: `bcd0b1b0b638da3aea7255b1e197ac4f99680834`.
+- Incluye revisión de portada, propuesta de valor, principios, acceso/registro y tratamiento responsive.
+- Preview Vercel: `https://the-circle-community-2htmc5ydi.vercel.app` (READY observado).
+- No está aprobado para integrar en `main`.
+- No se ha certificado todavía un registro real ni un recorrido interactivo completo en navegador.
+
+### 2026-12-25 — Consolidación de ramas y despliegues
+- Se estableció `main` como producción y `ux/package-01-entry` como rama única activa.
+- `ux/community-first` deja de ser rama activa; `fix/storage-guardrails` permanece aislada.
+- Se observó un historial de al menos 100 despliegues de producción en la primera página consultada y 11 previews recientes; hay estados READY, ERROR y CANCELED.
+- Se configuró Ignored Build Step para que solo `main` y commits marcados `[preview]` en la rama activa continúen al build.
+- Deployment Policies avanzadas no disponibles en el plan Hobby.
+- No se eliminaron despliegues históricos ni ramas.
+
+### Plantilla para futuros avances
+Para cada actualización, añadir una entrada con:
+- Fecha:
+- Paquete/área:
+- Rama y commit:
+- Archivos/componentes afectados:
+- Preview URL e ID (si se generó):
+- Pruebas realmente ejecutadas y resultado:
+- Estado: en trabajo / listo para revisión / aprobado / integrado en producción.
+- Decisiones o riesgos abiertos:
+
+## 9. Fuente de verdad
+
+Orden de precedencia cuando haya contradicciones:
+1. Código y configuración realmente presentes en el commit indicado.
+2. Estado actual de GitHub y Vercel consultado en el momento de la auditoría.
+3. Este documento, actualizado con evidencia.
+4. Informes o mensajes históricos.
+
+No asumir que una afirmación antigua sigue vigente. Toda auditoría debe indicar el commit exacto que examinó y separar hechos verificados, inferencias y pruebas no realizadas.
