@@ -24,7 +24,8 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [section, setSection] = useState('comunidad');
   const [profileTargetId, setProfileTargetId] = useState<string | undefined>(undefined);
   const [feedFilter, setFeedFilter] = useState('todas');
-  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); if (next !== 'explorar') setProfileTargetId(undefined); setSection(next); };
+  const [messageTarget, setMessageTarget] = useState<{ id: string; alias: string; city?: string; hasAvatar?: boolean } | null>(null);
+  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); if (next !== 'explorar') setProfileTargetId(undefined); if (next !== 'mensajes') setMessageTarget(null); setSection(next); };
   const openMemberProfile = (memberId: string) => {
     if (memberId === currentMember.id) { openSection('perfil'); return; }
     setProfileTargetId(memberId);
@@ -170,7 +171,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
