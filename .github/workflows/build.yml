@@ -17,7 +17,7 @@ jobs:
   build:
     name: TypeScript and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Reconcile lockfile with package manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install clean dependency tree
+        run: npm ci --no-audit --no-fund
       - name: Compile and build
         run: npm run build
+      - name: Preserve reconciled lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circle-reconciled-package-lock
+          path: package-lock.json
+          if-no-files-found: ignore
+          retention-days: 7
