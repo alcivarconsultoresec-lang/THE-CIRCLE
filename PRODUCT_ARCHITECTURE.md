@@ -461,3 +461,5 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 **Commits de esta integración:** `2b9ee7651273eb708d2f2a10f822eb0cc4b9ddc7`, `3aa8430822e4fc0828cbab2a382568fe71b8b68f`, `e8edd9ec9a35388abb11e9c088bf0ccf24d1b58f`, `97eb7457b0345402c41aa78f34b13326ee5bf217`.
 
 **Verificación:** se comprobó estáticamente que las cuatro rutas de imagen existen en el árbol del repositorio y que cada artículo declara su recurso. No se ejecutó build ni recorrido de navegador. Estado: cambios escritos; validación de ejecución pendiente.
+
+- Se hizo explícito en el texto de acceso que THE CIRCLE trata sobre deseo, placer, curiosidad y vínculos entre personas adultas; los perfiles sin ciudad ya no aparecen etiquetados automáticamente como Santiago.
