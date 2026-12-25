@@ -14,7 +14,7 @@ export type EditorialArticle = {
   closing: string;
 };
 
-export const editorialCategories: EditorialCategory[] = ['Todas' as EditorialCategory, 'Consentimiento', 'Bienestar', 'Cultura', 'Exploración'];
+export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cultura', 'Exploración'] as const;
 
 export const editorialArticles: EditorialArticle[] = [
   {
