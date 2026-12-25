@@ -401,3 +401,17 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `public/manifest.webmanifest`, `public/sw.js`, `index.html`.
 
 **Límite de verificación:** se recuperaron nuevamente los archivos y se comprobaron en el código la coincidencia de las 11 categorías con `CATEGORIES` del backend, la exclusión de `/api/` del service worker y la presencia del componente de instalación. No se ejecutó build, prueba Lighthouse, instalación real ni navegación en dispositivos. No se generó Preview ni se modificó `main`.
+
+
+### Paquete de ingeniería 10 — Recuperación de carga y continuidad entre secciones
+
+Se reforzó la continuidad de la experiencia ante fallos parciales de red:
+- Descubrimiento obtiene directorio y bloqueados de forma independiente; el fallo de una consulta no descarta la otra y ambas tienen reintento.
+- Mensajería conserva bandeja o contactos cuando el otro recurso falla y ofrece reintento explícito.
+- Historias permite recuperar su listado después de un error de carga.
+- Feed muestra carga inicial y recuperación; tras una escritura confirmada, un fallo de refresco se comunica como problema de actualización, no como fallo de publicación/comentario/reacción.
+- Los estados de recuperación se adaptan a pantallas pequeñas.
+
+Archivos: `src/features/discovery/DiscoveryPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/stories/StoriesBar.tsx`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+
+Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/package-01-entry`; no se ha desplegado ni integrado en `main`.
