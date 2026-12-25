@@ -434,3 +434,14 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - La respuesta del feed incluye indicadores de avatar del autor y de cada comentarista, calculados desde los registros activos. Los archivos siguen sirviéndose por el endpoint privado de avatar, que verifica sesión, estado y bloqueos en ambos sentidos.
 - Desde un perfil abierto desde el feed, el retorno conduce a la conversación original. Si se bloquea a esa persona, se actualiza el feed y se vuelve a Comunidad.
 - El endpoint de feed continúa filtrando publicaciones y comentarios de miembros inactivos o bloqueados. No se exponen campos personales adicionales.
+
+
+## Paquete 13 — Denuncia privada y controles de seguridad comunitaria
+
+- Desde cada publicación y comentario de otra persona, el miembro autenticado puede abrir un formulario de denuncia.
+- Motivos guiados: acoso/intimidación, consentimiento y límites, discriminación/odio, exposición de privacidad, contenido no solicitado, spam/fraude/suplantación y otro.
+- El detalle es opcional y limitado; la denuncia se envía al endpoint autenticado existente y queda almacenada en el registro privado de denuncias.
+- La interfaz confirma la recepción solo después de la respuesta satisfactoria del servidor y permite reintentar si falla.
+- El backend rechaza denuncias sobre contenido propio, contenido oculto/inexistente y comentarios cuyo identificador de publicación no coincide con el registro.
+- La revisión y moderación continúan restringidas al control administrativo del servidor; la interfaz de miembros no recibe facultades de moderación.
+- Alcance: denuncias de publicaciones y comentarios. No se implementa denuncia de perfiles, historias o mensajes en este paquete.
