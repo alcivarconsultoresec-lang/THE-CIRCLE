@@ -1,0 +1,18 @@
+export type ApiError = { error?: string };
+
+export async function request<T>(action: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: unknown): Promise<T> {
+  const response = await fetch(`/api/community?action=${encodeURIComponent(action)}`, {
+    method,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const payload = await response.json().catch(() => ({})) as T & ApiError;
+  if (!response.ok) throw new Error(payload.error || 'No se pudo completar la operación.');
+  return payload;
+}
+
+export function messageOf(error: unknown, fallback = 'No se pudo completar la operación.') {
+  return error instanceof Error ? error.message : fallback;
+}
