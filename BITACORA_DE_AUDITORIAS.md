@@ -1185,3 +1185,18 @@ Se mantienen estas restricciones:
 - Se recuperaron los archivos de GitHub y se inspeccionaron los contratos y reglas anteriores. No se ejecutó build, Lighthouse, instalación real ni pruebas en dispositivo.
 - Preview: no generado. Producción/main: sin cambios.
 - Estado: código y documentación incorporados; validación de runtime pendiente.
+
+
+### 2026-12-25 — Paquete de ingeniería 10: estados de carga y recuperación entre secciones
+
+- Rama: `ux/package-01-entry`.
+- Objetivo: evitar que un fallo aislado de red deje inutilizable una sección o comunique que una escritura falló cuando el servidor ya la confirmó.
+- Descubrimiento: el directorio y la lista de bloqueados ahora se cargan de forma independiente con `Promise.allSettled`. Si uno falla, se conserva el resultado del otro y se presenta un mensaje específico con acción de reintento.
+- Mensajería: bandeja y directorio de contactos se cargan de forma independiente. Una caída de `members` ya no borra una bandeja disponible; una caída de `inbox` no impide ofrecer contactos para iniciar una conversación. Se añadió recuperación explícita.
+- Historias: se añadió una acción de reintento para recuperar el listado si la primera consulta falla.
+- Comunidad/feed: se incorporó un estado visible de carga y recuperación cuando no hay publicaciones disponibles. Los errores de refresco después de publicar, comentar o reaccionar ya no se presentan como si la escritura principal hubiese fallado: se informa que la operación se guardó y que solo falló la actualización de la vista.
+- Estilos: estados de recuperación adaptables a pantallas estrechas, con controles táctiles.
+- Archivos modificados: `src/features/discovery/DiscoveryPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/stories/StoriesBar.tsx`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
+- Verificación de contrato: revisión de las nuevas rutas de carga/reintento, independencia de los resultados parciales y distinción entre escritura confirmada y refresco fallido. No se ejecutó build, test automatizado ni navegador.
+- No se generó Preview, no se desplegó y no se modificó `main` ni producción.
+- Estado: implementación incorporada en la rama UX; validación runtime pendiente.
