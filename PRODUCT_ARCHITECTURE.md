@@ -314,4 +314,6 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Nuevo: `src/features/messaging/MessagingPage.tsx`.
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
 
+**Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`.
+
 **Límite de verificación:** contratos contrastados con el backend. No se ejecutó build ni prueba real con dos cuentas. Estado: implementación escrita; validación de compilación y recorrido real pendiente.
