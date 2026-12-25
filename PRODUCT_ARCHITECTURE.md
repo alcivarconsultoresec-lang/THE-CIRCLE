@@ -415,3 +415,13 @@ Se reforzó la continuidad de la experiencia ante fallos parciales de red:
 Archivos: `src/features/discovery/DiscoveryPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/stories/StoriesBar.tsx`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`.
 
 Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/package-01-entry`; no se ha desplegado ni integrado en `main`.
+
+
+## Paquete 11 — Perfil personal completo y resiliente
+
+- El perfil incorpora un indicador de completitud derivado de cinco elementos reales: alias, ciudad, presentación, intereses y avatar. No exige completar todos los campos ni bloquea el uso de la comunidad.
+- La lista de elementos pendientes permite entender qué información falta sin imponerla.
+- La carga de avatar confirma el éxito a partir de la respuesta de escritura del endpoint. Ya no depende de una segunda consulta `me` para mostrar el éxito, evitando informar un falso fallo cuando la imagen ya fue almacenada.
+- Tras subir el avatar, el estado compartido del miembro se actualiza localmente y el avatar se refresca con una versión de URL. Si la imagen no puede renderizarse, vuelve a mostrarse la inicial del alias.
+- Los campos de intereses personales y límites conservan sus controles de visibilidad independientes; no se cambió el contrato de privacidad del backend.
+- No se añadió exposición pública nueva ni se modificaron datos persistentes.
