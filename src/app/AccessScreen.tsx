@@ -43,6 +43,11 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <div className="tc-access__visual-copy">
           <span>UNA COMUNIDAD PARA SENTIRSE LIBRE</span>
           <p>El deseo nos acerca.<br /><em>El respeto nos conecta.</em></p>
+          <ul className="tc-access__values">
+            <li><strong>Libertad</strong><span>Explora y conversa a tu ritmo.</span></li>
+            <li><strong>Conexión</strong><span>Conoce personas desde intereses compartidos.</span></li>
+            <li><strong>Privacidad</strong><span>Tu intimidad y tus límites importan.</span></li>
+          </ul>
         </div>
       </div>
       <section className="tc-access__panel">
