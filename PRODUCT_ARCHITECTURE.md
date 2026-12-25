@@ -445,3 +445,19 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - El backend rechaza denuncias sobre contenido propio, contenido oculto/inexistente y comentarios cuyo identificador de publicación no coincide con el registro.
 - La revisión y moderación continúan restringidas al control administrativo del servidor; la interfaz de miembros no recibe facultades de moderación.
 - Alcance: denuncias de publicaciones y comentarios. No se implementa denuncia de perfiles, historias o mensajes en este paquete.
+
+
+### 2026-12-25 — Entregable A: primera integración visual de entrada y editorial
+
+**Cambios incorporados en `ux/package-01-entry`:**
+- La pantalla de acceso ahora explica tres atributos concretos de la comunidad: libertad, conexión y privacidad.
+- Los cuatro artículos editoriales tienen una imagen asociada del inventario visual del repositorio.
+- La portada editorial, las tarjetas de biblioteca y la lectura individual muestran esos recursos reales en lugar de depender únicamente de composiciones geométricas genéricas.
+- Se añadieron tratamientos de recorte, contraste y adaptación móvil para las imágenes editoriales.
+- No se modificaron API, autenticación, datos de miembros ni almacenamiento.
+
+**Archivos:** `src/app/AccessScreen.tsx`, `src/app/rebuild.css`, `src/features/editorial/EditorialPage.tsx`, `src/features/editorial/editorialContent.ts`.
+
+**Commits de esta integración:** `2b9ee7651273eb708d2f2a10f822eb0cc4b9ddc7`, `3aa8430822e4fc0828cbab2a382568fe71b8b68f`, `e8edd9ec9a35388abb11e9c088bf0ccf24d1b58f`, `97eb7457b0345402c41aa78f34b13326ee5bf217`.
+
+**Verificación:** se comprobó estáticamente que las cuatro rutas de imagen existen en el árbol del repositorio y que cada artículo declara su recurso. No se ejecutó build ni recorrido de navegador. Estado: cambios escritos; validación de ejecución pendiente.
