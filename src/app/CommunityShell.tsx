@@ -26,6 +26,7 @@ export function CommunityShell({ member, onLogout }: Props) {
   const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); setSection(next); };
   const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [feedLoading, setFeedLoading] = useState(true);
   const [draft, setDraft] = useState('');
   const [selectedImage, setSelectedImage] = useState<PreparedCommunityImage | null>(null);
   const [preparingImage, setPreparingImage] = useState(false);
@@ -36,8 +37,14 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
 
   const loadFeed = useCallback(async () => {
-    const result = await request<{ posts: Post[] }>('feed');
-    setPosts(result.posts || []);
+    setFeedLoading(true);
+    setError('');
+    try {
+      const result = await request<{ posts: Post[] }>('feed');
+      setPosts(result.posts || []);
+    } finally {
+      setFeedLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -46,13 +53,11 @@ export function CommunityShell({ member, onLogout }: Props) {
 
   useEffect(() => {
     let active = true;
-    request<{ posts: Post[] }>('feed').then(result => {
-      if (active) setPosts(result.posts || []);
-    }).catch(cause => {
+    loadFeed().catch(cause => {
       if (active) setError(messageOf(cause, 'No se pudo cargar la comunidad.'));
     });
     return () => { active = false; };
-  }, []);
+  }, [loadFeed]);
 
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,7 +151,7 @@ export function CommunityShell({ member, onLogout }: Props) {
               {notice && <p className="tc-success-message" role="status">{notice}</p>}
               <div className="tc-feed-heading"><div><h2>{feedFilter === 'todas' ? 'Lo que se está compartiendo' : 'Conversaciones por tema'}</h2><button type="button" className="tc-feed-reset" onClick={() => setFeedFilter('todas')}>Ver todas</button></div><span>{posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length} publicaciones</span></div>
               <div className="tc-feed">
-                {posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'La conversación empieza contigo.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
+                {feedLoading ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'La conversación empieza contigo.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
                   <article className="tc-post" key={post.id}>
                     <div className="tc-post__meta"><div className="tc-avatar tc-avatar--small">{post.authorAlias.slice(0,1).toUpperCase()}</div><div><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></div></div>
                     {post.body && <p className="tc-post__body">{post.body}</p>}
