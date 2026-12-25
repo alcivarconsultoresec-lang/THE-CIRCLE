@@ -465,3 +465,13 @@
 .tc-profile-progress li{display:flex;align-items:center;gap:6px;color:#76695d;font-size:.72rem}
 .tc-profile-progress li svg{color:#a6533e;flex:0 0 auto}
 @media(max-width:600px){.tc-profile-progress{padding:17px}.tc-profile-progress__heading{align-items:flex-start;flex-direction:column;gap:5px}.tc-profile-progress ul{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+
+
+/* Paquete 12: identidad navegable en feed y comentarios */
+.tc-post__author{display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.tc-post__author:hover .tc-post__author-copy strong,.tc-inline-profile-link:hover{text-decoration:underline;text-underline-offset:3px}
+.tc-post__author-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tc-post__author-copy strong{font-size:.9rem;color:#382f29}
+.tc-post__author-copy>span{font-size:.72rem;color:#8b7d70}
+.tc-post__meta .tc-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tc-inline-profile-link{padding:0;border:0;background:transparent;color:#8e4e3d;font:inherit;font-weight:650;cursor:pointer}
