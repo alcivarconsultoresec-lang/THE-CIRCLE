@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Compass, Heart, Home, LogOut, MessageCircle, Plus, Send, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound } from 'lucide-react';
+import { ProfilePage } from '../features/profile/ProfilePage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
 
@@ -14,6 +15,7 @@ const sections = [
 
 export function CommunityShell({ member, onLogout }: Props) {
   const [section, setSection] = useState('comunidad');
+  const [currentMember, setCurrentMember] = useState(member);
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState('');
   const [category, setCategory] = useState('conversacion');
@@ -84,7 +86,7 @@ export function CommunityShell({ member, onLogout }: Props) {
     <div className="tc-community">
       <header className="tc-topbar">
         <a className="tc-brand tc-brand--compact" href="/miembros/comunidad"><img src="/assets/brand/lockup-principal.webp" alt="THE CIRCLE" /></a>
-        <div className="tc-topbar__right"><span className="tc-member-greeting">Hola, {member.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
+        <div className="tc-topbar__right"><button className="tc-profile-shortcut" type="button" onClick={() => setSection('perfil')}><span className="tc-profile-shortcut__avatar">{currentMember.hasAvatar ? <img src="/api/community?action=avatar" alt="" /> : currentMember.alias.slice(0,1).toUpperCase() || <UserRound size={17} />}</span><span>Mi perfil</span></button><span className="tc-member-greeting">Hola, {currentMember.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
       </header>
       <div className="tc-layout">
         <aside className="tc-sidebar">
@@ -95,11 +97,11 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <form className="tc-composer" onSubmit={publish}>
-                <div className="tc-composer__top"><div className="tc-avatar">{member.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
+                <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
                 <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="¿Qué te gustaría poner en conversación?" />
                 <div className="tc-composer__bottom"><select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option></select><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || !draft.trim()}><Send size={16} /> Publicar</button></div>
               </form>
