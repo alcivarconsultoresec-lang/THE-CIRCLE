@@ -231,7 +231,7 @@ La separación por carpetas se completará progresivamente al reconstruir cada p
 
 1. Acceso y contenedor comunitario (paquete 01).
 2. Perfil, avatar y privacidad (implementado en código; pendiente validación de build/navegador).
-3. Publicaciones, medios, comentarios y reacciones como módulo completo.
+3. Publicaciones, medios, comentarios y reacciones como módulo completo (implementación de texto e imagen incorporada; pendiente validación de build/navegador).
 4. Descubrimiento, directorio y perfiles públicos.
 5. Mensajería y controles de contacto/bloqueo.
 6. Historias y medios.
@@ -257,3 +257,22 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/types.ts`, `src/app/rebuild.css`.
 
 **Límite de verificación:** contratos y nombres de campos contrastados con `api/community.js`. No se ejecutó build ni prueba en navegador y no se creó despliegue. Estado: implementación escrita; validación de compilación e interacción pendiente.
+
+
+### Paquete de ingeniería 03 — Publicaciones y medios
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- El compositor admite texto, imagen o ambos; una publicación con imagen no depende de que el texto esté rellenado.
+- Selector JPG/PNG/WebP, límite preventivo de 20 MB para el original, reducción de dimensión máxima a 1600 px y compresión en navegador a un máximo de 1,5 MB.
+- Vista previa antes de publicar y opción para retirar el adjunto.
+- Envío al contrato existente `post` con `mime` y `data`; el almacenamiento sigue siendo privado.
+- Las imágenes del feed se solicitan con `mediaId` y `postId`, que el endpoint privado necesita para autorizar la lectura.
+- El endpoint valida categoría, contenido y MIME antes de guardar; si falla la escritura de la publicación, intenta retirar el archivo recién creado para evitar medios huérfanos.
+- Se corrigió el import de `ChangeEvent` y se conserva el comportamiento existente de comentarios y reacciones.
+
+**Archivos:**
+- Nuevo: `src/features/community/prepareCommunityImage.ts`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
+
+**Límite de verificación:** el contrato `post` y la autorización de `media` se contrastaron en el código. No se ejecutó build, carga real de imagen, lectura desde navegador ni despliegue. Estado: implementación escrita; validación de compilación e interacción pendiente.
