@@ -631,3 +631,98 @@ Continuar en `api/community.js` con una matriz de autorización y persistencia p
 7. Registrar pruebas necesarias y no declarar seguridad funcional sin ejecución controlada.
 
 **Criterio de cierre:** cada acción debe quedar asociada a método HTTP, requisito de autenticación, validación, dato leído/escrito, límite de tamaño/cantidad, respuesta y caso de prueba.
+
+
+---
+
+## Registro 005 — Auditoría de persistencia, eliminación y rama de guardrails
+
+- **Fecha:** 25 de diciembre de 2026
+- **Ramas comparadas:** `ux/package-01-entry`, `main`, `fix/storage-guardrails`
+- **Archivos:** `api/community.js` en las tres ramas.
+- **Método:** comparación de hashes, inventario de acciones y lectura de helpers y puntos de llamada.
+- **Tipo:** persistencia / almacenamiento / privacidad / autorización estática.
+- **Cambios:** ninguno.
+
+### 1. Diferencias funcionales entre ramas
+
+| Acción / capacidad | `main` | `ux/package-01-entry` | `fix/storage-guardrails` |
+|---|---|---|---|
+| Registro/login | Sí | Sí | Sí |
+| Perfil público | No identificado en main | Sí | No identificado en esta rama |
+| Directorio | Sí | Sí | Sí |
+| Feed e interacciones | Sí | Sí | Sí |
+| Mensajes | Sí | Sí | Sí |
+| Historias | Sí | Sí | Sí |
+| Control de almacenamiento 700 MB | No | No | Sí |
+| Listado paginado de Blob | No | No | Sí |
+| Limpieza de historias vencidas | No | No | Sí |
+
+La rama de guardrails no es un simple cambio visual: incorpora helpers de paginación, límite de almacenamiento y limpieza. No contiene la acción `member-profile` que sí aparece en `ux/package-01-entry`; por tanto, fusionarla sin reconciliar diferencias podría eliminar una capacidad del perfil público.
+
+### 2. Hallazgo STO-02 — Guardrails de almacenamiento no integrados
+
+En `fix/storage-guardrails` existen:
+
+- `MAX_COMMUNITY_STORAGE_BYTES = 700 MB`;
+- `listAll(prefix)` con cursor para recorrer páginas de Blob;
+- `hasStorageCapacity(incomingBytes)`;
+- `cleanupExpiredStories()`, invocado desde la consulta de historias.
+
+Los tres puntos de carga de imágenes (avatar, historia y publicación) consultan capacidad antes de escribir. Esta lógica no existe en `main` ni en `ux/package-01-entry`.
+
+### 3. Limitaciones de la implementación de guardrails
+
+**STO-03 — Medición completa por cada carga.** `hasStorageCapacity` lista todos los objetos bajo `community/` y suma sus tamaños en cada carga de imagen. A medida que crezcan los objetos, el coste y la latencia de cada subida crecerán también. Severidad preliminar: media/alta.
+
+**STO-04 — Comprobación no atómica.** Dos cargas concurrentes pueden medir el mismo espacio disponible y ambas superar la comprobación antes de escribir. El límite de 700 MB es preventivo, pero no constituye una cuota transaccional. Severidad preliminar: alta.
+
+**STO-05 — Reemplazo de avatar contabiliza el avatar anterior.** La capacidad se calcula antes de reemplazar/eliminar el avatar previo; puede rechazar una nueva foto aunque el resultado final, después de retirar la anterior, cupiera dentro del límite. Severidad preliminar: media.
+
+**STO-06 — Limpieza acoplada a lectura de historias.** La limpieza de historias vencidas se ejecuta al consultar `stories`, no mediante una tarea programada independiente. Si nadie consulta historias, los registros y medios vencidos pueden permanecer almacenados. Severidad preliminar: media.
+
+**STO-07 — No resuelve la concurrencia ni la limpieza de huérfanos.** La rama añade un límite de capacidad y limpieza de historias, pero no demuestra una reserva atómica de cuota ni un recolector general de medios huérfanos.
+
+### 4. Hallazgo DAT-03 — Eliminación de cuenta no garantiza borrado completo
+
+La acción `delete-account` recorre colecciones con límites fijos (posts, historias, mensajes, comentarios, reacciones, denuncias y medios) sin paginación. Después intenta borrar los objetos relacionados, pero captura y descarta los errores individuales de eliminación y finalmente devuelve `deleted: true`.
+
+Consecuencias:
+
+- Los objetos por encima de los límites consultados pueden quedar sin procesar.
+- Un fallo individual de Blob puede dejar información residual sin reflejarse en la respuesta.
+- No existe una verificación posterior que vuelva a listar y confirme la ausencia de los datos asociados.
+- El frontend comunica que los datos fueron eliminados, aunque el backend solo confirma que terminó el flujo.
+
+Severidad preliminar: crítica para privacidad y confianza. Estado: confirmado estáticamente; no se ha ejecutado una eliminación de cuenta real ni se debe hacer sobre datos existentes.
+
+### 5. Hallazgo DAT-04 — Riesgo de objetos huérfanos en publicaciones e historias
+
+En los flujos de creación de post e historia, la imagen se escribe primero como objeto de medios y después se escribe el registro JSON. Si la escritura del registro falla después de guardar el medio, no se observa una compensación que elimine ese objeto recién creado. Puede quedar un medio sin referencia.
+
+Severidad preliminar: media. Confirmado por orden de operaciones estático; frecuencia real desconocida.
+
+### 6. Autorización y sesión — estado de inspección
+
+- Las acciones administrativas `reports`, `admin-members`, `member-status` y `moderate` comprueban `admin(req)`.
+- El resto de acciones sociales se ejecuta después de resolver `memberFor(req)`; se debe completar el mapa de métodos/acciones y probar cada una con sesión ausente, válida y suspendida.
+- La cookie de sesión se declara HttpOnly, Secure, SameSite=Lax y con expiración de 30 días.
+- La sesión usa firma HMAC y las credenciales usan scrypt con sal individual.
+- Los datos JSON se cifran con AES-256-GCM mediante `THE_CIRCLE_DATA_KEY`.
+- No se identificó rate limiting en el código inspeccionado hasta este punto. Debe verificarse en infraestructura externa antes de declarar que no existe en todo el perímetro.
+- No se ha completado una prueba de expiración, rotación de secretos, revocación, sesión suspendida ni protección CSRF.
+
+### 7. Acciones API identificadas en la rama UX
+
+`register`, `login`, `logout`, `me`, `profile`, `avatar`, `member-profile`, `members`, `feed`, `react`, `comment`, `report`, `block`, `unblock`, `blocked`, `stories`, `story`, `media`, `inbox`, `message`, `post`, `partner-inquiry`, `delete-account`, además de operaciones administrativas.
+
+### 8. Próximo paquete de auditoría
+
+1. Completar matriz por endpoint: sesión requerida, rol, método, validaciones, lecturas/escrituras y errores.
+2. Revisar límites de listado y paginación en feed, directorio, mensajes, comentarios, reacciones y denuncias.
+3. Verificar consistencia de las relaciones entre posts, comentarios, reacciones y medios.
+4. Comparar los cambios de guardrails con la rama UX sin perder `member-profile`.
+5. Revisar scripts, dependencias, ausencia/presencia de pruebas y validaciones de build/lint.
+6. No ejecutar operaciones destructivas sobre los datos de prueba.
+
+**Criterio de cierre:** una operación de eliminación solo se considera verificada cuando se comprueba que todos los objetos relacionados han desaparecido y la respuesta no oculta errores parciales.
