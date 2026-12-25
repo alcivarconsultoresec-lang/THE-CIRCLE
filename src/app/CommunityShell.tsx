@@ -1,0 +1,116 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Compass, Heart, Home, LogOut, MessageCircle, Plus, Send, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { messageOf, request } from './api';
+import type { Member, Post } from './types';
+
+type Props = { member: Member; onLogout: () => void };
+const sections = [
+  { id: 'comunidad', label: 'Comunidad', icon: Home },
+  { id: 'explorar', label: 'Explorar', icon: Compass },
+  { id: 'aprender', label: 'Aprender', icon: Sparkles },
+  { id: 'conectar', label: 'Conectar', icon: Users },
+  { id: 'mensajes', label: 'Mensajes', icon: MessageCircle }
+];
+
+export function CommunityShell({ member, onLogout }: Props) {
+  const [section, setSection] = useState('comunidad');
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [draft, setDraft] = useState('');
+  const [category, setCategory] = useState('conversacion');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const loadFeed = useCallback(async () => {
+    const result = await request<{ posts: Post[] }>('feed');
+    setPosts(result.posts || []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    request<{ posts: Post[] }>('feed').then(result => {
+      if (active) setPosts(result.posts || []);
+    }).catch(cause => {
+      if (active) setError(messageOf(cause, 'No se pudo cargar la comunidad.'));
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function publish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('post', 'POST', { category, body: draft.trim() });
+      setDraft('');
+      await loadFeed();
+      setNotice('Tu publicación ya forma parte de la conversación.');
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudo publicar.'));
+    } finally { setBusy(false); }
+  }
+
+  async function react(postId: string) {
+    setError('');
+    try { await request('react', 'POST', { postId }); await loadFeed(); }
+    catch (cause) { setError(messageOf(cause, 'No se pudo actualizar la reacción.')); }
+  }
+
+  async function logout() {
+    setBusy(true);
+    try {
+      await request('logout', 'POST');
+      onLogout();
+    } catch (cause) {
+      setError(messageOf(cause, 'No se pudo cerrar la sesión.'));
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="tc-community">
+      <header className="tc-topbar">
+        <a className="tc-brand tc-brand--compact" href="/miembros/comunidad"><img src="/assets/brand/lockup-principal.webp" alt="THE CIRCLE" /></a>
+        <div className="tc-topbar__right"><span className="tc-member-greeting">Hola, {member.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
+      </header>
+      <div className="tc-layout">
+        <aside className="tc-sidebar">
+          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">TU COMUNIDAD</span><h2>Un espacio<br /><em>compartido.</em></h2><p>Curiosidad, libertad y conexión con respeto.</p></div>
+          <nav aria-label="Navegación principal" className="tc-side-nav">
+            {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => setSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
+          </nav>
+          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
+        </aside>
+        <main className="tc-main">
+          {section === 'comunidad' ? (
+            <>
+              <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
+              <form className="tc-composer" onSubmit={publish}>
+                <div className="tc-composer__top"><div className="tc-avatar">{member.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
+                <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="¿Qué te gustaría poner en conversación?" />
+                <div className="tc-composer__bottom"><select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option></select><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || !draft.trim()}><Send size={16} /> Publicar</button></div>
+              </form>
+              {error && <p className="tc-form-error tc-inline-message" role="alert">{error}</p>}
+              {notice && <p className="tc-success-message" role="status">{notice}</p>}
+              <div className="tc-feed-heading"><h2>Lo que se está compartiendo</h2><span>{posts.length} publicaciones</span></div>
+              <div className="tc-feed">
+                {posts.length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>La conversación empieza contigo.</h3><p>Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.</p></div> : posts.map(post => (
+                  <article className="tc-post" key={post.id}>
+                    <div className="tc-post__meta"><div className="tc-avatar tc-avatar--small">{post.authorAlias.slice(0,1).toUpperCase()}</div><div><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></div></div>
+                    <p className="tc-post__body">{post.body}</p>
+                    {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}`} alt="Imagen compartida por un miembro" loading="lazy" />}
+                    <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span></div>
+                  </article>
+                ))}
+              </div>
+            </>
+          ) : (
+            <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
+          )}
+        </main>
+      </div>
+      <nav className="tc-bottom-nav" aria-label="Navegación móvil">
+        {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} onClick={() => setSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
+      </nav>
+    </div>
+  );
+}
