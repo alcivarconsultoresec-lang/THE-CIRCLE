@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Sparkles, Users, UserRound, ImagePlus, X, Plus } from 'lucide-react';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
@@ -118,7 +119,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage /> : section === 'comunidad' ? (
             <>
               <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <form className="tc-composer" onSubmit={publish}>
