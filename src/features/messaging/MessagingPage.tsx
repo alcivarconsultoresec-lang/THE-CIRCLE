@@ -26,18 +26,23 @@ export function MessagingPage({ currentMemberId }: Props) {
     setThreads(result.threads || []);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([request<{ threads: Thread[] }>('inbox'), request<{ members: Contact[] }>('members')])
-      .then(([inbox, directory]) => {
-        if (!active) return;
-        setThreads(inbox.threads || []);
-        setContacts(directory.members || []);
-      })
-      .catch(cause => { if (active) setError(messageOf(cause, 'No se pudieron cargar tus conversaciones.')); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+  const loadInitial = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const [inbox, directory] = await Promise.allSettled([
+      request<{ threads: Thread[] }>('inbox'),
+      request<{ members: Contact[] }>('members')
+    ]);
+    const errors: string[] = [];
+    if (inbox.status === 'fulfilled') setThreads(inbox.value.threads || []);
+    else errors.push('No se pudo cargar la bandeja de mensajes.');
+    if (directory.status === 'fulfilled') setContacts(directory.value.members || []);
+    else errors.push('No se pudo cargar el directorio para iniciar conversaciones.');
+    setError(errors.join(' '));
+    setLoading(false);
   }, []);
+
+  useEffect(() => { void loadInitial(); }, [loadInitial]);
 
   const activeThread = useMemo(() => {
     const existing = threads.find(thread => thread.memberId === activeId);
@@ -95,7 +100,7 @@ export function MessagingPage({ currentMemberId }: Props) {
   return (
     <section className="tc-messaging">
       <div className="tc-messaging__heading"><span className="tc-eyebrow">CONVERSACIONES PRIVADAS</span><h1>Conectar,<br /><em>con respeto.</em></h1><p>Un mensaje es una invitación, no una obligación. Respeta los límites y la decisión de cada persona.</p></div>
-      {error && <p className="tc-form-error" role="alert">{error}</p>}
+      {error && <div className="tc-recovery" role="alert"><p className="tc-form-error">{error}</p><button type="button" onClick={() => void loadInitial()} disabled={loading}>Reintentar carga</button></div>}
       {notice && <p className="tc-success-message" role="status">{notice}</p>}
       <div className="tc-messaging__workspace">
         <aside className={activeThread ? 'tc-inbox tc-inbox--compact' : 'tc-inbox'}>
