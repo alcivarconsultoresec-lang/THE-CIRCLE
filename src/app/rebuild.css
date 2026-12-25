@@ -475,3 +475,26 @@
 .tc-post__author-copy>span{font-size:.72rem;color:#8b7d70}
 .tc-post__meta .tc-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .tc-inline-profile-link{padding:0;border:0;background:transparent;color:#8e4e3d;font:inherit;font-weight:650;cursor:pointer}
+
+
+/* Paquete 13: denuncia privada de publicaciones y comentarios */
+.tc-post__actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tc-report-trigger{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:5px 0;border:0;background:transparent;color:#8a7b70;font:inherit;font-size:.7rem;cursor:pointer}
+.tc-report-trigger:hover{color:#a6533e;text-decoration:underline}
+.tc-comment-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tc-comment-item>p{min-width:0;margin:0 0 10px}
+.tc-report-trigger--comment{flex:0 0 auto;margin:0 0 8px;font-size:.65rem}
+.tc-report-confirmation{position:fixed;z-index:60;right:20px;bottom:24px;max-width:min(420px,calc(100vw - 32px));padding:13px 17px;border:1px solid #d8cabb;background:#fffdf8;color:#55483d;box-shadow:0 10px 35px #0002;font-size:.84rem}
+.tc-report-backdrop{position:fixed;z-index:80;inset:0;display:grid;place-items:center;padding:18px;background:rgba(20,16,14,.68)}
+.tc-report-dialog{position:relative;width:min(100%,480px);max-height:min(90dvh,720px);overflow:auto;padding:30px;border:1px solid #e4d8c9;background:#fffdf8;color:#42372f;box-shadow:0 24px 80px #0005}
+.tc-report-dialog h2{margin:10px 36px 8px 0;font:400 2rem var(--font-display,Georgia,serif)}
+.tc-report-dialog>p{margin:0 0 22px;color:#76695d;font-size:.86rem;line-height:1.6}
+.tc-report-dialog form{display:grid;gap:9px}
+.tc-report-dialog form label{margin-top:6px;color:#5d5046;font-size:.78rem;font-weight:650}
+.tc-report-dialog select,.tc-report-dialog textarea{width:100%;padding:12px;border:1px solid #d8cabb;border-radius:3px;background:#fff;color:#42372f;font:inherit;font-size:.86rem}
+.tc-report-dialog textarea{resize:vertical}
+.tc-report-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:38px;height:38px;border:0;background:transparent;color:#76695d;cursor:pointer}
+.tc-report-dialog__actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.tc-report-dialog__actions>button:first-child{padding:10px 15px;border:1px solid #d8cabb;background:transparent;color:#65584e}
+.tc-report-dialog__actions .tc-primary-button{min-height:42px;padding:0 17px}
+@media(max-width:600px){.tc-report-dialog{padding:25px 20px}.tc-report-dialog h2{font-size:1.7rem}.tc-report-dialog__actions{flex-direction:column-reverse}.tc-report-dialog__actions button{min-height:44px}.tc-report-trigger--comment{font-size:0}.tc-report-trigger--comment svg{width:16px;height:16px}}
