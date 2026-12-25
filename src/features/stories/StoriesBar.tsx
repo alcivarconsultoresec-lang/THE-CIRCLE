@@ -96,6 +96,7 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
         <button type="button" className="tc-story-add" onClick={() => { setError(''); setCreating(true); }}>
           <span className="tc-story-add__ring"><Plus size={22} /></span><span>Tu historia</span>
         </button>
+        {grouped.filter(group => group.authorId === currentMemberId).map(group => <button type="button" className="tc-story-person" key={group.authorId} onClick={() => setViewer(group.latest)}><span className="tc-story-person__ring tc-story-person__ring--mine"><span>{currentAlias.slice(0, 1).toUpperCase()}</span></span><span>Tus historias</span></button>)}
         {loading ? <span className="tc-stories__hint">Cargando historias…</span> : grouped.filter(group => group.authorId !== currentMemberId).map(group => (
           <button type="button" className="tc-story-person" key={group.authorId} onClick={() => setViewer(group.latest)}>
             <span className="tc-story-person__ring"><span>{group.alias.slice(0, 1).toUpperCase()}</span></span>
