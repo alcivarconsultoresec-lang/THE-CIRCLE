@@ -1,7 +1,8 @@
 export type ApiError = { error?: string };
 
-export async function request<T>(action: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`/api/community?action=${encodeURIComponent(action)}`, {
+export async function request<T>(action: string, method: 'GET' | 'POST' | 'PATCH' = 'GET', body?: unknown, query?: Record<string, string>): Promise<T> {
+  const params = new URLSearchParams({ action, ...(query || {}) });
+  const response = await fetch(`/api/community?${params.toString()}`, {
     method,
     credentials: 'same-origin',
     cache: 'no-store',
