@@ -1200,3 +1200,15 @@ Se mantienen estas restricciones:
 - Verificación de contrato: revisión de las nuevas rutas de carga/reintento, independencia de los resultados parciales y distinción entre escritura confirmada y refresco fallido. No se ejecutó build, test automatizado ni navegador.
 - No se generó Preview, no se desplegó y no se modificó `main` ni producción.
 - Estado: implementación incorporada en la rama UX; validación runtime pendiente.
+
+
+### 2026-12-25 — Paquete de ingeniería 11: identidad y progreso del perfil
+
+- Rama: `ux/package-01-entry`.
+- Se incorporó un indicador de completitud basado en cinco datos reales del perfil: alias, ciudad, presentación, intereses y avatar. Es informativo y no bloquea la participación.
+- La subida de avatar ya no depende de una consulta secundaria `me` para confirmar el éxito. Tras la respuesta satisfactoria de escritura, se actualiza el estado del miembro y se invalida la imagen mediante versión de URL.
+- Se añadió fallback visual a la inicial del alias si la imagen del avatar no se puede cargar.
+- Se conservaron los controles separados para visibilidad de intereses personales y límites/acuerdos; no se alteró el contrato backend ni la privacidad.
+- Archivos modificados: `src/features/profile/ProfilePage.tsx`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
+- Verificación de código: cálculo del porcentaje desde los cinco elementos; ausencia de dependencia de `me` después de la escritura del avatar; actualización compartida del estado y fallback de imagen; documentación del paquete.
+- No se ejecutó build, prueba de carga real ni navegador. No se generó Preview, no se desplegó y no se modificó `main` ni producción.
