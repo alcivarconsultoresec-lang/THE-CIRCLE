@@ -104,7 +104,7 @@ export function MessagingPage({ currentMemberId }: Props) {
             </div>
           ) : (
             <div className="tc-inbox__list">
-              {visibleThreads.map(thread => <button type="button" className={activeId === thread.memberId ? 'tc-thread-row is-active' : 'tc-thread-row'} key={thread.memberId} onClick={() => { setActiveId(thread.memberId); setDraftContact(null); setNotice(''); }}><span className="tc-thread-row__avatar"><UserRound size={18} /></span><span><strong>{thread.alias}</strong><small>{thread.messages.at(-1)?.body || 'Conversación'}</small></span><time>{thread.messages.at(-1) ? formatTime(thread.messages.at(-1).createdAt) : ''}</time></button>)}
+              {visibleThreads.map(thread => <button type="button" className={activeId === thread.memberId ? 'tc-thread-row is-active' : 'tc-thread-row'} key={thread.memberId} onClick={() => { setActiveId(thread.memberId); setDraftContact(null); setNotice(''); }}><span className="tc-thread-row__avatar"><UserRound size={18} /></span><span><strong>{thread.alias}</strong><small>{thread.messages[thread.messages.length - 1]?.body || 'Conversación'}</small></span><time>{thread.messages.length ? formatTime(thread.messages[thread.messages.length - 1].createdAt) : ''}</time></button>)}
               {visibleThreads.length === 0 && <p className="tc-inbox__empty">Todavía no tienes conversaciones. Puedes iniciar una desde «Nuevo».</p>}
             </div>
           )}
