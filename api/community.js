@@ -39,6 +39,42 @@ async function write(path, value) {
 async function writeOnce(path, value) {
   return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
 }
+
+const MAX_COMMUNITY_STORAGE_BYTES = 700 * 1024 * 1024;
+
+async function listAll(prefix) {
+  const blobs = [];
+  let cursor;
+  do {
+    const page = await list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+    blobs.push(...page.blobs);
+    cursor = page.cursor || undefined;
+  } while (cursor);
+  return blobs;
+}
+
+async function hasStorageCapacity(incomingBytes) {
+  const blobs = await listAll('community/');
+  const usedBytes = blobs.reduce((total, blob) => total + (Number(blob.size) || 0), 0);
+  return usedBytes + incomingBytes <= MAX_COMMUNITY_STORAGE_BYTES;
+}
+
+async function cleanupExpiredStories() {
+  const storyBlobs = await listAll('community/stories/');
+  let removed = 0;
+  for (const blob of storyBlobs) {
+    const story = await readBlob(blob);
+    if (story.expiresAt > Date.now()) continue;
+    if (story.mediaId) {
+      const media = await list({ prefix: 'community/media/' + story.mediaId, limit: 1 });
+      const mediaBlob = media.blobs.find(item => item.pathname === 'community/media/' + story.mediaId);
+      if (mediaBlob) await del(mediaBlob.url);
+    }
+    await del(blob.url);
+    removed++;
+  }
+  return removed;
+}
 function normalizedEmail(value) {
   return cleanText(value, 254).toLowerCase();
 }
@@ -370,10 +406,17 @@ export default async function handler(req, res) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime) || !encoded) return json(res, 400, { error: 'Formato no admitido. Usa JPG, PNG o WebP.' });
       const bytes = Buffer.from(encoded, 'base64');
       if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
+      if (!(await hasStorageCapacity(bytes.length))) return json(res, 507, { error: 'El almacenamiento comunitario alcanzó su límite preventivo. No se guardó la imagen.' });
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const path = 'community/avatars/' + member.id + '.' + ext;
+      const previousAvatarPath = member.avatarPath;
       await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
       member.avatarPath = path;
+      if (previousAvatarPath && previousAvatarPath !== path) {
+        const previous = await list({ prefix: previousAvatarPath, limit: 1 });
+        const oldBlob = previous.blobs.find(item => item.pathname === previousAvatarPath);
+        if (oldBlob) await del(oldBlob.url);
+      }
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
       return json(res, 200, { ok: true });
@@ -443,6 +486,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'stories' && req.method === 'GET') {
+      await cleanupExpiredStories();
       const [found, memberBlobs] = await Promise.all([
         list({ prefix: 'community/stories/', limit: 500 }),
         list({ prefix: 'community/members/', limit: 500 })
@@ -468,6 +512,7 @@ export default async function handler(req, res) {
         if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
         const bytes = Buffer.from(encoded,'base64');
         if (!bytes.length || bytes.length > 1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
+        if (!(await hasStorageCapacity(bytes.length))) return json(res, 507, { error: 'El almacenamiento comunitario alcanzó su límite preventivo. No se guardó la historia.' });
         mediaId = randomUUID();
         await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
       }
@@ -548,6 +593,7 @@ export default async function handler(req, res) {
         if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
         const bytes=Buffer.from(encoded,'base64');
         if (!bytes.length||bytes.length>1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
+        if (!(await hasStorageCapacity(bytes.length))) return json(res, 507, { error: 'El almacenamiento comunitario alcanzó su límite preventivo. No se guardó la publicación.' });
         mediaId=randomUUID();
         await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
       }
