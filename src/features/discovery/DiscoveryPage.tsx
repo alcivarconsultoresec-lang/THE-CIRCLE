@@ -5,9 +5,7 @@ import type { Member } from '../../app/types';
 
 type DirectoryMember = Pick<Member, 'id' | 'alias' | 'bio' | 'city' | 'interests' | 'desires' | 'boundaries' | 'hasAvatar'>;
 type PublicProfile = DirectoryMember;
-type Props = { currentMemberId: string };
-
-export function DiscoveryPage({ currentMemberId }: Props) {
+export function DiscoveryPage() {
   const [members, setMembers] = useState<DirectoryMember[]>([]);
   const [blocked, setBlocked] = useState<DirectoryMember[]>([]);
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -52,7 +50,7 @@ export function DiscoveryPage({ currentMemberId }: Props) {
   async function openProfile(memberId: string) {
     setProfileLoading(true); setError(''); setNotice('');
     try {
-      const result = await request<{ profile: PublicProfile }>(`member-profile&id=${encodeURIComponent(memberId)}`);
+      const result = await request<{ profile: PublicProfile }>('member-profile', 'GET', undefined, { id: memberId });
       setProfile(result.profile);
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo abrir este perfil.'));
@@ -130,7 +128,6 @@ export function DiscoveryPage({ currentMemberId }: Props) {
         </div>
       )}
       {profileLoading && <div className="tc-discovery__loading"><LoaderCircle className="tc-spin" /> Abriendo perfil…</div>}
-      <span className="tc-discovery__member-id" aria-hidden="true">{currentMemberId}</span>
     </section>
   );
 }
