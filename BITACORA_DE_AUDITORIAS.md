@@ -1270,3 +1270,14 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - La navegación inferior móvil utiliza ahora el mismo controlador que la navegación lateral: al volver a Comunidad restablece el filtro general y al cambiar de sección limpia el perfil público contextual cuando corresponde. Esto evita conservar estados de navegación obsoletos entre secciones.
 
 - El feed no se sustituye por una pantalla de carga al actualizarse si ya existen publicaciones: mantiene el contenido disponible y muestra el estado de actualización por separado. La navegación móvil también expone `aria-current="page"` para identificar la sección activa a tecnologías de asistencia.
+
+
+## 2026-12-25 — Protección de historias con metadatos incompletos
+
+- Se detectó que `purgeExpiredStories()` interpretaba la ausencia de `expiresAt` como expiración y eliminaba el registro y su media asociada.
+- Se cambió la condición: solo se purgan historias cuyo `expiresAt` sea un número finito y menor o igual al momento actual.
+- Los registros que no se puedan descifrar o no tengan fecha de expiración se conservan; un registro dañado ya no interrumpe toda la limpieza.
+- El límite global y el límite por miembro ahora cuentan únicamente historias con expiración válida, vigentes, activas y no ocultas.
+- Cambio implementado en `api/community.js`.
+- Commit: `471193a28a2f6b2e5d06ff50ec20fbb27a9e6598`.
+- Alcance: rama `ux/package-01-entry`. No se modificó `main`, no se creó despliegue ni se ejecutó una prueba de runtime.
