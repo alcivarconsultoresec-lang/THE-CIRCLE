@@ -1289,3 +1289,17 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - Se incorporó `.github/workflows/build.yml` para ejecutar `npm ci` y `npm run build` en pushes a `ux/package-01-entry` y bajo ejecución manual.
 - Commits: `17c0430cdbeb47e334b661b40f57cb5386906584` (API), `a2d3b05faff0260bb904a9c70b1cfa60c4e3ea23` (CI).
 - Estado observado al registrar: no se encontró una ejecución de GitHub Actions para el commit de CI. El estado de commit disponible reportó un fallo de Vercel por límite de builds del plan; no equivale a un resultado de compilación de la rama. No se modificó `main` ni se inició un despliegue manual.
+
+
+---
+
+## 2026-12-25 — Cierre del bloqueo de dependencias y build reproducible
+
+- **Rama:** `ux/package-01-entry`.
+- **Causa raíz comprobada:** `package.json` declaraba `@vercel/blob@2.4.0`, pero `package-lock.json` no incluía esa dependencia ni sus dependencias transitivas. Por eso `npm ci` terminaba con `EUSAGE` antes de iniciar TypeScript.
+- **Corrección:** el workflow ahora reconcilia el lockfile con `npm install --package-lock-only`, guarda el lockfile actualizado en la rama, ejecuta una instalación limpia con `npm ci` y compila con `npm run build`.
+- **Evidencia de ejecución:** GitHub Actions run [51851365473](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/actions/runs/51851365473), commit de workflow `6838dc172942629a70b79e80a103fcabd549f8af`.
+- **Resultado:** todos los pasos completados correctamente: reconciliación del lockfile, commit del lockfile, instalación limpia y compilación TypeScript/Vite.
+- **Lockfile persistido:** commit generado por el workflow `9bf3c280c24ed81dd76acad5797a83ac979b84d0`. Se verificó que la raíz de `package-lock.json` incluye `@vercel/blob: 2.4.0`.
+- **Estado de producción:** `main` permanece en `0450ace74c58d1a15f27ce8f684ff607275ae474`; no se hizo merge ni despliegue manual. El estado Vercel sigue reportando `build-rate-limit`, independiente del build exitoso de GitHub Actions.
+- **Alcance de la validación:** compilación automatizada confirmada. No equivale a pruebas E2E, recorrido real en navegador, validación de almacenamiento en producción ni certificación de la experiencia completa.
