@@ -472,3 +472,5 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - Verificación realizada: inspección estática de los cambios y comprobación de rutas de imágenes contra el inventario del árbol Git. No equivale a compilación ni a prueba visual en navegador.
 
 - La navegación inferior móvil utiliza ahora el mismo controlador que la navegación lateral: al volver a Comunidad restablece el filtro general y al cambiar de sección limpia el perfil público contextual cuando corresponde. Esto evita conservar estados de navegación obsoletos entre secciones.
+
+- El feed no se sustituye por una pantalla de carga al actualizarse si ya existen publicaciones: mantiene el contenido disponible y muestra el estado de actualización por separado. La navegación móvil también expone `aria-current="page"` para identificar la sección activa a tecnologías de asistencia.
