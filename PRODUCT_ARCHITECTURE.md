@@ -230,7 +230,7 @@ La separación por carpetas se completará progresivamente al reconstruir cada p
 ### Orden de reconstrucción
 
 1. Acceso y contenedor comunitario (paquete 01).
-2. Perfil, avatar y privacidad.
+2. Perfil, avatar y privacidad (implementado en código; pendiente validación de build/navegador).
 3. Publicaciones, medios, comentarios y reacciones como módulo completo.
 4. Descubrimiento, directorio y perfiles públicos.
 5. Mensajería y controles de contacto/bloqueo.
@@ -239,3 +239,21 @@ La separación por carpetas se completará progresivamente al reconstruir cada p
 8. Integración final de navegación, responsive, accesibilidad y PWA.
 
 No iniciar una nueva auditoría general entre paquetes. Resolver los problemas al construir el dominio correspondiente.
+
+
+### Paquete de ingeniería 02 — Perfil, avatar y privacidad
+
+**Implementado en código en `ux/package-01-entry`:**
+
+- Editor de perfil integrado desde el acceso «Mi perfil» en la cabecera autenticada.
+- Campos de presentación: alias público, ciudad, biografía e intereses.
+- Preferencias personales y límites con controles separados para decidir si se muestran en el perfil público.
+- Avatar privado servido por la API autenticada; carga de JPG/PNG/WebP, conversión en navegador a WebP, reducción de dimensiones y control de tamaño antes de enviar.
+- Reutilización de los contratos existentes `me`, `profile` (PATCH) y `avatar` (POST/GET); no se modificó el almacenamiento ni se migraron registros.
+- Actualización del miembro en el contenedor después de guardar perfil o avatar.
+
+**Archivos:**
+- Nuevo: `src/features/profile/ProfilePage.tsx`.
+- Modificados: `src/app/CommunityShell.tsx`, `src/app/types.ts`, `src/app/rebuild.css`.
+
+**Límite de verificación:** contratos y nombres de campos contrastados con `api/community.js`. No se ejecutó build ni prueba en navegador y no se creó despliegue. Estado: implementación escrita; validación de compilación e interacción pendiente.
