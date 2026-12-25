@@ -538,3 +538,15 @@
   .tc-public-profile__buttons { display:grid; grid-template-columns:1fr; }
   .tc-public-profile__buttons > button { justify-content:center; width:100%; }
 }
+
+
+/* Safety controls across profiles, stories and private conversations. */
+.tc-safety-report{display:inline-flex;align-items:center;min-width:0}
+.tc-safety-report .tc-report-confirmation{white-space:normal}
+.tc-story-viewer__controls{display:flex;align-items:center;gap:12px}
+.tc-story-viewer__controls>.tc-safety-report{margin-left:auto}
+.tc-chat__messages .tc-message .tc-safety-report{display:flex;justify-content:flex-end;margin-top:5px}
+.tc-chat__messages .tc-message .tc-report-trigger{margin:0;font-size:.65rem}
+.tc-public-profile__buttons .tc-safety-report{display:inline-flex;align-items:center}
+.tc-public-profile__buttons .tc-safety-report .tc-report-trigger{margin:0;padding:9px 12px;border:1px solid #d8cabb;border-radius:999px;color:#8a5140}
+@media(max-width:520px){.tc-public-profile__buttons .tc-safety-report{width:100%}.tc-public-profile__buttons .tc-safety-report .tc-report-trigger{justify-content:center;width:100%;min-height:42px}}
