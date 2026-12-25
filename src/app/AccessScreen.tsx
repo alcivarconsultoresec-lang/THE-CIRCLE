@@ -58,7 +58,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
           <span className="tc-eyebrow">SANTIAGO · COMUNIDAD +18</span>
           <h1>{mode === 'register' ? 'Tu espacio. Tu ritmo.' : 'Qué bueno verte.'}</h1>
           <p>{mode === 'register'
-            ? 'Un lugar para explorar, conversar y conectar desde la libertad, el respeto y el consentimiento.'
+            ? 'Una comunidad para personas adultas donde hablar de deseo, placer, curiosidad y vínculos sin vergüenza, con libertad, respeto y consentimiento.'
             : 'Entra a tu comunidad y continúa la conversación.'}</p>
         </div>
         <div className="tc-auth-switch" role="tablist" aria-label="Acceso">
