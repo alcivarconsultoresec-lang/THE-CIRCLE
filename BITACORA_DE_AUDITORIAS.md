@@ -1042,3 +1042,49 @@ El proyecto lista el dominio `the-circle-community.vercel.app`, pero el detalle 
 **Conclusión:** el bloqueo inmediato para ejecutar la matriz del Registro 008 no es una falta de casos de prueba, sino la ausencia de acceso verificable al Preview correspondiente al estado actual de la rama. El Preview `READY` disponible es anterior y está protegido por SSO. No se debe declarar aceptado el frontend ni registrar pruebas como aprobadas.
 
 **Acción requerida para una siguiente ejecución válida:** disponer de un Preview del commit UX que se desea aceptar y habilitar un mecanismo de acceso de revisión apropiado para el navegador de pruebas. No se cambió la protección SSO ni se forzó un despliegue en esta auditoría.
+
+
+---
+
+## Registro 010 — Cambio de método y avance de reconstrucción por paquetes
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Tipo:** registro de ingeniería y trazabilidad; no constituye una auditoría general.
+- **Alcance:** documentar el cambio de metodología solicitado y el trabajo implementado después de los registros anteriores.
+
+### 1. Decisión metodológica vigente
+
+Se deja de utilizar la matriz de auditoría como mecanismo principal de avance. Los componentes conocidos como defectuosos se reconstruyen desde sus responsabilidades y contratos, agrupados en paquetes funcionales. No se repiten pruebas diagnósticas sobre el mismo defecto antes de reemplazarlo.
+
+Se mantienen estas restricciones:
+- No fusionar a `main` ni modificar producción sin autorización expresa.
+- No crear ramas adicionales por paquete.
+- No eliminar, migrar ni reinicializar datos o cuentas de prueba.
+- No declarar validación de navegador, compilación o despliegue si no se ejecutó.
+- El control de calidad al cierre de cada paquete se limita a verificar el contrato de la nueva implementación.
+
+### 2. Paquete 01 — Acceso y contenedor comunitario
+
+- **Rama:** `ux/package-01-entry`
+- **Implementación:** cliente HTTP compartido, tipos base, acceso/registro, composición raíz, contenedor comunitario responsive y feed conectado para texto, reacciones y comentarios.
+- **Archivos principales:** `src/app/api.ts`, `src/app/types.ts`, `src/app/AccessScreen.tsx`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `src/App.tsx`, `src/main.tsx`.
+- **Commit de documentación de arquitectura:** `5b2aef5fc997808b35f79184c915a69853178f3d`.
+- **Estado:** implementación incorporada a la rama de trabajo; sin build ni recorrido de navegador certificado.
+
+### 3. Paquete 02 — Perfil, avatar y privacidad
+
+- **Rama:** `ux/package-01-entry`
+- **Commit de cierre documental:** `57ce49a0ba0812c55859a6db31c406088189d085`.
+- **Implementación:** editor de alias, ciudad, biografía e intereses; campos de intereses personales y límites con visibilidad controlada por separado; carga de avatar JPG/PNG/WebP, conversión en navegador a WebP y límite de 1,5 MB.
+- **Contratos backend reutilizados:** `me` (GET), `profile` (PATCH), `avatar` (POST/GET). Se contrastaron con `api/community.js`; no se modificó el almacenamiento.
+- **Archivos:** nuevo `src/features/profile/ProfilePage.tsx`; modificados `src/app/CommunityShell.tsx`, `src/app/types.ts`, `src/app/rebuild.css`.
+- **Estado:** implementación escrita e integrada en la rama; no se ejecutó build ni prueba real en navegador. No existe despliegue nuevo certificado para este commit.
+
+### 4. Paquete 03 — Publicaciones y medios
+
+- **Estado al abrir el registro:** siguiente paquete de reconstrucción.
+- **Contrato backend observado:** `post` (POST) acepta texto y/o imagen; formatos JPG/PNG/WebP; imagen máxima 1,5 MB; la imagen se guarda en almacenamiento privado y se vincula mediante `mediaId). `feed` (GET) devuelve las publicaciones con `mediaId`; `media` (GET) exige un identificador de publicación o historia para autorizar la entrega privada.
+- **Implicación de integración:** el cliente debe incluir `postId` al solicitar el medio asociado a una publicación. No se deben exponer URLs públicas ni eliminar la autorización por sesión.
+- **Alcance de reconstrucción:** compositor con texto opcional, categoría, selección y previsualización de imagen, compresión en cliente, estados de carga/error, renderizado de imagen privada y compatibilidad con publicación solo de imagen.
+- **Límite:** no modificar ni limpiar datos existentes; cualquier ajuste backend se limitará a un contrato concreto necesario para seguridad o integridad de medios.
