@@ -811,3 +811,82 @@ Esto no excluye controles externos configurados en GitHub o Vercel, pero no hay 
 La siguiente fase será completar la matriz de autorización por endpoint y revisar consistencia de datos y operaciones administrativas, seguida por un plan de pruebas de navegador. No ejecutar build, lint ni tests en un entorno local inexistente; registrar como no ejecutados hasta disponer de un checkout reproducible o una herramienta de ejecución asociada al repositorio.
 
 **Criterio de cierre:** cada commit candidato debe pasar build y lint, y los flujos críticos deben contar con pruebas reproducibles antes de considerar el paquete listo para Preview.
+
+
+---
+
+## Registro 007 — Autorización, privacidad y consistencia de datos en API
+
+- **Fecha:** 25 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Commit de código examinado:** `bcd0b1b0b638da3aea7255b1e197ac4f99680834` (la rama contiene después commits documentales; el archivo API inspeccionado corresponde al árbol vigente).
+- **Archivo principal:** `api/community.js`
+- **Archivos relacionados:** `public/community-admin.html`, `vercel.json`
+- **Método:** lectura estática de los 588 renglones del handler y del panel administrativo. Sin llamadas de escritura, sin ejecución de acciones y sin cambios en datos.
+- **Cambios de producto o backend:** ninguno.
+
+### 1. Autenticación y control de acceso
+
+El handler aplica una sesión firmada con HMAC, cookie `HttpOnly; Secure; SameSite=Lax`, vencimiento de 30 días y consulta del estado activo del miembro en almacenamiento. La contraseña se deriva con scrypt y sal aleatoria. Son controles positivos presentes en el código, pero no equivalen por sí solos a una auditoría de despliegue ni a una prueba de seguridad en ejecución.
+
+| ID | Hallazgo | Severidad preliminar | Evidencia / alcance |
+|---|---|---|---|
+| AUTH-02 | No se identifica rate limiting en el handler para registro ni inicio de sesión. | Alta | No hay contador, ventana, bloqueo progresivo ni integración visible en `api/community.js`. No se inspeccionó una posible protección externa de Vercel/WAF; por tanto, no se afirma que el perímetro completo carezca de ella. |
+| AGE-01 | La barrera +18 es una declaración del usuario, no una verificación de edad. | Alta para una comunidad adulta | Registro exige `adultConfirmed === true`; no se observa verificación documental, proveedor de age assurance ni validación externa. |
+| AUTH-03 | No se identifican flujos de verificación de correo, recuperación de contraseña ni cambio de contraseña. | Media/alta | El handler contiene registro, login y logout; no aparecen acciones para verificar email, restablecer o cambiar credenciales. No se encontró integración de correo transaccional en el handler inspeccionado. |
+| AUTH-04 | Las sesiones son stateless y tienen vigencia de 30 días. | Media | El token contiene `sub` y `exp`; no se observa registro de sesiones activas ni revocación individual. La suspensión sí bloquea el acceso porque `memberFor` exige estado `active`. |
+
+### 2. Registro y consistencia de cuentas
+
+**REG-02 — Registro parcialmente fallido puede dejar un miembro huérfano. Severidad alta.**
+
+La operación reserva primero el índice de email y luego escribe el registro del miembro y las credenciales. Si cualquiera de las dos escrituras falla, el `catch` elimina únicamente la reserva del email. Si el registro del miembro ya se escribió y falla la escritura de credenciales, queda un miembro con estado `active`, sin credenciales y sin índice de email. Ese registro puede aparecer en el directorio y consumir una plaza del límite de 500.
+
+No se ejecutó una simulación de fallo; el riesgo se deduce directamente del orden de escrituras y del alcance de la compensación.
+
+### 3. Privacidad y relaciones sociales
+
+**MSG-02 — La bandeja no aplica el bloqueo recíproco que sí aplican otras vistas. Severidad media.**
+
+- `message` impide enviar si el remitente bloqueó al destinatario o si el destinatario bloqueó al remitente.
+- `feed`, `members`, `stories`, `member-profile`, `avatar` y `media` consideran, con sus respectivas reglas, los bloqueos de ambos lados.
+- `inbox` filtra conversaciones únicamente con `member.blockedMemberIds` del usuario actual; no excluye conversaciones cuyo otro participante haya bloqueado al usuario actual.
+
+Consecuencia: una persona puede seguir viendo en su bandeja un hilo de alguien que la bloqueó, aunque ya no pueda enviarle mensajes. No se trata de acceso a mensajes ajenos: la consulta sigue limitando la lectura a mensajes donde el usuario actual es remitente o destinatario.
+
+### 4. Archivos y almacenamiento
+
+| ID | Hallazgo | Severidad preliminar | Evidencia |
+|---|---|---|---|
+| STO-08 | Cambiar el formato de avatar puede dejar el avatar anterior huérfano. | Media | El path incluye extensión derivada del MIME. Al pasar, por ejemplo, de JPG a PNG, se escribe otro path y el perfil apunta al nuevo; no se elimina el anterior. El borrado de cuenta elimina solo el path de avatar que figura en el perfil. |
+| STO-09 | Una publicación con imagen y categoría inválida puede dejar un objeto multimedia huérfano. | Media | La imagen se almacena antes de validar `CATEGORIES.has(category)`. Si la categoría no es válida, la API devuelve 400 después de guardar el archivo, sin eliminarlo. |
+| DAT-04 (refuerzo) | La escritura de medios y la escritura del registro de contenido no forman una transacción. | Alta | En publicaciones, historias y avatares, el objeto se guarda antes de completar el registro asociado. Un fallo posterior puede dejar archivos sin referencia. Este punto amplía el riesgo ya documentado en Registro 005. |
+
+### 5. Panel administrativo
+
+| ID | Hallazgo | Severidad preliminar | Evidencia |
+|---|---|---|---|
+| ADMIN-02 | La consulta de colaboraciones administrativas exige también una sesión activa de miembro. | Media | `admin-partner-inquiries` está después de `memberFor(req)`, a diferencia de las demás acciones administrativas situadas antes. Por tanto, una clave administrativa válida sin sesión de miembro no basta para esa operación. |
+| ADMIN-03 | El panel no permite introducir la clave administrativa normal. | Media | `public/community-admin.html` define `key.value = ''`, pero no existe un input de clave en el HTML. Sin parámetro `owner`, las cabeceras administrativas se envían con valor vacío. |
+| ADMIN-04 | El enlace de propietario transporta el secreto en el query string. | Alta | El panel lee `owner` desde `location.search`, lo conserva en el enlace de retorno y lo convierte en cabecera `x-owner-link`. El secreto queda expuesto en la URL visible y puede persistir en historial, capturas o registros que conserven URLs. |
+| OPS-ADMIN-02 | El panel referencia un nodo `#message` inexistente. | Media | `document.querySelector('#message')` devuelve `null`, pero los manejadores intentan asignar `message.textContent` al actualizar estado o mostrar errores. El flujo de feedback puede lanzar una excepción. |
+
+La ruta de retorno `/admin.html` tampoco aparece como archivo en el inventario del árbol; el archivo presente es `public/community-admin.html`. La navegación de retorno no está respaldada por un recurso versionado con ese nombre.
+
+### 6. Límites y rendimiento observados en el handler
+
+- El inicio de sesión calcula scrypt de forma síncrona mediante `scryptSync`. Sin limitación de intentos visible en el handler, solicitudes repetidas pueden consumir capacidad de CPU de la función.
+- El feed obtiene hasta 100 publicaciones, hasta 100 comentarios por publicación y hasta 500 miembros; no hay paginación de cursor expuesta al cliente.
+- La bandeja consulta hasta 1.000 mensajes y después agrupa en memoria; muestra como máximo los últimos 50 por hilo, pero la lectura inicial no está paginada.
+- Directorio y feed vuelven a leer el conjunto de miembros para filtrar cuentas y bloqueos. Con 500 miembros y actividad creciente, el coste de lecturas y descifrado aumenta.
+- El handler tiene un límite de 500 miembros, pero el chequeo de capacidad y la reserva no son una operación atómica; el riesgo de carrera ya está registrado en Registro 005.
+
+### 7. Corrección del criterio sobre denuncias
+
+La inspección adicional no aporta evidencia suficiente para declarar que la ruta `report` permita falsear la relación comentario/post: la ruta del comentario se construye usando `parentId` y se comprueba que exista allí. No se registra una vulnerabilidad confirmada sobre ese punto en este paquete.
+
+### 8. Conclusión del paquete
+
+La capa actual contiene controles básicos de sesión, cifrado y separación de contenido, pero no está lista para abrirse a usuarios externos sin resolver primero los riesgos de abuso de autenticación, assurance de edad, integridad de registro, exposición del secreto administrativo, coherencia de bloqueo y limpieza de archivos huérfanos.
+
+**No se realizaron pruebas destructivas ni se modificaron cuentas, publicaciones, mensajes, archivos persistentes, configuración, código de aplicación o despliegues.** Las conclusiones son estáticas; las protecciones externas de infraestructura y el comportamiento real en ejecución siguen fuera de esta comprobación.
