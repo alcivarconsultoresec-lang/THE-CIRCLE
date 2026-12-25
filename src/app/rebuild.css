@@ -530,3 +530,11 @@
 @media (max-width: 600px) {
   .tc-topic-card__image { height: 176px; }
 }
+
+
+.tc-public-profile__buttons { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.tc-public-profile__buttons .tc-danger-button { justify-self:auto; min-height:42px; }
+@media(max-width:520px) {
+  .tc-public-profile__buttons { display:grid; grid-template-columns:1fr; }
+  .tc-public-profile__buttons > button { justify-content:center; width:100%; }
+}
