@@ -1225,3 +1225,16 @@ Se mantienen estas restricciones:
 - Archivos modificados: `src/app/CommunityShell.tsx`, `src/app/types.ts`, `src/features/discovery/DiscoveryPage.tsx`, `api/community.js`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
 - Verificación de código: contratos de autor, conexiones de navegación, enriquecimiento de avatares y retorno contextual. No se ejecutó build ni navegador.
 - No se generó Preview, no se desplegó y no se modificó `main` ni producción.
+
+
+### 2026-12-25 — Paquete de ingeniería 13: denuncia privada de contenido
+
+- Rama: `ux/package-01-entry`.
+- Se incorporó acceso a denunciar publicaciones y comentarios de otros miembros desde el feed.
+- Formulario con motivos estructurados y detalle opcional; envío al endpoint autenticado `report` que ya persistía denuncias privadas.
+- Backend endurecido: no acepta denuncias de contenido propio, oculto/inexistente ni comentarios asociados a una publicación distinta de la indicada.
+- Confirmación visual únicamente después de respuesta satisfactoria; error conserva el formulario para reintento.
+- Los miembros no reciben acceso a la bandeja administrativa ni a acciones de moderación.
+- Archivos modificados: `src/app/CommunityShell.tsx`, `api/community.js`, `src/app/rebuild.css`, `PRODUCT_ARCHITECTURE.md`, `BITACORA_DE_AUDITORIAS.md`.
+- Verificación de código: controles solo aparecen para contenido ajeno; los dos tipos de destino se envían con identificadores correctos; la respuesta satisfactoria cierra el formulario; validaciones backend de autoría, estado y pertenencia del comentario.
+- No se ejecutó build, pruebas automatizadas ni navegador. No se generó Preview, no se desplegó y no se modificó `main`.
