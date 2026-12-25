@@ -13,15 +13,18 @@ export type Member = {
 
 export type Comment = {
   id: string;
+  authorId: string;
   authorAlias: string;
+  authorHasAvatar?: boolean;
   body: string;
   createdAt: string;
 };
 
 export type Post = {
   id: string;
-  authorId?: string;
+  authorId: string;
   authorAlias: string;
+  authorHasAvatar?: boolean;
   category: string;
   body: string;
   mediaId?: string | null;
