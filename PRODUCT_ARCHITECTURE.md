@@ -307,13 +307,13 @@ No iniciar una nueva auditoría general entre paquetes. Resolver los problemas a
 - Inicio de conversación desde el directorio de miembros disponibles.
 - Envío de texto con límite de 1200 caracteres, estados de envío, errores y confirmación.
 - Reutilización de `inbox`, `members` y `message`; no se incorporan datos de contacto ni canales externos.
-- Corrección del contrato `inbox`: ahora también excluye conversaciones cuando la otra cuenta bloqueó al miembro actual, y filtra cuentas no activas. La operación `message` ya impedía enviar en cualquiera de los dos sentidos de bloqueo.
+- Corrección del contrato `inbox`: ahora también excluye conversaciones cuando la otra cuenta bloqueó al miembro actual, filtra cuentas no activas y resuelve contrapartes desde una sola lectura del índice de miembros. La operación `message` ya impedía enviar en cualquiera de los dos sentidos de bloqueo.
 - Integración de Mensajes en la navegación autenticada.
 
 **Archivos:**
 - Nuevo: `src/features/messaging/MessagingPage.tsx`.
 - Modificados: `src/app/CommunityShell.tsx`, `src/app/rebuild.css`, `api/community.js`.
 
-**Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`.
+**Commits de implementación:** `8bbdcb990e67739cf984aec9bb1ca22d8869bb36`, `9faa78b32e2d8f1fdaa79013e3fc1d28a70947d5`, `9cc547268a95935b4ad206416050661c9b15d9a7`, `86cb8ba3b7a58f61c95241d58eea3da67e3d8ed0`, `d5a18a7aef8caae63b48b460ff1577dad8eda564`, `4d407acb7e238a2a3b287311afd5ef66d691a5b7`, `195affbe493f701bf9d0e1d8dcbbcaea0bb707b2`.
 
 **Límite de verificación:** contratos contrastados con el backend. No se ejecutó build ni prueba real con dos cuentas. Estado: implementación escrita; validación de compilación y recorrido real pendiente.
