@@ -356,7 +356,7 @@ export default async function handler(req, res) {
         readPath('community/credentials/' + member.id + '.json'),
         readPath('community/members/' + member.id + '.json')
       ]);
-      if (!credential || !memberRecord) return json(res, 409, { error: 'No se pudo verificar el estado de la cuenta. No se realizó la eliminación.' });
+      if (!memberRecord) return json(res, 409, { error: 'No se pudo verificar el estado de la cuenta. No se realizó la eliminación.' });
 
       const prefixes = [
         'community/posts/', 'community/stories/', 'community/messages/',
@@ -400,10 +400,13 @@ export default async function handler(req, res) {
       const failed = [...recordDeletes, ...mediaDeletes].filter(result => result.status === 'rejected').length;
       if (failed) return json(res, 500, { error: 'La eliminación quedó incompleta por un fallo de almacenamiento. La cuenta se conserva para permitir reintentar; vuelve a intentarlo antes de crear otra cuenta.' });
 
-      const emailIndex = credential.value.email ? await readPath(emailIndexPath(credential.value.email)) : null;
+      const emailIndexes = credential?.value?.email
+        ? [await readPath(emailIndexPath(credential.value.email))].filter(Boolean)
+        : await Promise.all((await listAll('community/email/')).map(async blob => ({ blob, value: await readBlob(blob) })))
+          .then(items => items.filter(item => item.value.memberId === member.id));
       const finalDeletes = await Promise.allSettled([
-        del(credential.blob.url),
-        ...(emailIndex ? [del(emailIndex.blob.url)] : []),
+        ...(credential ? [del(credential.blob.url)] : []),
+        ...emailIndexes.map(item => del(item.blob.url)),
         del(memberRecord.blob.url)
       ]);
       if (finalDeletes.some(result => result.status === 'rejected')) {
