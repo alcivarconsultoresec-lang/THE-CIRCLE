@@ -185,7 +185,17 @@ export function CommunityShell({ member, onLogout }: Props) {
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
-              <div className="tc-page-heading"><div><span className="tc-eyebrow">LO QUE NOS MUEVE</span><h1>Aquí empieza<br /><em>lo interesante.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
+              <section className="tc-community-hero" aria-label="Bienvenida a THE CIRCLE">
+                <img className="tc-community-hero__image" src="/assets/editorial/hero-santiago.webp" alt="" />
+                <div className="tc-community-hero__shade" />
+                <div className="tc-community-hero__content">
+                  <span className="tc-community-hero__eyebrow">THE CIRCLE · SANTIAGO · +18</span>
+                  <h1>Lo interesante<br /><em>empieza aquí.</em></h1>
+                  <p>Un espacio para explorar ideas, deseo y conexiones reales. A tu ritmo, con curiosidad y complicidad.</p>
+                  <button type="button" onClick={() => document.getElementById('tc-post-draft')?.focus()}>Abrir una conversación <Send size={16} /></button>
+                </div>
+                <span className="tc-community-hero__signature">DESEO · CURIOSIDAD · COMPLICIDAD</span>
+              </section>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
               <form className="tc-composer" onSubmit={publish}>
                 <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Una idea, una curiosidad, una experiencia… ¿qué te ronda hoy?</label></div>
