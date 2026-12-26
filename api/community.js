@@ -237,6 +237,64 @@ export default async function handler(req, res) {
       return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
     }
 
+    if (action === 'request-password-reset' && req.method === 'POST') {
+      const email = normalizedEmail(req.body?.email);
+      const from = process.env.THE_CIRCLE_EMAIL_FROM || '';
+      const resendKey = process.env.RESEND_API_KEY || '';
+      const publicUrl = (process.env.THE_CIRCLE_PUBLIC_URL || '').replace(/\\/$/, '');
+      if (!from || !resendKey || !/^https:\\/\\//.test(publicUrl)) {
+        return json(res, 503, { error: 'La recuperación por correo aún no está configurada. Contacta al equipo de THE CIRCLE.' });
+      }
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        return json(res, 200, { ok: true, message: 'Si existe una cuenta con ese correo, recibirás instrucciones.' });
+      }
+      const indexed = await readPath(emailIndexPath(email));
+      if (indexed) {
+        const memberId = indexed.value.memberId;
+        const token = randomBytes(32).toString('base64url');
+        const tokenHash = createHash('sha256').update(token).digest('hex');
+        const resetPath = 'community/password-reset-tokens/' + tokenHash + '.json';
+        await writeOnce(resetPath, { memberId, expiresAt: Date.now() + 30 * 60 * 1000 });
+        const resetUrl = publicUrl + '/?reset=' + encodeURIComponent(token);
+        const sent = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from,
+            to: [email],
+            subject: 'Recupera tu acceso a THE CIRCLE',
+            html: '<div style="font-family:Arial,sans-serif;background:#171416;color:#F3E8E8;padding:32px"><h1 style="color:#F2D39A">THE CIRCLE</h1><p>Recibimos una solicitud para cambiar la contraseña de tu cuenta.</p><p><a href="' + resetUrl + '" style="display:inline-block;background:#8F1028;color:#fff;padding:14px 22px;text-decoration:none">Crear una contraseña nueva</a></p><p>Este enlace vence en 30 minutos y solo puede utilizarse una vez. Si no solicitaste el cambio, ignora este mensaje.</p></div>'
+          })
+        });
+        if (!sent.ok) {
+          const saved = await readPath(resetPath);
+          if (saved) await del(saved.blob.url).catch(() => {});
+          return json(res, 502, { error: 'No pudimos enviar el correo de recuperación. Inténtalo más tarde.' });
+        }
+      }
+      return json(res, 200, { ok: true, message: 'Si existe una cuenta con ese correo, recibirás instrucciones para recuperar el acceso.' });
+    }
+
+    if (action === 'reset-password' && req.method === 'POST') {
+      const token = cleanText(req.body?.token, 128);
+      const password = String(req.body?.password || '');
+      if (password.length < 10 || password.length > 128) return json(res, 400, { error: 'La nueva contraseña debe tener entre 10 y 128 caracteres.' });
+      if (!/^[A-Za-z0-9_-]{40,100}$/.test(token)) return json(res, 400, { error: 'El enlace de recuperación no es válido o ha vencido.' });
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+      const resetPath = 'community/password-reset-tokens/' + tokenHash + '.json';
+      const reset = await readPath(resetPath);
+      if (!reset || reset.value.expiresAt < Date.now()) return json(res, 400, { error: 'El enlace de recuperación no es válido o ha vencido. Solicita uno nuevo.' });
+      const credentialPath = 'community/credentials/' + reset.value.memberId + '.json';
+      const credential = await readPath(credentialPath);
+      if (!credential) return json(res, 400, { error: 'No se pudo recuperar esta cuenta. Solicita un nuevo enlace.' });
+      const salt = randomBytes(16).toString('hex');
+      credential.value.salt = salt;
+      credential.value.hash = passwordHash(password, salt);
+      await write(credentialPath, credential.value);
+      await del(reset.blob.url);
+      return json(res, 200, { ok: true, message: 'Tu contraseña se actualizó. Ya puedes iniciar sesión.' });
+    }
+
     if (action === 'login' && req.method === 'POST') {
       const email = normalizedEmail(req.body?.email);
       const password = String(req.body?.password || '');
