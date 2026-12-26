@@ -273,3 +273,48 @@ body{background:#171416!important;color:#F3E8E8}
   .tc-community .tc-discovery__tabs button.is-active{color:#FFFFFF!important}
   .tc-community .tc-member-card{background:#2B2027!important}
 }
+
+
+/* Registro 011 · Contraste real de Conectar / directorio temático.
+   Los estilos heredados del bloque claro se sobrescriben aquí, después de rebuild.css. */
+.tc-community .tc-connections__summary > div{
+  background:#2B2027!important;border-color:#62414C!important;color:#F3E8E8!important;
+}
+.tc-community .tc-connections__summary strong{color:#F7EFF0!important}
+.tc-community .tc-connections__summary span{color:#D8C9CD!important}
+.tc-community .tc-topic-card{
+  background:linear-gradient(155deg,#30212A 0%,#24171D 72%,#1D171B 100%)!important;
+  border-color:#62414C!important;color:#F3E8E8!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+.tc-community .tc-topic-card:hover{border-color:#B18A49!important}
+.tc-community .tc-topic-card__icon{background:#41212B!important;color:#F2D39A!important}
+.tc-community .tc-topic-card__count{color:#D8C9CD!important}
+.tc-community .tc-topic-card h2{color:#F7EFF0!important}
+.tc-community .tc-topic-card > p{color:#D8C9CD!important}
+.tc-community .tc-topic-card__latest{background:#171416!important;border:1px solid rgba(177,138,73,.2)!important}
+.tc-community .tc-topic-card__latest > span{color:#F2D39A!important}
+.tc-community .tc-topic-card__latest p{color:#F3E8E8!important}
+.tc-community .tc-topic-card__latest--empty p{color:#CDBDC1!important}
+.tc-community .tc-topic-card > button,
+.tc-community .tc-connections__empty button{color:#FFB2BB!important;border-color:#62414C!important}
+.tc-community .tc-connections__empty{color:#F3E8E8!important;border-color:#75515D!important}
+.tc-community .tc-connections__empty p{color:#D8C9CD!important}
+.tc-community .tc-connections__note{
+  background:#30212A!important;border:1px solid rgba(177,138,73,.22)!important;color:#D8C9CD!important;
+}
+.tc-community .tc-connections__note svg{color:#F2D39A!important}
+.tc-community .tc-connections__header{color:#F7EFF0!important}
+.tc-community .tc-connections__header h1{color:#F7EFF0!important}
+.tc-community .tc-connections__header > p{color:#E6D7D8!important}
+.tc-community .tc-connections__search{
+  background:#171416!important;border-color:#75515D!important;color:#F3E8E8!important;
+}
+.tc-community .tc-connections__search input{color:#F3E8E8!important}
+.tc-community .tc-connections__search input::placeholder{color:#BFAEB4!important}
+.tc-community .tc-topic-card__image{background:#24171D!important;border:1px solid rgba(177,138,73,.18)}
+@media(max-width:600px){
+  .tc-community .tc-topic-card{padding:18px!important}
+  .tc-community .tc-topic-card h2{color:#F7EFF0!important}
+  .tc-community .tc-topic-card > p{color:#D8C9CD!important}
+}
