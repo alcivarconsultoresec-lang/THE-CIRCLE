@@ -1714,3 +1714,32 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - El proceso lee las colecciones paginadas antes de calcular los registros asociados; el consumo de memoria/tiempo con volúmenes elevados no ha sido medido. No se certifica todavía para cargas masivas.
 - La eliminación no constituye por sí sola una certificación legal de retención/copia de seguridad ni cubre posibles copias externas del proveedor.
 - **Producción:** sin cambios. PR #4 sigue abierto y sin fusionar. No se declara este paquete desplegado ni listo para apertura pública.
+
+
+## Registro 021 · Continuidad visual y dirección editorial adulta
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`  
+**Alcance:** revisión de la captura de la experiencia autenticada y corrección de continuidad visual y selección editorial.
+
+### Hallazgos
+- Las líneas de borde del encabezado, la navegación lateral y las superficies internas hacían que el shell se percibiera como paneles independientes.
+- Las fotografías editoriales de convivencia y conversación tenían un tono institucional/familiar que no expresaba la identidad adulta, liberal, sensual y diversa de THE CIRCLE.
+
+### Cambios implementados
+- Se unificó el fondo del shell con una transición carbón–borgoña–púrpura de baja intensidad.
+- Se eliminaron bordes visibles en la separación superior, lateral y en divisores internos seleccionados.
+- Se ampliaron las superficies de contenido y se redujo la apariencia de tarjetas enmarcadas.
+- Se mantuvo contraste tipográfico y jerarquía mediante espacio, gradientes y color, no mediante líneas.
+- Se sustituyeron imágenes editoriales por recursos ya presentes en el repositorio: hedonismo, nudismo, Santiago/atmósfera y fetichismos.
+- La cabecera editorial usa ahora una fotografía distinta de la cabecera de Comunidad y Explorar.
+
+### Archivos
+- `src/styles/identity.css`
+- `src/features/editorial/editorialContent.ts`
+- `src/features/community/LivingSplash.tsx`
+
+### Validación y límites
+- Se verificó que los cuatro recursos editoriales nuevos existen en `public/assets/editorial/`.
+- Los cambios se escribieron en la rama de trabajo; no se modificó producción ni se creó una rama nueva.
+- Pendiente: CI del commit final, inspección visual real en escritorio/móvil y confirmación del despliegue Preview.
+- Este registro no certifica por sí solo la adecuación fotográfica de cada recurso; la selección debe revisarse visualmente en la interfaz.
