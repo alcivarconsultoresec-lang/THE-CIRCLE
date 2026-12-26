@@ -1714,3 +1714,28 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - El proceso lee las colecciones paginadas antes de calcular los registros asociados; el consumo de memoria/tiempo con volúmenes elevados no ha sido medido. No se certifica todavía para cargas masivas.
 - La eliminación no constituye por sí sola una certificación legal de retención/copia de seguridad ni cubre posibles copias externas del proveedor.
 - **Producción:** sin cambios. PR #4 sigue abierto y sin fusionar. No se declara este paquete desplegado ni listo para apertura pública.
+
+
+## Registro 021 — Fusión del paquete de privacidad y bloqueo de publicación
+
+- **Fecha:** 26 de diciembre de 2026.
+- **PR fusionado:** [#4 — Seguridad de mensajería y almacenamiento privado ampliable](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/4).
+- **Commit de fusión:** `db3ff103363d271219eba781a6ccaa68de396ec4`.
+- **Rama origen:** `ux/package-01-entry`.
+- **Destino:** `main`.
+
+### Resultado
+- GitHub confirmó que el PR #4 fue fusionado y cerrado.
+- La rama principal incorpora el control de consentimiento previo para mensajería, el adaptador de almacenamiento de medios S3-compatible y el flujo de eliminación de cuenta documentado en el Registro 020.
+- La compilación de la rama antes de fusionar fue aprobada en GitHub Actions: instalación limpia, comprobaciones de API, TypeScript y Vite build.
+
+### Estado de publicación
+- **No se certifica despliegue de producción del commit de fusión.**
+- La creación manual del despliegue en Vercel fue rechazada con HTTP 402: se alcanzó el límite gratuito diario `api-deployments-free-per-day`; Vercel indica reintentar después de 24 horas.
+- No se cambió el plan ni la configuración de facturación. El último despliegue de producción observado corresponde al commit anterior `c8c5026f968e71fba9a867641decf36677c47ed5`.
+- Por tanto, GitHub está actualizado, pero la publicación de esta versión en el dominio de producción queda bloqueada por la cuota de Vercel.
+
+### Condiciones todavía no certificadas
+- No se ha conectado un bucket R2/B2 real ni probado operaciones de medios con proveedor externo.
+- No se ejecutaron pruebas E2E destructivas de eliminación de cuenta ni pruebas de carga.
+- La fusión no equivale a autorización para abrir el registro público ni certifica capacidad para 500 miembros.
