@@ -1,10 +1,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { LivingSplash } from '../community/LivingSplash';
-import { Camera, Check, Circle, CircleCheck, LoaderCircle, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { Camera, Check, Circle, CircleCheck, LoaderCircle, Save, ShieldCheck, UserRound, Trash2 } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
 
-type Props = { member: Member; onUpdated: (member: Member) => void };
+type Props = { member: Member; onUpdated: (member: Member) => void; onDeleted: () => void };
 type ProfileResponse = { member: Member };
 
 async function prepareAvatar(file: File): Promise<{ mime: string; data: string }> {
@@ -41,7 +41,7 @@ async function prepareAvatar(file: File): Promise<{ mime: string; data: string }
   return { mime: 'image/webp', data };
 }
 
-export function ProfilePage({ member, onUpdated }: Props) {
+export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
   const [alias, setAlias] = useState(member.alias || '');
   const [bio, setBio] = useState(member.bio || '');
   const [city, setCity] = useState(member.city || '');
@@ -55,7 +55,7 @@ export function ProfilePage({ member, onUpdated }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [avatarVersion, setAvatarVersion] = useState(0);
-  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);\n  const [deletePhrase, setDeletePhrase] = useState('');\n  const [deleting, setDeleting] = useState(false);\n  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     setAlias(member.alias || '');
@@ -93,7 +93,7 @@ export function ProfilePage({ member, onUpdated }: Props) {
     } finally { setSaving(false); }
   }
 
-  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (deletePhrase !== 'ELIMINAR' || deleting) return;\n    setDeleting(true); setDeleteError('');\n    try {\n      await request('delete-account', 'POST', {});\n      onDeleted();\n    } catch (cause) {\n      setDeleteError(messageOf(cause, 'No se pudo completar la eliminación.'));\n      setDeleting(false);\n    }\n  }\n\n  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
@@ -146,6 +146,17 @@ export function ProfilePage({ member, onUpdated }: Props) {
         {notice && <p className="tc-success-message" role="status"><Check size={16} /> {notice}</p>}
         <button className="tc-primary-button" type="submit" disabled={saving || uploading}><Save size={17} />{saving ? 'Guardando…' : 'Guardar cambios'}</button>
       </form>
+      <section className="tc-profile-delete" aria-labelledby="tc-profile-delete-title">
+        <span className="tc-eyebrow">CONTROL DE TU CUENTA</span>
+        <h2 id="tc-profile-delete-title">Eliminar mi cuenta</h2>
+        <p>Esta acción elimina tu perfil, credenciales, publicaciones, mensajes, comentarios, reacciones, solicitudes de contacto y archivos asociados. No se puede deshacer.</p>
+        <form onSubmit={deleteAccount}>
+          <label htmlFor="tc-delete-confirm">Escribe ELIMINAR para confirmar</label>
+          <input id="tc-delete-confirm" value={deletePhrase} onChange={event => setDeletePhrase(event.target.value)} autoComplete="off" disabled={deleting} />
+          {deleteError && <p className="tc-form-error" role="alert">{deleteError}</p>}
+          <button className="tc-danger-button" type="submit" disabled={deleting || deletePhrase !== 'ELIMINAR'}><Trash2 size={17} />{deleting ? 'Eliminando cuenta…' : 'Eliminar definitivamente'}</button>
+        </form>
+      </section>
     </section>
   );
 }
