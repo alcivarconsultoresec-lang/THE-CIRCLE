@@ -7,12 +7,16 @@ import { SafetyReportButton } from '../community/SafetyReportButton';
 
 type MessageItem = { id: string; fromId: string; toId: string; body: string; createdAt: string };
 type Thread = { memberId: string; alias: string; messages: MessageItem[] };
+type ContactRequest = { id: string; memberId: string; alias: string; city: string; createdAt: string };
 type Contact = Pick<Member, 'id' | 'alias' | 'city' | 'hasAvatar'>;
 type Props = { currentMemberId: string; initialContact?: Contact | null };
 
 export function MessagingPage({ currentMemberId, initialContact }: Props) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [incomingRequests, setIncomingRequests] = useState<ContactRequest[]>([]);
+  const [outgoingRequests, setOutgoingRequests] = useState<ContactRequest[]>([]);
+  const [connectedIds, setConnectedIds] = useState<string[]>([]);
   const [activeId, setActiveId] = useState('');
   const [draftContact, setDraftContact] = useState<Contact | null>(null);
   const [body, setBody] = useState('');
@@ -33,14 +37,15 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
     setError('');
     const [inbox, directory] = await Promise.allSettled([
       request<{ threads: Thread[] }>('inbox'),
-      request<{ members: Contact[] }>('members')
+      request<{ members: Contact[] }>('members'),
+      request<{ incoming: ContactRequest[]; outgoing: ContactRequest[]; connectedIds: string[] }>('contact-requests')
     ]);
     const errors: string[] = [];
     if (inbox.status === 'fulfilled') setThreads(inbox.value.threads || []);
     else errors.push('No se pudo cargar la bandeja de mensajes.');
     if (directory.status === 'fulfilled') setContacts(directory.value.members || []);
     else errors.push('No se pudo cargar el directorio para iniciar conversaciones.');
-    setError(errors.join(' '));
+    const requestsResult = await request<{ incoming: ContactRequest[]; outgoing: ContactRequest[]; connectedIds: string[] }>('contact-requests').catch(() => null);\n    if (requestsResult) { setIncomingRequests(requestsResult.incoming || []); setOutgoingRequests(requestsResult.outgoing || []); setConnectedIds(requestsResult.connectedIds || []); }\n    else errors.push('No se pudieron cargar las solicitudes de contacto.');\n    setError(errors.join(' '));
     setLoading(false);
   }, []);
 
@@ -83,7 +88,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
     setNotice('');
   }
 
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+  async function requestContact(contact: Contact) {\n    if (outgoingRequests.some(item => item.memberId === contact.id)) return;\n    setSending(true); setError(''); setNotice('');\n    try {\n      await request('request-contact', 'POST', { toId: contact.id });\n      setOutgoingRequests(current => [...current, { id: `${currentMemberId}--${contact.id}`, memberId: contact.id, alias: contact.alias, city: contact.city || '', createdAt: new Date().toISOString() }]);\n      setNotice(`Solicitud enviada a ${contact.alias}. Podrás escribir cuando acepte.`);\n    } catch (cause) { setError(messageOf(cause, 'No se pudo enviar la solicitud.')); }\n    finally { setSending(false); }\n  }\n\n  async function respondToRequest(contact: ContactRequest, decision: 'accept' | 'decline') {\n    setSending(true); setError(''); setNotice('');\n    try {\n      await request('respond-contact-request', 'POST', { fromId: contact.memberId, decision });\n      setIncomingRequests(current => current.filter(item => item.memberId !== contact.memberId));\n      if (decision === 'accept') {\n        setConnectedIds(current => current.includes(contact.memberId) ? current : [...current, contact.memberId]);\n        setActiveId(contact.memberId);\n        setDraftContact({ id: contact.memberId, alias: contact.alias, city: contact.city, hasAvatar: false });\n        setNotice(`Ahora puedes conversar con ${contact.alias}.`);\n      } else setNotice('Solicitud rechazada.');\n      await loadInbox();\n    } catch (cause) { setError(messageOf(cause, 'No se pudo responder la solicitud.')); }\n    finally { setSending(false); }\n  }\n\n  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = body.trim();
     if (!activeThread || !message || sending) return;
@@ -118,6 +123,8 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
         <aside className={activeThread ? 'tc-inbox tc-inbox--compact' : 'tc-inbox'}>
           <div className="tc-inbox__header"><h2>Mensajes</h2><button type="button" onClick={() => { setContactMode(true); setActiveId(''); setDraftContact(null); setSearch(''); }}><Users size={16} /> Nuevo</button></div>
           <label className="tc-inbox__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={contactMode ? 'Buscar miembros' : 'Buscar conversación'} /></label>
+          {!loading && !contactMode && incomingRequests.length > 0 && <section className="tc-contact-requests" aria-label="Solicitudes de contacto"><h3>Solicitudes recibidas</h3>{incomingRequests.map(item => <div className="tc-contact-request-row" key={item.id}><span><strong>{item.alias}</strong><small>{item.city || 'Miembro de THE CIRCLE'}</small></span><div><button type="button" onClick={() => void respondToRequest(item, 'accept')} disabled={sending}>Aceptar</button><button type="button" onClick={() => void respondToRequest(item, 'decline')} disabled={sending}>Rechazar</button></div></div>)}</section>}
+          {!loading && !contactMode && outgoingRequests.length > 0 && <p className="tc-contact-pending">Solicitudes pendientes: {outgoingRequests.map(item => item.alias).join(', ')}</p>}
           {loading ? <div className="tc-discovery__loading"><LoaderCircle className="tc-spin" /> Cargando…</div> : contactMode ? (
             <div className="tc-inbox__list">
               {visibleContacts.map(contact => <button type="button" className="tc-thread-row" key={contact.id} onClick={() => startConversation(contact)}><span className="tc-thread-row__avatar">{contact.hasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(contact.id)}`} alt="" /> : <UserRound size={18} />}</span><span><strong>{contact.alias}</strong><small>{contact.city || 'Miembro de THE CIRCLE'}</small></span></button>)}
@@ -137,7 +144,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
               <div className="tc-chat__messages">
                 {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Rompe el hielo con naturalidad.</h3><p>Una pregunta con chispa puede ser el comienzo. Dale espacio a la respuesta y también al silencio.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time>{item.fromId !== currentMemberId && <SafetyReportButton type="message" id={item.id} compact />}</div>)}
               </div>
-              <form className="tc-chat__composer" onSubmit={sendMessage}><textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1200} rows={2} placeholder="Escribe un mensaje…" /><button type="submit" disabled={sending || !body.trim()} aria-label="Enviar mensaje">{sending ? <LoaderCircle className="tc-spin" size={18} /> : <Send size={18} />}</button></form>
+              {connectedIds.includes(activeThread.memberId) ? <form className="tc-chat__composer" onSubmit={sendMessage}><textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1200} rows={2} placeholder="Escribe un mensaje…" /><button type="submit" disabled={sending || !body.trim()} aria-label="Enviar mensaje">{sending ? <LoaderCircle className="tc-spin" size={18} /> : <Send size={18} />}</button></form> : <div className="tc-contact-request"><p>Para cuidar la privacidad, primero necesitas el consentimiento de esta persona.</p><button type="button" className="tc-primary-button tc-primary-button--small" disabled={sending || outgoingRequests.some(item => item.memberId === activeThread.memberId)} onClick={() => void requestContact({ id: activeThread.memberId, alias: activeThread.alias, city: draftContact?.city || "", hasAvatar: false })}>{sending ? "Enviando…" : outgoingRequests.some(item => item.memberId === activeThread.memberId) ? "Solicitud pendiente" : "Solicitar permiso para conversar"}</button></div>}
             </>
           ) : <div className="tc-chat__empty tc-chat__empty--welcome"><MessageCircle size={30} /><h3>Aquí las conversaciones toman otro rumbo.</h3><p>Retoma una charla o conoce a alguien del directorio. La complicidad se construye entre dos.</p></div>}
         </div>
