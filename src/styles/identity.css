@@ -136,3 +136,94 @@ body{background:#171416!important;color:#F3E8E8}
 .tc-member-card__content>span,.tc-profile__identity span,.tc-profile__identity small{color:#CDBDC1}
 .tc-bottom-nav button{color:#CDBDC1}
 .tc-bottom-nav button.is-active{color:#F2B66C}
+
+
+/* Accessibility pass 01 · contrast on the approved dark surfaces.
+   Text accents are intentionally brighter than brand fills: carmine remains a surface,
+   not a low-contrast foreground color. */
+:root{
+  --circle-text:#F7EFF0;
+  --circle-text-secondary:#D8C9CD;
+  --circle-text-muted:#BFAEB4;
+  --circle-accent-text:#FF9AA5;
+  --circle-gold-text:#F2D39A;
+  --circle-focus:#FFC36E;
+}
+.tc-community,.tc-community p,.tc-community li,.tc-community label,
+.tc-community small,.tc-community time,.tc-community dt,.tc-community dd{
+  color:var(--circle-text-secondary)
+}
+.tc-community h1,.tc-community h2,.tc-community h3,.tc-community h4,
+.tc-community strong,.tc-community b{color:var(--circle-text)}
+.tc-community .tc-eyebrow,.tc-community .tc-live-mark,
+.tc-community .tc-page-heading em,.tc-community .tc-coming-soon em,
+.tc-community .tc-profile__heading h1 em,.tc-community .tc-discovery__heading h1 em,
+.tc-community .tc-editorial__masthead h1 em,.tc-community .tc-editorial__tools button.is-active,
+.tc-community .tc-editorial-back,.tc-community .tc-article__number{
+  color:var(--circle-accent-text)!important
+}
+.tc-community a:not(.tc-primary-button):not(.tc-side-nav button),
+.tc-community .tc-text-button,.tc-community .tc-back-link,
+.tc-community .tc-feed-reset,.tc-community .tc-post__actions button,
+.tc-community .tc-comment-form button,.tc-community .tc-discovery__tabs button.is-active,
+.tc-community .tc-member-card__action{
+  color:var(--circle-accent-text)
+}
+.tc-community .tc-sidebar .tc-eyebrow,
+.tc-community .tc-sidebar__principle svg,
+.tc-community .tc-editorial-kicker,
+.tc-community .tc-editorial__featured-art small,
+.tc-community .tc-post__badge,.tc-community .tc-status-label{
+  color:var(--circle-gold-text)!important
+}
+.tc-community .tc-post__meta,.tc-community .tc-post__meta span,
+.tc-community .tc-member-card__content>span,
+.tc-community .tc-profile__identity span,.tc-community .tc-profile__identity small,
+.tc-community .tc-feed-heading span,.tc-community .tc-live-mark,
+.tc-community .tc-empty-state p,.tc-community .tc-coming-soon p,
+.tc-community .tc-profile__heading p,.tc-community .tc-discovery__heading p,
+.tc-community .tc-article__end,.tc-community .tc-editorial__meta,
+.tc-community .tc-story-compose>p,.tc-community .tc-story-compose__footer>span{
+  color:var(--circle-text-muted)!important
+}
+.tc-community .tc-primary-button,.tc-community button.tc-primary-button,
+.tc-community .tc-side-nav button.is-active,.tc-community .tc-side-nav button:hover{
+  color:#FFFFFF!important
+}
+.tc-community input::placeholder,.tc-community textarea::placeholder,
+.tc-community select:invalid{color:#AFA0A5!important;opacity:1}
+.tc-community :disabled,.tc-community [aria-disabled="true"]{opacity:.72}
+.tc-community :focus-visible,.tc-access :focus-visible{
+  outline:2px solid var(--circle-focus)!important;outline-offset:3px
+}
+.tc-community .tc-auth-switch button.is-active,
+.tc-community .tc-discovery__tabs button.is-active{
+  color:var(--circle-accent-text)!important;border-color:var(--circle-accent-text)!important
+}
+.tc-community .tc-form-error{background:#4A1D29;color:#FFE7EA;border-color:#FF9AA5}
+.tc-community .tc-success-message{background:#3A2B22;color:#FFE7B8;border-color:#F2D39A}
+.tc-community .tc-profile__privacy-note{background:#3A2B22;color:#FFE7B8;border-color:#F2D39A}
+.tc-community .tc-interest-tags span,.tc-community .tc-profile__toggle,
+.tc-community .tc-image-picker{background:#41212B;color:#F7EFF0;border-color:#805866}
+.tc-community .tc-thread-row,.tc-community .tc-message,
+.tc-community .tc-post,.tc-community .tc-composer,
+.tc-community .tc-empty-state,.tc-community .tc-member-card,
+.tc-community .tc-public-profile,.tc-community .tc-editorial-card{
+  color:var(--circle-text);border-color:#684B55
+}
+.tc-community .tc-editorial-card__body,
+.tc-community .tc-editorial-card__body p,
+.tc-community .tc-article p,.tc-community .tc-article li{
+  color:var(--circle-text-secondary)
+}
+.tc-community .tc-editorial__tools button,.tc-community .tc-article__end{
+  color:var(--circle-text-secondary)
+}
+.tc-community .tc-bottom-nav button{color:#D8C9CD}
+.tc-community .tc-bottom-nav button.is-active{color:var(--circle-gold-text)!important}
+@media(prefers-contrast:more){
+  .tc-community,.tc-community *{text-shadow:none!important}
+  .tc-community p,.tc-community small,.tc-community label,
+  .tc-community time,.tc-community span{color:#F7EFF0}
+  .tc-community :focus-visible{outline-width:3px!important}
+}
