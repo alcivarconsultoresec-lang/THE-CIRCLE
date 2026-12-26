@@ -1756,3 +1756,24 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - Se eliminó el comando de Ignored Build Step de Vercel (valor automático), que estaba cancelando las Preview con código 0 antes de compilar. Esto restablece el comportamiento normal de despliegue para nuevos commits.
 - No se modificó el alias de producción ni se fusionó el PR visual.
 - Pendiente: confirmar una Preview READY y revisar el resultado visual en navegador antes de promoverlo.
+
+
+## Registro 023 · Corrección de selección fotográfica y continuidad estructural
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`
+
+### Revisión visual de los archivos reales
+Se inspeccionaron las imágenes WebP existentes, no solo sus nombres. Se detectó que las referencias elegidas en el Registro 021 eran inadecuadas: una foto de mesa sin personas, una escena de playa solitaria y dos bodegones de objetos no expresaban la identidad comunitaria adulta solicitada.
+
+### Corrección aplicada
+- La pieza editorial principal y el artículo de consentimiento ahora usan `swingers-editorial.webp`: grupo adulto diverso en un entorno íntimo y conversacional, sin una persona dirigiendo la reunión.
+- El artículo de curiosidad y la cabecera editorial usan `splash-exploracion.webp`, que sí representa una práctica adulta y consensuada, sin convertirla en imagen de todas las secciones.
+- Se mantienen imágenes diferenciadas para bienestar y cultura: cuerpo/naturaleza y privacidad/intimidad, respectivamente.
+- Se reforzó la eliminación de bordes estructurales: topbar, layout, sidebar, welcome, principio y main.
+- Se conserva la jerarquía por tipografía, aire, fondos y composición, no por líneas divisorias.
+
+### Validación
+- Se inspeccionaron visualmente los recursos seleccionados y se comprobó que existen en el repositorio.
+- Pendiente CI del commit actualizado y Preview de Vercel.
+- Vercel devuelve `402 api-deployments-free-per-day`; la cuota gratuita diaria impide generar Preview/Production hasta su restablecimiento.
+- No se ha fusionado el paquete visual a `main` ni alterado el dominio de producción.
