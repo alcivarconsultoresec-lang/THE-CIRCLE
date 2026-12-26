@@ -25,7 +25,19 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [profileTargetId, setProfileTargetId] = useState<string | undefined>(undefined);
   const [feedFilter, setFeedFilter] = useState('todas');
   const [messageTarget, setMessageTarget] = useState<{ id: string; alias: string; city?: string; hasAvatar?: boolean } | null>(null);
-  const openSection = (next: string) => { if (next === 'comunidad') setFeedFilter('todas'); if (next !== 'explorar') setProfileTargetId(undefined); if (next !== 'mensajes') setMessageTarget(null); setSection(next); };
+  const openSection = (next: string) => {
+    if (next === 'comunidad') setFeedFilter('todas');
+    if (next !== 'explorar') setProfileTargetId(undefined);
+    if (next !== 'mensajes') setMessageTarget(null);
+    const commit = () => setSection(next);
+    const transitionDocument = document as Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (transitionDocument.startViewTransition && !reduceMotion) {
+      transitionDocument.startViewTransition(commit);
+    } else {
+      commit();
+    }
+  };
   const openMemberProfile = (memberId: string) => {
     if (memberId === currentMember.id) { openSection('perfil'); return; }
     setProfileTargetId(memberId);
