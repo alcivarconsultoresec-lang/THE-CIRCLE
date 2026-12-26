@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { LivingSplash } from '../community/LivingSplash';
 import { ArrowLeft, LoaderCircle, MessageCircle, Search, Send, UserRound, Users } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
@@ -110,7 +111,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
 
   return (
     <section className="tc-messaging">
-      <div className="tc-messaging__heading"><span className="tc-eyebrow">MENSAJES, CONEXIONES Y COMPLICIDAD</span><h1>Conectar,<br /><em>con respeto.</em></h1><p>Un mensaje puede abrir una puerta; la otra persona decide si quiere cruzarla. Sin presión, sin insistencia.</p></div>
+      <LivingSplash variant="messages" eyebrow="MENSAJES · CONEXIONES · COMPLICIDAD" title="Conectar," highlight="con respeto." description="Un mensaje puede abrir una puerta; la otra persona decide si quiere cruzarla. Sin presión, sin insistencia." compact />
       {error && <div className="tc-recovery" role="alert"><p className="tc-form-error">{error}</p><button type="button" onClick={() => void loadInitial()} disabled={loading}>Reintentar carga</button></div>}
       {notice && <p className="tc-success-message" role="status">{notice}</p>}
       <div className="tc-messaging__workspace">
