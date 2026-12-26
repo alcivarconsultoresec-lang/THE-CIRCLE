@@ -13,7 +13,7 @@ type Props = {
 
 const images: Partial<Record<SplashVariant, string>> = {
   community: '/assets/splash/splash-comunidad.webp',
-  editorial: '/assets/editorial/cultura-seda.webp',
+  editorial: '/assets/splash/splash-exploracion.webp',
   partners: '/assets/splash/splash-partners.webp',
   discovery: '/assets/splash/splash-exploracion.webp'
 };
