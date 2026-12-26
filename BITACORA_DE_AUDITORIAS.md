@@ -1552,7 +1552,7 @@ El repositorio dispone de script `lint`, pero esta auditoría no ejecutó ni cer
 - Comprobación HTTP del documento principal: **200 OK**.
 - Los cuatro recursos WebP de cabecera devolvieron **200 OK** en el dominio de producción.
 
-El estado READY y las respuestas HTTP confirman despliegue y disponibilidad de recursos; no prueban por sí solos los recorridos interactivos ni la persistencia de una cuenta real.
+El estado READY y las respuestas HTTP confirman despliegue y disponibilidad de recursos; no prueban por sí solos los recorridos interactivos ni la persistencia de una cuenta real.\n\n**Preview documental de la auditoría:** el commit de bitácora `241ef55e14bfd787347f0ab3fd99807308d8b939` produjo una Preview por la regla `[preview]` del proyecto. Deployment `dpl_9u6pc1HpXi4Ap1xFaFCvoNnTC2oz`, estado **READY**, URL https://the-circle-community-3wvniggll.vercel.app. El código de aplicación es el mismo que la base de producción; este Preview corresponde a la actualización documental y no sustituye ni modifica producción.
 
 ### 4. Identidad visual, fotografía y coherencia entre secciones
 
