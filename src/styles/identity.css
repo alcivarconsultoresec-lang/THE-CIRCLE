@@ -384,3 +384,44 @@ body{background:#171416!important;color:#F3E8E8}
   .tc-community .tc-editorial,.tc-community .tc-editorial--reading{background:#24171D!important}
   .tc-community .tc-article{padding:20px!important}
 }
+
+
+/* Registro 014 · Cabecera de Comunidad y recuperación de contraseña */
+.tc-community-hero{
+  position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(360px,46vw,510px);
+  overflow:hidden;border:1px solid rgba(177,138,73,.28);border-radius:8px;
+  background:#171416;margin:0 0 30px;box-shadow:0 22px 60px rgba(0,0,0,.28);
+}
+.tc-community-hero__image{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;filter:saturate(.82) contrast(1.04);transform:scale(1.015)}
+.tc-community-hero__shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(23,20,22,.94) 0%,rgba(23,20,22,.76) 42%,rgba(23,20,22,.12) 100%),linear-gradient(0deg,rgba(23,20,22,.82),transparent 65%)}
+.tc-community-hero__content{max-width:620px;padding:clamp(28px,5vw,58px);color:#F7EFF0}
+.tc-community-hero__eyebrow,.tc-community-hero__signature{font:600 .66rem var(--font-label);letter-spacing:.2em;color:#F2D39A;text-transform:uppercase}
+.tc-community-hero h1{font:400 clamp(2.8rem,6vw,5.2rem)/.96 var(--font-display);letter-spacing:-.04em;margin:18px 0;color:#FFF7F4}
+.tc-community-hero h1 em{font-weight:400;color:#FF9AA5}
+.tc-community-hero p{max-width:440px;margin:0 0 24px;color:#F0E2E4;font-size:clamp(.95rem,1.4vw,1.08rem);line-height:1.7}
+.tc-community-hero__content button{display:inline-flex;align-items:center;gap:12px;padding:13px 18px;border:1px solid rgba(242,211,154,.72);border-radius:3px;background:rgba(65,13,25,.86);color:#FFF7F4;font-size:.86rem;transition:background .2s,border-color .2s,transform .2s}
+.tc-community-hero__content button:hover{background:#8F1028;border-color:#F2D39A;transform:translateY(-2px)}
+.tc-community-hero__signature{position:absolute;right:22px;bottom:22px;color:#F7E8D3;text-shadow:0 1px 8px #171416;font-size:.58rem}
+.tc-auth-recovery{justify-self:start;padding:2px 0;color:#FFB2BB;text-decoration:underline;text-underline-offset:4px;font-size:.86rem}
+.tc-auth-recovery:hover{color:#F2D39A}
+.tc-auth-hint{color:#D8C9CD;font-size:.82rem}
+.tc-access__panel .tc-field>span:first-child{color:#F3E8E8}
+.tc-access__panel .tc-field__control{background:#171416;border-color:#75515D;color:#D8C9CD}
+.tc-access__panel .tc-field__control input{color:#F7EFF0}
+.tc-access__panel .tc-field__control input::placeholder{color:#BFAEB4}
+.tc-access__panel .tc-auth-switch button{color:#D8C9CD}
+.tc-access__panel .tc-auth-switch button.is-active{color:#F7EFF0}
+.tc-access__panel .tc-access__intro h1{color:#F7EFF0}
+.tc-access__panel .tc-access__intro p{color:#D8C9CD}
+.tc-access__panel .tc-access__foot{color:#CDBDC1}
+@media(max-width:680px){
+  .tc-community-hero{min-height:390px;margin-bottom:22px;border-radius:6px}
+  .tc-community-hero__image{object-position:58% center}
+  .tc-community-hero__shade{background:linear-gradient(90deg,rgba(23,20,22,.86),rgba(23,20,22,.44)),linear-gradient(0deg,rgba(23,20,22,.9),transparent 78%)}
+  .tc-community-hero__content{padding:25px 22px 34px}
+  .tc-community-hero h1{font-size:clamp(2.65rem,12vw,4rem)}
+  .tc-community-hero__signature{right:14px;bottom:12px;font-size:.48rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .tc-community-hero__content button{transition:none}
+}
