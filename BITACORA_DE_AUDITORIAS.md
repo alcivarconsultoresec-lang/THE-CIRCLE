@@ -1379,3 +1379,17 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Preservación:** sin cambios a autenticación, endpoints, almacenamiento, carga de imágenes ni contratos del feed.
 - **Verificación:** cambios registrados en la rama de trabajo. Build y estado de Preview se comprobarán por separado; el encuadre final de imágenes debe revisarse con la Preview en escritorio y móvil.
 - **Producción:** no se modifica `main`, no se fusiona la PR y no se promociona ningún deployment.
+
+
+## Registro 009 — Accesibilidad y contraste tipográfico
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Motivo:** observación de etiquetas y textos de acento rojo apagado, con lectura insuficiente sobre superficies carbón y borgoña.
+- **Criterio:** separar color de marca de color funcional de texto. El carmín oscuro se conserva para superficies y elementos de marca; no se usa como texto pequeño sobre fondos oscuros.
+- **Paleta funcional de texto:** texto principal `#F7EFF0`; secundario `#D8C9CD`; terciario `#BFAEB4`; acento legible `#FF9AA5`; dorado legible `#F2D39A`; foco `#FFC36E`.
+- **Cobertura:** títulos, párrafos, metadatos, etiquetas, estados, enlaces, botones, tabs, placeholders, feed, perfiles, editorial, mensajería, navegación y mensajes de error/éxito.
+- **Foco y accesibilidad:** contorno visible de alto contraste, placeholders más legibles, estados deshabilitados diferenciados y ajuste para `prefers-contrast: more`.
+- **Archivo:** `src/styles/identity.css`.
+- **Verificación:** el cambio queda registrado en rama; falta confirmación de build/Preview y revisión visual de todas las secciones. No se declara auditoría WCAG completa ni se inventan ratios medidos sin inspección renderizada.
+- **Producción:** sin cambios; no se fusiona PR ni se promueve deployment.
