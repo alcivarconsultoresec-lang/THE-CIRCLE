@@ -35,7 +35,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
   const loadInitial = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [inbox, directory] = await Promise.allSettled([
+    const [inbox, directory, requests] = await Promise.allSettled([
       request<{ threads: Thread[] }>('inbox'),
       request<{ members: Contact[] }>('members'),
       request<{ incoming: ContactRequest[]; outgoing: ContactRequest[]; connectedIds: string[] }>('contact-requests')
@@ -45,7 +45,12 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
     else errors.push('No se pudo cargar la bandeja de mensajes.');
     if (directory.status === 'fulfilled') setContacts(directory.value.members || []);
     else errors.push('No se pudo cargar el directorio para iniciar conversaciones.');
-    const requestsResult = await request<{ incoming: ContactRequest[]; outgoing: ContactRequest[]; connectedIds: string[] }>('contact-requests').catch(() => null);\n    if (requestsResult) { setIncomingRequests(requestsResult.incoming || []); setOutgoingRequests(requestsResult.outgoing || []); setConnectedIds(requestsResult.connectedIds || []); }\n    else errors.push('No se pudieron cargar las solicitudes de contacto.');\n    setError(errors.join(' '));
+    if (requests.status === 'fulfilled') {
+      setIncomingRequests(requests.value.incoming || []);
+      setOutgoingRequests(requests.value.outgoing || []);
+      setConnectedIds(requests.value.connectedIds || []);
+    } else errors.push('No se pudieron cargar las solicitudes de contacto.');
+    setError(errors.join(' '));
     setLoading(false);
   }, []);
 
