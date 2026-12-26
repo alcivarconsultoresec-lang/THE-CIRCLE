@@ -241,11 +241,11 @@ export default async function handler(req, res) {
       const email = normalizedEmail(req.body?.email);
       const from = process.env.THE_CIRCLE_EMAIL_FROM || '';
       const resendKey = process.env.RESEND_API_KEY || '';
-      const publicUrl = (process.env.THE_CIRCLE_PUBLIC_URL || '').replace(/\\/$/, '');
-      if (!from || !resendKey || !/^https:\\/\\//.test(publicUrl)) {
+      const publicUrl = (process.env.THE_CIRCLE_PUBLIC_URL || '').replace(/\/$/, '');
+      if (!from || !resendKey || !/^https:\/\//.test(publicUrl)) {
         return json(res, 503, { error: 'La recuperación por correo aún no está configurada. Contacta al equipo de THE CIRCLE.' });
       }
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json(res, 200, { ok: true, message: 'Si existe una cuenta con ese correo, recibirás instrucciones.' });
       }
       const indexed = await readPath(emailIndexPath(email));
