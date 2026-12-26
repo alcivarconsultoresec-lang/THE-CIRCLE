@@ -1344,3 +1344,5 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Preservación:** no se modificaron endpoints, autenticación, carga de imágenes, feed, perfiles ni almacenamiento.
 - **Verificación:** cambios guardados en GitHub. Pendiente ejecutar build del commit de cierre y revisar Preview en escritorio/móvil; no se declara validación visual completa hasta esa revisión.
 - **Estado:** paquete de identidad implementado en rama de trabajo; no integrado a `main`.
+
+- **Cierre de paquete:** se solicita Preview deliberado mediante el commit de cierre marcado `[preview]`.
