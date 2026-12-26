@@ -1716,26 +1716,30 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - **Producción:** sin cambios. PR #4 sigue abierto y sin fusionar. No se declara este paquete desplegado ni listo para apertura pública.
 
 
-## Registro 021 — Fusión del paquete de privacidad y bloqueo de publicación
+## Registro 021 · Continuidad visual y dirección editorial adulta
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`  
+**Alcance:** revisión de la captura de la experiencia autenticada y corrección de continuidad visual y selección editorial.
 
-- **Fecha:** 26 de diciembre de 2026.
-- **PR fusionado:** [#4 — Seguridad de mensajería y almacenamiento privado ampliable](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/4).
-- **Commit de fusión:** `db3ff103363d271219eba781a6ccaa68de396ec4`.
-- **Rama origen:** `ux/package-01-entry`.
-- **Destino:** `main`.
+### Hallazgos
+- Las líneas de borde del encabezado, la navegación lateral y las superficies internas hacían que el shell se percibiera como paneles independientes.
+- Las fotografías editoriales de convivencia y conversación tenían un tono institucional/familiar que no expresaba la identidad adulta, liberal, sensual y diversa de THE CIRCLE.
 
-### Resultado
-- GitHub confirmó que el PR #4 fue fusionado y cerrado.
-- La rama principal incorpora el control de consentimiento previo para mensajería, el adaptador de almacenamiento de medios S3-compatible y el flujo de eliminación de cuenta documentado en el Registro 020.
-- La compilación de la rama antes de fusionar fue aprobada en GitHub Actions: instalación limpia, comprobaciones de API, TypeScript y Vite build.
+### Cambios implementados
+- Se unificó el fondo del shell con una transición carbón–borgoña–púrpura de baja intensidad.
+- Se eliminaron bordes visibles en la separación superior, lateral y en divisores internos seleccionados.
+- Se ampliaron las superficies de contenido y se redujo la apariencia de tarjetas enmarcadas.
+- Se mantuvo contraste tipográfico y jerarquía mediante espacio, gradientes y color, no mediante líneas.
+- Se sustituyeron imágenes editoriales por recursos ya presentes en el repositorio: hedonismo, nudismo, Santiago/atmósfera y fetichismos.
+- La cabecera editorial usa ahora una fotografía distinta de la cabecera de Comunidad y Explorar.
 
-### Estado de publicación
-- **No se certifica despliegue de producción del commit de fusión.**
-- La creación manual del despliegue en Vercel fue rechazada con HTTP 402: se alcanzó el límite gratuito diario `api-deployments-free-per-day`; Vercel indica reintentar después de 24 horas.
-- No se cambió el plan ni la configuración de facturación. El último despliegue de producción observado corresponde al commit anterior `c8c5026f968e71fba9a867641decf36677c47ed5`.
-- Por tanto, GitHub está actualizado, pero la publicación de esta versión en el dominio de producción queda bloqueada por la cuota de Vercel.
+### Archivos
+- `src/styles/identity.css`
+- `src/features/editorial/editorialContent.ts`
+- `src/features/community/LivingSplash.tsx`
 
-### Condiciones todavía no certificadas
-- No se ha conectado un bucket R2/B2 real ni probado operaciones de medios con proveedor externo.
-- No se ejecutaron pruebas E2E destructivas de eliminación de cuenta ni pruebas de carga.
-- La fusión no equivale a autorización para abrir el registro público ni certifica capacidad para 500 miembros.
+### Validación y límites
+- Se verificó que los cuatro recursos editoriales nuevos existen en `public/assets/editorial/`.
+- Los cambios se escribieron en la rama de trabajo; no se modificó producción ni se creó una rama nueva.
+- Pendiente: CI del commit final, inspección visual real en escritorio/móvil y confirmación del despliegue Preview.
+- Este registro no certifica por sí solo la adecuación fotográfica de cada recurso; la selección debe revisarse visualmente en la interfaz.
