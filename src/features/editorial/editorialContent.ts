@@ -20,7 +20,7 @@ export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cul
 export const editorialArticles: EditorialArticle[] = [
   {
     id: 'consentimiento-conversacion',
-    image: '/assets/editorial/convivencia-respeto.webp',
+    image: '/assets/editorial/swingers-editorial.webp',
     category: 'Consentimiento',
     title: 'El deseo se disfruta mejor cuando se habla',
     excerpt: 'El consentimiento no enfría el deseo: crea el espacio para que cada persona pueda elegir, proponer, cambiar de idea y disfrutar sin presión.',
@@ -38,7 +38,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'limites-sin-culpa',
-    image: '/assets/editorial/comunidad-movimiento.webp',
+    image: '/assets/editorial/nudismo-editorial.webp',
     category: 'Bienestar',
     title: 'Saber lo que quieres también es parte del deseo',
     excerpt: 'Explorar no significa decir que sí a todo. Reconocer tus ganas, tus dudas y tus noes te permite vivir cada experiencia desde una decisión propia.',
@@ -55,7 +55,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'privacidad-digital',
-    image: '/assets/editorial/cultura-manos.webp',
+    image: '/assets/editorial/santiago-velas.webp',
     category: 'Cultura',
     title: 'La intimidad también necesita un espacio seguro',
     excerpt: 'Compartir una parte de ti no significa renunciar al control sobre tus imágenes, conversaciones o datos.',
@@ -72,7 +72,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'curiosidad-exploracion',
-    image: '/assets/editorial/costa-cobalto.webp',
+    image: '/assets/splash/splash-exploracion.webp',
     category: 'Exploración',
     title: 'La curiosidad es el comienzo, no una promesa',
     excerpt: 'Preguntar, imaginar y descubrir abre posibilidades. No te obliga a llevarlas a la práctica ni a demostrarle nada a nadie.',

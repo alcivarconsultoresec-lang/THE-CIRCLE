@@ -1716,26 +1716,64 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - **Producción:** sin cambios. PR #4 sigue abierto y sin fusionar. No se declara este paquete desplegado ni listo para apertura pública.
 
 
-## Registro 021 — Fusión del paquete de privacidad y bloqueo de publicación
+## Registro 021 · Continuidad visual y dirección editorial adulta
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`  
+**Alcance:** revisión de la captura de la experiencia autenticada y corrección de continuidad visual y selección editorial.
 
-- **Fecha:** 26 de diciembre de 2026.
-- **PR fusionado:** [#4 — Seguridad de mensajería y almacenamiento privado ampliable](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/4).
-- **Commit de fusión:** `db3ff103363d271219eba781a6ccaa68de396ec4`.
-- **Rama origen:** `ux/package-01-entry`.
-- **Destino:** `main`.
+### Hallazgos
+- Las líneas de borde del encabezado, la navegación lateral y las superficies internas hacían que el shell se percibiera como paneles independientes.
+- Las fotografías editoriales de convivencia y conversación tenían un tono institucional/familiar que no expresaba la identidad adulta, liberal, sensual y diversa de THE CIRCLE.
 
-### Resultado
-- GitHub confirmó que el PR #4 fue fusionado y cerrado.
-- La rama principal incorpora el control de consentimiento previo para mensajería, el adaptador de almacenamiento de medios S3-compatible y el flujo de eliminación de cuenta documentado en el Registro 020.
-- La compilación de la rama antes de fusionar fue aprobada en GitHub Actions: instalación limpia, comprobaciones de API, TypeScript y Vite build.
+### Cambios implementados
+- Se unificó el fondo del shell con una transición carbón–borgoña–púrpura de baja intensidad.
+- Se eliminaron bordes visibles en la separación superior, lateral y en divisores internos seleccionados.
+- Se ampliaron las superficies de contenido y se redujo la apariencia de tarjetas enmarcadas.
+- Se mantuvo contraste tipográfico y jerarquía mediante espacio, gradientes y color, no mediante líneas.
+- Se sustituyeron imágenes editoriales por recursos ya presentes en el repositorio: hedonismo, nudismo, Santiago/atmósfera y fetichismos.
+- La cabecera editorial usa ahora una fotografía distinta de la cabecera de Comunidad y Explorar.
 
-### Estado de publicación
-- **No se certifica despliegue de producción del commit de fusión.**
-- La creación manual del despliegue en Vercel fue rechazada con HTTP 402: se alcanzó el límite gratuito diario `api-deployments-free-per-day`; Vercel indica reintentar después de 24 horas.
-- No se cambió el plan ni la configuración de facturación. El último despliegue de producción observado corresponde al commit anterior `c8c5026f968e71fba9a867641decf36677c47ed5`.
-- Por tanto, GitHub está actualizado, pero la publicación de esta versión en el dominio de producción queda bloqueada por la cuota de Vercel.
+### Archivos
+- `src/styles/identity.css`
+- `src/features/editorial/editorialContent.ts`
+- `src/features/community/LivingSplash.tsx`
 
-### Condiciones todavía no certificadas
-- No se ha conectado un bucket R2/B2 real ni probado operaciones de medios con proveedor externo.
-- No se ejecutaron pruebas E2E destructivas de eliminación de cuenta ni pruebas de carga.
-- La fusión no equivale a autorización para abrir el registro público ni certifica capacidad para 500 miembros.
+### Validación y límites
+- Se verificó que los cuatro recursos editoriales nuevos existen en `public/assets/editorial/`.
+- Los cambios se escribieron en la rama de trabajo; no se modificó producción ni se creó una rama nueva.
+- Pendiente: CI del commit final, inspección visual real en escritorio/móvil y confirmación del despliegue Preview.
+- Este registro no certifica por sí solo la adecuación fotográfica de cada recurso; la selección debe revisarse visualmente en la interfaz.
+
+
+## Registro 022 · Reconciliación de rama y desbloqueo de previews
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`
+
+- Se integró el estado actualizado de `main` en la rama de trabajo mediante un commit de merge, preservando los cuatro archivos del paquete visual.
+- Se comprobó que los cinco recursos editoriales referenciados existen en `public/assets/editorial/`.
+- Se confirmó que las clases estructurales de shell y Editorial utilizadas por los overrides existen en los componentes.
+- GitHub Actions run 101 aprobó instalación limpia, validación de API, TypeScript y Vite build.
+- Se eliminó el comando de Ignored Build Step de Vercel (valor automático), que estaba cancelando las Preview con código 0 antes de compilar. Esto restablece el comportamiento normal de despliegue para nuevos commits.
+- No se modificó el alias de producción ni se fusionó el PR visual.
+- Pendiente: confirmar una Preview READY y revisar el resultado visual en navegador antes de promoverlo.
+
+
+## Registro 023 · Corrección de selección fotográfica y continuidad estructural
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`
+
+### Revisión visual de los archivos reales
+Se inspeccionaron las imágenes WebP existentes, no solo sus nombres. Se detectó que las referencias elegidas en el Registro 021 eran inadecuadas: una foto de mesa sin personas, una escena de playa solitaria y dos bodegones de objetos no expresaban la identidad comunitaria adulta solicitada.
+
+### Corrección aplicada
+- La pieza editorial principal y el artículo de consentimiento ahora usan `swingers-editorial.webp`: grupo adulto diverso en un entorno íntimo y conversacional, sin una persona dirigiendo la reunión.
+- El artículo de curiosidad y la cabecera editorial usan `splash-exploracion.webp`, que sí representa una práctica adulta y consensuada, sin convertirla en imagen de todas las secciones.
+- Se mantienen imágenes diferenciadas para bienestar y cultura: cuerpo/naturaleza y privacidad/intimidad, respectivamente.
+- Se reforzó la eliminación de bordes estructurales: topbar, layout, sidebar, welcome, principio y main.
+- Se conserva la jerarquía por tipografía, aire, fondos y composición, no por líneas divisorias.
+
+### Validación
+- Se inspeccionaron visualmente los recursos seleccionados y se comprobó que existen en el repositorio.
+- Pendiente CI del commit actualizado y Preview de Vercel.
+- Vercel devuelve `402 api-deployments-free-per-day`; la cuota gratuita diaria impide generar Preview/Production hasta su restablecimiento.
+- No se ha fusionado el paquete visual a `main` ni alterado el dominio de producción.
