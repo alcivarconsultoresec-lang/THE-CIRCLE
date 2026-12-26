@@ -1,32 +1,39 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
-import { LenisProvider } from './components/LenisProvider';
+import { useEffect, useState } from 'react';
+import { AccessScreen } from './app/AccessScreen';
+import { CommunityShell } from './app/CommunityShell';
+import { request } from './app/api';
+import type { Member } from './app/types';
 
-const MembersPage = lazy(() => import('./pages/MembersPage').then(module => ({ default: module.MembersPage })));
+function RebuiltExperience() {
+  const [member, setMember] = useState<Member | null>(null);
+  const [loading, setLoading] = useState(true);
 
-function AppRoutes() {
-  return (
-    <LenisProvider>
-      <Suspense fallback={<main className="circle-app"><div className="circle-app-container"><div className="circle-surface circle-loading">Preparando THE CIRCLE…</div></div></main>}>
-        <Routes>
-          <Route path="/" element={<MembersPage />} />
-          <Route path="/miembros/*" element={<MembersPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-    </LenisProvider>
-  );
+  useEffect(() => {
+    let active = true;
+    request<{ member: Member }>('me')
+      .then(result => { if (active) setMember(result.member); })
+      .catch(() => { if (active) setMember(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  async function authenticated() {
+    try {
+      const result = await request<{ member: Member }>('me');
+      setMember(result.member);
+    } catch {
+      setMember(null);
+    }
+  }
+
+  if (loading) return <main className="tc-startup"><span className="tc-startup__mark">THE CIRCLE</span><p>Preparando tu espacio…</p></main>;
+  return member
+    ? <CommunityShell member={member} onLogout={() => setMember(null)} />
+    : <AccessScreen onAuthenticated={() => { void authenticated(); }} />;
 }
 
 export function App() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <AppRoutes />
-      </BrowserRouter>
-    </MotionConfig>
-  );
+  return <RebuiltExperience />;
 }
 
 export default App;

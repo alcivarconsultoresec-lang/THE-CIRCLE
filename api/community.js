@@ -39,6 +39,25 @@ async function write(path, value) {
 async function writeOnce(path, value) {
   return put(path, encrypt(value), { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
 }
+async function purgeExpiredStories() {
+  const found = await list({ prefix: 'community/stories/', limit: 500 });
+  const records = await Promise.all(found.blobs.map(async blob => {
+    try { return { blob, value: await readBlob(blob) }; }
+    catch { return null; }
+  }));
+  // Never infer expiry from missing metadata: preserve incomplete records for safe review.
+  const expired = records.filter(item => item && Number.isFinite(item.value.expiresAt) && item.value.expiresAt <= Date.now());
+  for (const item of expired) {
+    await del(item.blob.url).catch(() => {});
+    if (item.value.mediaId) {
+      const media = await list({ prefix: 'community/media/' + item.value.mediaId, limit: 1 });
+      for (const blob of media.blobs) {
+        if (blob.pathname === 'community/media/' + item.value.mediaId) await del(blob.url).catch(() => {});
+      }
+    }
+  }
+  return expired.length;
+}
 function normalizedEmail(value) {
   return cleanText(value, 254).toLowerCase();
 }
@@ -114,10 +133,17 @@ export default async function handler(req, res) {
       const found = await list({ prefix: 'community/reports/', limit: 200 });
       const reports = await Promise.all(found.blobs.map(async blob => {
         const report = await readBlob(blob);
-        const targetPath = report.type === 'post' ? 'community/posts/' + report.targetId + '.json' :
-          'community/comments/' + report.parentId + '/' + report.targetId + '.json';
-        const target = await readPath(targetPath);
-        return { ...report, targetPreview: target ? cleanText(target.value.body, 420) : '[Contenido no disponible]' };
+        let targetPath = '';
+        if (report.type === 'post') targetPath = 'community/posts/' + report.targetId + '.json';
+        else if (report.type === 'comment') targetPath = 'community/comments/' + report.parentId + '/' + report.targetId + '.json';
+        else if (report.type === 'story') targetPath = 'community/stories/' + report.targetId + '.json';
+        else if (report.type === 'profile') targetPath = 'community/members/' + report.targetId + '.json';
+        else if (report.type === 'message') targetPath = 'community/messages/' + report.targetId + '.json';
+        const target = targetPath ? await readPath(targetPath) : null;
+        const preview = report.type === 'profile' ? (target ? 'Perfil de ' + target.value.alias : '') :
+          report.type === 'message' ? (target ? cleanText(target.value.body, 420) : '') :
+          target ? cleanText(target.value.body, 420) : '';
+        return { ...report, targetPreview: preview || '[Contenido no disponible]' };
       }));
       reports.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { reports });
@@ -152,12 +178,20 @@ export default async function handler(req, res) {
       const id = cleanText(req.body?.id, 64);
       const parentId = cleanText(req.body?.parentId, 64);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
-        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' :
+        type === 'story' ? 'community/stories/' + id + '.json' :
+        type === 'message' ? 'community/messages/' + id + '.json' :
+        type === 'profile' ? 'community/members/' + id + '.json' : '';
       if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId))) return json(res, 400, { error: 'Contenido no válido.' });
       const target = await readPath(path);
       if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
-      target.value.hidden = true;
-      target.value.hiddenAt = new Date().toISOString();
+      if (type === 'profile') {
+        target.value.status = 'suspended';
+        target.value.updatedAt = new Date().toISOString();
+      } else {
+        target.value.hidden = true;
+        target.value.hiddenAt = new Date().toISOString();
+      }
       await write(path, target.value);
       const reportId = cleanText(req.body?.reportId, 64);
       if (reportId) {
@@ -201,6 +235,64 @@ export default async function handler(req, res) {
       }
       setSession(res, memberId);
       return json(res, 201, { ok: true, member: { id: member.id, alias: member.alias } });
+    }
+
+    if (action === 'request-password-reset' && req.method === 'POST') {
+      const email = normalizedEmail(req.body?.email);
+      const from = process.env.THE_CIRCLE_EMAIL_FROM || '';
+      const resendKey = process.env.RESEND_API_KEY || '';
+      const publicUrl = (process.env.THE_CIRCLE_PUBLIC_URL || '').replace(/\/$/, '');
+      if (!from || !resendKey || !/^https:\/\//.test(publicUrl)) {
+        return json(res, 503, { error: 'La recuperación por correo aún no está configurada. Contacta al equipo de THE CIRCLE.' });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json(res, 200, { ok: true, message: 'Si existe una cuenta con ese correo, recibirás instrucciones.' });
+      }
+      const indexed = await readPath(emailIndexPath(email));
+      if (indexed) {
+        const memberId = indexed.value.memberId;
+        const token = randomBytes(32).toString('base64url');
+        const tokenHash = createHash('sha256').update(token).digest('hex');
+        const resetPath = 'community/password-reset-tokens/' + tokenHash + '.json';
+        await writeOnce(resetPath, { memberId, expiresAt: Date.now() + 30 * 60 * 1000 });
+        const resetUrl = publicUrl + '/?reset=' + encodeURIComponent(token);
+        const sent = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from,
+            to: [email],
+            subject: 'Recupera tu acceso a THE CIRCLE',
+            html: '<div style="font-family:Arial,sans-serif;background:#171416;color:#F3E8E8;padding:32px"><h1 style="color:#F2D39A">THE CIRCLE</h1><p>Recibimos una solicitud para cambiar la contraseña de tu cuenta.</p><p><a href="' + resetUrl + '" style="display:inline-block;background:#8F1028;color:#fff;padding:14px 22px;text-decoration:none">Crear una contraseña nueva</a></p><p>Este enlace vence en 30 minutos y solo puede utilizarse una vez. Si no solicitaste el cambio, ignora este mensaje.</p></div>'
+          })
+        });
+        if (!sent.ok) {
+          const saved = await readPath(resetPath);
+          if (saved) await del(saved.blob.url).catch(() => {});
+          return json(res, 502, { error: 'No pudimos enviar el correo de recuperación. Inténtalo más tarde.' });
+        }
+      }
+      return json(res, 200, { ok: true, message: 'Si existe una cuenta con ese correo, recibirás instrucciones para recuperar el acceso.' });
+    }
+
+    if (action === 'reset-password' && req.method === 'POST') {
+      const token = cleanText(req.body?.token, 128);
+      const password = String(req.body?.password || '');
+      if (password.length < 10 || password.length > 128) return json(res, 400, { error: 'La nueva contraseña debe tener entre 10 y 128 caracteres.' });
+      if (!/^[A-Za-z0-9_-]{40,100}$/.test(token)) return json(res, 400, { error: 'El enlace de recuperación no es válido o ha vencido.' });
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+      const resetPath = 'community/password-reset-tokens/' + tokenHash + '.json';
+      const reset = await readPath(resetPath);
+      if (!reset || reset.value.expiresAt < Date.now()) return json(res, 400, { error: 'El enlace de recuperación no es válido o ha vencido. Solicita uno nuevo.' });
+      const credentialPath = 'community/credentials/' + reset.value.memberId + '.json';
+      const credential = await readPath(credentialPath);
+      if (!credential) return json(res, 400, { error: 'No se pudo recuperar esta cuenta. Solicita un nuevo enlace.' });
+      const salt = randomBytes(16).toString('hex');
+      credential.value.salt = salt;
+      credential.value.hash = passwordHash(password, salt);
+      await write(credentialPath, credential.value);
+      await del(reset.blob.url);
+      return json(res, 200, { ok: true, message: 'Tu contraseña se actualizó. Ya puedes iniciar sesión.' });
     }
 
     if (action === 'login' && req.method === 'POST') {
@@ -337,11 +429,39 @@ export default async function handler(req, res) {
       const parentId = cleanText(req.body?.parentId, 64);
       const reason = cleanText(req.body?.reason, 240);
       const path = type === 'post' ? 'community/posts/' + id + '.json' :
-        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' : '';
+        type === 'comment' ? 'community/comments/' + parentId + '/' + id + '.json' :
+        type === 'story' ? 'community/stories/' + id + '.json' :
+        type === 'profile' ? 'community/members/' + id + '.json' :
+        type === 'message' ? 'community/messages/' + id + '.json' : '';
       if (!path || !/^[0-9a-f-]{36}$/i.test(id) || (type === 'comment' && !/^[0-9a-f-]{36}$/i.test(parentId)) || reason.length < 3) return json(res, 400, { error: 'Selecciona un motivo válido para la denuncia.' });
       const target = await readPath(path);
-      if (!target) return json(res, 404, { error: 'Contenido no encontrado.' });
-      const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, createdAt: new Date().toISOString(), status: 'open' };
+      if (!target || target.value.hidden || (type === 'profile' && target.value.status !== 'active')) return json(res, 404, { error: 'Contenido no disponible.' });
+      const authorId = type === 'profile' ? id : type === 'message' ? target.value.fromId : target.value.authorId;
+      if (authorId === member.id) return json(res, 400, { error: 'No puedes denunciar tu propio contenido.' });
+      if (type === 'comment' && target.value.postId !== parentId) return json(res, 400, { error: 'El comentario no corresponde a esa publicación.' });
+      if (type === 'comment' || type === 'post') {
+        const postId = type === 'post' ? id : parentId;
+        const post = await readPath('community/posts/' + postId + '.json');
+        if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no disponible.' });
+        const postAuthor = await readPath('community/members/' + post.value.authorId + '.json');
+        if (!postAuthor || postAuthor.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId)) || (Array.isArray(postAuthor.value.blockedMemberIds) && postAuthor.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Contenido no disponible.' });
+        if (type === 'comment') {
+          const commentAuthor = await readPath('community/members/' + authorId + '.json');
+          if (!commentAuthor || commentAuthor.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(authorId)) || (Array.isArray(commentAuthor.value.blockedMemberIds) && commentAuthor.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Comentario no disponible.' });
+        }
+      }
+      if (type === 'story' && (target.value.expiresAt <= Date.now() || target.value.status !== 'active')) return json(res, 404, { error: 'Historia no disponible.' });
+      if (type === 'story') {
+        const author = await readPath('community/members/' + target.value.authorId + '.json');
+        if (!author || author.value.status !== 'active' || (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(target.value.authorId)) || (Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Historia no disponible.' });
+      }
+      if (type === 'profile') {
+        const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+        const owner = await readPath('community/members/' + id + '.json');
+        if (!owner || owner.value.status !== 'active' || hiddenIds.has(id) || (Array.isArray(owner.value.blockedMemberIds) && owner.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Perfil no disponible.' });
+      }
+      if (type === 'message' && target.value.fromId !== member.id && target.value.toId !== member.id) return json(res, 403, { error: 'No puedes denunciar una conversación ajena.' });
+      const report = { id: randomUUID(), type, targetId: id, parentId, reason, reporterId: member.id, authorId, createdAt: new Date().toISOString(), status: 'open' };
       await write('community/reports/' + report.id + '.json', report);
       return json(res, 201, { ok: true });
     }
@@ -372,11 +492,28 @@ export default async function handler(req, res) {
       if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const path = 'community/avatars/' + member.id + '.' + ext;
+      const previousPath = member.avatarPath;
       await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
       member.avatarPath = path;
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
+      if (previousPath && previousPath !== path) {
+        const previous = await list({ prefix: previousPath, limit: 1 });
+        for (const blob of previous.blobs) {
+          if (blob.pathname === previousPath) await del(blob.url).catch(() => {});
+        }
+      }
       return json(res, 200, { ok: true });
+    }
+
+    if (action === 'member-profile' && req.method === 'GET') {
+      const targetId = cleanText(req.query?.id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(targetId) || targetId === member.id) return json(res, 400, { error: 'Perfil no válido.' });
+      const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      const target = await readPath('community/members/' + targetId + '.json');
+      if (!target || target.value.status !== 'active' || hiddenIds.has(targetId) || (Array.isArray(target.value.blockedMemberIds) && target.value.blockedMemberIds.includes(member.id))) return json(res, 404, { error: 'Este perfil no está disponible.' });
+      const p = target.value;
+      return json(res, 200, { profile: { id:p.id, alias:p.alias, bio:p.bio||'', city:p.city||'', interests:Array.isArray(p.interests)?p.interests:[], desires:p.showDesires?(p.desires||''):'', boundaries:p.showBoundaries?(p.boundaries||''):'', hasAvatar:Boolean(p.avatarPath) } });
     }
 
     if (action === 'members' && req.method === 'GET') {
@@ -396,6 +533,7 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return res.status(400).end();
       const target = targetId === member.id ? member : (await readPath('community/members/' + targetId + '.json'))?.value;
       if (!target || target.status !== 'active' || !target.avatarPath) return res.status(404).end();
+      if (targetId !== member.id && ((Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(targetId)) || (Array.isArray(target.blockedMemberIds) && target.blockedMemberIds.includes(member.id)))) return res.status(404).end();
       const found = await list({ prefix: target.avatarPath, limit: 1 });
       const blob = found.blobs.find(x => x.pathname === target.avatarPath);
       if (!blob) return res.status(404).end();
@@ -410,6 +548,7 @@ export default async function handler(req, res) {
       const memberBlobs = await list({ prefix: 'community/members/', limit: 500 });
       const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
       const activeMemberIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
+      const memberById = new Map(allMembers.map(item => [item.id, item]));
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const found = await list({ prefix: 'community/posts/', limit: 100 });
@@ -417,10 +556,10 @@ export default async function handler(req, res) {
         const post = await readBlob(blob);
         if (!activeMemberIds.has(post.authorId) || hiddenIds.has(post.authorId)) return null;
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
-        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId));
+        const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId)).map(item => ({ ...item, authorHasAvatar: Boolean(memberById.get(item.authorId)?.avatarPath) }));
         comments.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
         const reactions = await list({ prefix: 'community/reactions/' + post.id + '/', limit: MAX_MEMBERS });
-        return { ...post, comments, reactionCount: reactions.blobs.length, reactedByMe: reactions.blobs.some(item => item.pathname === 'community/reactions/' + post.id + '/' + member.id + '.json') };
+        return { ...post, authorHasAvatar: Boolean(memberById.get(post.authorId)?.avatarPath), comments, reactionCount: reactions.blobs.length, reactedByMe: reactions.blobs.some(item => item.pathname === 'community/reactions/' + post.id + '/' + member.id + '.json') };
       }));
       const visiblePosts = posts.filter(item => item && !item.hidden);
       visiblePosts.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
@@ -432,6 +571,10 @@ export default async function handler(req, res) {
       if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
       const post = await readPath('community/posts/' + postId + '.json');
       if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const author = await readPath('community/members/' + post.value.authorId + '.json');
+      const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
+      const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
+      if (!author || author.value.status !== 'active' || blocked || blockedByAuthor) return json(res, 404, { error: 'Publicación no disponible.' });
       const reactionPath = 'community/reactions/' + postId + '/' + member.id + '.json';
       const existing = await readPath(reactionPath);
       if (existing) {
@@ -447,19 +590,33 @@ export default async function handler(req, res) {
         list({ prefix: 'community/stories/', limit: 500 }),
         list({ prefix: 'community/members/', limit: 500 })
       ]);
-      const allMembers = await Promise.all(memberBlobs.blobs.map(readBlob));
+      const memberRecords = await Promise.all(memberBlobs.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }));
+      const allMembers = memberRecords.filter(Boolean);
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
       const activeIds = new Set(allMembers.filter(item => item.status === 'active').map(item => item.id));
-      const stories = (await Promise.all(found.blobs.map(async blob => ({ value: await readBlob(blob) }))))
-        .map(({value}) => value)
-        .filter(value => value.expiresAt > Date.now() && value.status === 'active' && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
+      const storyRecords = await Promise.all(found.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }));
+      const stories = storyRecords
+        .filter(value => value && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now() && value.status === 'active' && !value.hidden && activeIds.has(value.authorId) && !hiddenIds.has(value.authorId))
         .map(value => ({ id:value.id, authorId:value.authorId, authorAlias:value.authorAlias, body:value.body, mediaId:value.mediaId || null, createdAt:value.createdAt, expiresAt:value.expiresAt }));
       stories.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
       return json(res, 200, { stories });
     }
 
     if (action === 'story' && req.method === 'POST') {
+      await purgeExpiredStories();
+      const currentStories = await list({ prefix: 'community/stories/', limit: 500 });
+      const ownStories = (await Promise.all(currentStories.blobs.map(async blob => {
+        try { return await readBlob(blob); } catch { return null; }
+      }))).filter(item => item && Number.isFinite(item.expiresAt) && item.expiresAt > Date.now() && item.status === 'active' && !item.hidden);
+      if (ownStories.length >= 500) return json(res, 409, { error: 'La comunidad alcanzó el límite temporal de historias activas. Inténtalo más tarde.' });
+      if (ownStories.filter(item => item.authorId === member.id).length >= 3) {
+        return json(res, 429, { error: 'Puedes mantener hasta 3 historias activas al mismo tiempo.' });
+      }
       const body = cleanText(req.body?.body, 420);
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
@@ -473,7 +630,15 @@ export default async function handler(req, res) {
       }
       if (!body && !mediaId) return json(res,400,{error:'Añade un texto o una imagen a tu historia.'});
       const story = {id:randomUUID(),authorId:member.id,authorAlias:member.alias,body,mediaId,createdAt:new Date().toISOString(),expiresAt:Date.now()+86400000,status:'active'};
-      await write('community/stories/'+story.id+'.json',story);
+      try {
+        await write('community/stories/'+story.id+'.json',story);
+      } catch (error) {
+        if (mediaId) {
+          const orphan = await list({prefix:'community/media/'+mediaId,limit:1});
+          for (const blob of orphan.blobs) if (blob.pathname==='community/media/'+mediaId) await del(blob.url).catch(() => {});
+        }
+        throw error;
+      }
       return json(res,201,{ok:true,story:{...story}});
     }
 
@@ -493,7 +658,7 @@ export default async function handler(req, res) {
       }
       if (storyId) {
         const story = await readPath('community/stories/'+storyId+'.json');
-        if (story && story.value.expiresAt>Date.now() && story.value.status==='active' && story.value.mediaId===mediaId) {
+        if (story && story.value.expiresAt>Date.now() && story.value.status==='active' && !story.value.hidden && story.value.mediaId===mediaId) {
           const author = await readPath('community/members/'+story.value.authorId+'.json');
           allowed = Boolean(author && author.value.status==='active' && !hiddenIds.has(story.value.authorId) && !(Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id)));
         }
@@ -510,19 +675,27 @@ export default async function handler(req, res) {
     }
 
     if (action === 'inbox' && req.method === 'GET') {
-      const found=await list({prefix:'community/messages/',limit:1000});
-      const all=(await Promise.all(found.blobs.map(readBlob))).filter(m=>m.fromId===member.id||m.toId===member.id);
-      const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
-      const threads=new Map();
+      const found = await list({ prefix: 'community/messages/', limit: 1000 });
+      const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => !m.hidden && (m.fromId === member.id || m.toId === member.id));
+      const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
+      const memberRecords = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
+      const activeMembers = await Promise.all(memberRecords.blobs.map(readBlob));
+      const memberById = new Map(activeMembers.map(item => [item.id, item]));
+      const unavailable = new Set(counterpartIds.filter(id => {
+        const other = memberById.get(id);
+        return !other || other.status !== 'active' || (Array.isArray(other.blockedMemberIds) && other.blockedMemberIds.includes(member.id));
+      }));
+      const threads = new Map();
       for (const message of all) {
-        const otherId=message.fromId===member.id?message.toId:message.fromId;
-        if (blocked.has(otherId)) continue;
-        const current=threads.get(otherId)||{memberId:otherId,alias:message.fromId===member.id?message.toAlias:message.fromAlias,messages:[]};
-        current.messages.push({id:message.id,fromId:message.fromId,toId:message.toId,body:message.body,createdAt:message.createdAt});
-        threads.set(otherId,current);
+        const otherId = message.fromId === member.id ? message.toId : message.fromId;
+        if (blocked.has(otherId) || unavailable.has(otherId)) continue;
+        const current = threads.get(otherId) || { memberId: otherId, alias: message.fromId === member.id ? message.toAlias : message.fromAlias, messages: [] };
+        current.messages.push({ id: message.id, fromId: message.fromId, toId: message.toId, body: message.body, createdAt: message.createdAt });
+        threads.set(otherId, current);
       }
-      const result=[...threads.values()].map(t=>({...t,messages:t.messages.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(-50)})).sort((a,b)=>(b.messages.at(-1)?.createdAt||'').localeCompare(a.messages.at(-1)?.createdAt||''));
-      return json(res,200,{threads:result});
+      const result = [...threads.values()].map(thread => ({ ...thread, messages: thread.messages.sort((a,b) => a.createdAt.localeCompare(b.createdAt)).slice(-50) })).sort((a,b) => (b.messages[b.messages.length - 1]?.createdAt || '').localeCompare(a.messages[a.messages.length - 1]?.createdAt || ''));
+      return json(res, 200, { threads: result });
     }
 
     if (action === 'message' && req.method === 'POST') {
@@ -543,17 +716,27 @@ export default async function handler(req, res) {
       const category = cleanText(req.body?.category, 32);
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
+      if ((!body || body.length < 2) && !encoded || !CATEGORIES.has(category)) {
+        return json(res, 400, { error: 'Escribe al menos dos caracteres o añade una imagen y selecciona una categoría.' });
+      }
       let mediaId = null;
       if (encoded) {
-        if (!['image/jpeg','image/png','image/webp'].includes(mime)) return json(res,400,{error:'Formato de imagen no válido.'});
-        const bytes=Buffer.from(encoded,'base64');
-        if (!bytes.length||bytes.length>1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
-        mediaId=randomUUID();
-        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return json(res, 400, { error: 'Formato de imagen no válido.' });
+        const bytes = Buffer.from(encoded, 'base64');
+        if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
+        mediaId = randomUUID();
+        await put('community/media/' + mediaId, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: mime });
       }
-      if ((!body||body.length<2) && !mediaId || !CATEGORIES.has(category)) return json(res, 400, { error: 'Escribe una publicación o añade una imagen y selecciona una categoría.' });
       const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
-      await write('community/posts/' + post.id + '.json', post);
+      try {
+        await write('community/posts/' + post.id + '.json', post);
+      } catch (error) {
+        if (mediaId) {
+          const orphan = await list({ prefix: 'community/media/' + mediaId, limit: 1 });
+          for (const blob of orphan.blobs) if (blob.pathname === 'community/media/' + mediaId) await del(blob.url).catch(() => {});
+        }
+        throw error;
+      }
       return json(res, 201, { ok: true, post });
     }
 
@@ -563,6 +746,10 @@ export default async function handler(req, res) {
       if (!postId || body.length < 2) return json(res, 400, { error: 'Escribe un comentario válido.' });
       const post = await readPath('community/posts/' + postId + '.json');
       if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      const author = await readPath('community/members/' + post.value.authorId + '.json');
+      const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
+      const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
+      if (!author || author.value.status !== 'active' || blocked || blockedByAuthor) return json(res, 404, { error: 'Publicación no disponible.' });
       const comment = { id: randomUUID(), postId, authorId: member.id, authorAlias: member.alias, body, createdAt: new Date().toISOString() };
       await write('community/comments/' + postId + '/' + comment.id + '.json', comment);
       return json(res, 201, { ok: true, comment });

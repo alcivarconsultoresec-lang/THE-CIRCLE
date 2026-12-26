@@ -11,24 +11,24 @@
   --cream: #F0E8D8;
   --sand: #E6DCC6;
 
-  --charcoal: #1A1A1A;
-  --charcoal-ink: #24211F;
-  --espresso: #2A231F;
-  --espresso-warm: #332A24;
-  --ash: #5E5650;
-  --stone: #8C8279;
+  --charcoal: #171416;
+  --charcoal-ink: #21191D;
+  --espresso: #321B24;
+  --espresso-warm: #41212B;
+  --ash: #62535A;
+  --stone: #8A7478;
 
-  --coral: #E86348;
-  --coral-bright: #F06848;
-  --coral-soft: #F0947D;
+  --coral: #A51D35;
+  --coral-bright: #C63B43;
+  --coral-soft: #D77B78;
 
-  --burnt: #BC470A;
-  --terracotta: #D05010;
-  --rust: #8F3306;
+  --burnt: #D96828;
+  --terracotta: #B94A2B;
+  --rust: #68182A;
 
-  --cobalt: #00388B;
-  --cobalt-deep: #002C70;
-  --cobalt-mist: #D9E2EF;
+  --cobalt: #542D65;
+  --cobalt-deep: #3A1E49;
+  --cobalt-mist: #E9DDEA;
 
   /* Semantic surfaces & inks */
   --bg-light: var(--ivory);
@@ -37,8 +37,8 @@
   --ink-muted-on-light: #5A524C;
   --ink-on-dark: var(--cream);
   --ink-muted-on-dark: #BDB3A5;
-  --rule-light: rgba(26, 26, 26, 0.14);
-  --rule-dark: rgba(240, 232, 216, 0.18);
+  --rule-light: rgba(65, 13, 25, 0.16);
+  --rule-dark: rgba(240, 232, 216, 0.2);
 
   /* Typography */
   --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;

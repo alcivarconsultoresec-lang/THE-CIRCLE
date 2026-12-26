@@ -1,0 +1,51 @@
+name: THE CIRCLE · Build
+
+on:
+  push:
+    branches:
+      - ux/package-01-entry
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: circle-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Reconcile lockfile with package manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit reconciled lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync npm lockfile"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
+      - name: Install clean dependency tree
+        run: npm ci --no-audit --no-fund
+      - name: Compile and build
+        run: npm run build
+      - name: Preserve reconciled lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circle-reconciled-package-lock
+          path: package-lock.json
+          if-no-files-found: ignore
+          retention-days: 7
