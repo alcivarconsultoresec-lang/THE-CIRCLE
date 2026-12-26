@@ -1433,3 +1433,16 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Commits:** `2c5afe357112a61c70417936ae86ac86956ca39a` (componente) y `3a2f09536558c3df9fd56f587fbe6303dd1790e6` (caché).
 - **Validación:** pendiente de deployment y confirmación visual en el dispositivo del usuario. No se declara resuelto hasta comprobar que desapareció el fondo blanco.
 - **Rama:** se mantiene `ux/package-01-entry`. Producción y `main` sin cambios.
+
+
+## Registro 013 — Lienzo editorial y lectura de artículos
+
+- **Fecha:** 26 de diciembre de 2026
+- **Evidencia:** nueva captura de escritorio del artículo de la categoría «Consentimiento». Se observa una hoja blanca central sobre el fondo oscuro de la aplicación; el encabezado/eyebrow también tiene contraste insuficiente. Este defecto es distinto de las tarjetas de Conectar.
+- **Causa funcional:** el sistema de identidad había aplicado la paleta oscura a la navegación y algunas tarjetas editoriales, pero no había cubierto de forma completa el contenedor de lectura `.tc-editorial--reading`, `.tc-article` y los elementos tipográficos internos.
+- **Corrección:** overrides explícitos para el lienzo editorial, la página de lectura, encabezados, metadatos, entradilla, secciones, listas, filtros, tarjetas, bloque de cierre y lecturas relacionadas. Se retira el tratamiento de hoja blanca; superficies carbón/borgoña y texto claro con acentos dorados.
+- **Responsive:** la misma paleta se aplica a escritorio y móvil.
+- **Archivo:** `src/styles/identity.css`.
+- **Commit:** `4c9241eb42a2bc0f5f18559f1be96ce93bd0f4e4`.
+- **Validación:** pendiente de Preview y revisión visual real; no se declara resuelto por anticipado.
+- **Rama:** `ux/package-01-entry`. No se crea rama nueva, no se modifica `main` ni producción.
