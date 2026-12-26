@@ -1393,3 +1393,16 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Archivo:** `src/styles/identity.css`.
 - **Verificación:** el cambio queda registrado en rama; falta confirmación de build/Preview y revisión visual de todas las secciones. No se declara auditoría WCAG completa ni se inventan ratios medidos sin inspección renderizada.
 - **Producción:** sin cambios; no se fusiona PR ni se promueve deployment.
+
+
+## Registro 010 — Contraste de Explorar en escritorio y móvil
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama de continuidad:** `ux/package-01-entry` (se mantiene la misma rama; no se crea otra).
+- **Problema:** textos de encabezado, pestañas, contadores, tarjetas y acciones de Explorar podían heredar colores claros/oscuros incompatibles de estilos anteriores.
+- **Corrección:** se fijan pares explícitos de color de texto y superficie para el encabezado, pestañas Directorio/Bloqueados, buscador, tarjetas de miembros, etiquetas de intereses, perfil público, estados vacíos y acciones.
+- **Responsive:** reglas compartidas y refuerzo móvil; la corrección aplica tanto a escritorio como a móvil.
+- **Archivo:** `src/styles/identity.css`.
+- **Preservación:** sin cambios en datos, directorio, perfiles, bloqueo, mensajes ni autenticación.
+- **Verificación:** pendiente build y revisión renderizada en ambos tamaños; no se declara conformidad visual hasta revisar la Preview.
+- **Flujo de trabajo:** continuar sobre `ux/package-01-entry`; evitar ramas nuevas para este paquete. No fusionar a `main` ni modificar producción sin autorización.
