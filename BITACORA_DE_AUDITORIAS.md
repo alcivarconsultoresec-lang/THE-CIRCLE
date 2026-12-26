@@ -1690,3 +1690,27 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - **Validación de código:** GitHub Actions run [51999025364](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/actions/runs/51999025364) terminó en **success**. La instalación limpia, `node --check api/community.js`, `node --check api/_media-storage.js`, TypeScript y Vite build completaron correctamente.
 - **Despliegue:** Vercel omitió la Preview porque el comando Ignored Build Step devolvió código 0; no se produjo una Preview activa ni se modificó producción.
 - **Validación operativa pendiente:** prueba de subida, lectura, reemplazo y borrado contra un bucket real configurado. No se han creado buckets ni credenciales.
+
+
+## Registro 020 — Gestión y eliminación de datos de cuenta
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Rama:** `ux/package-01-entry`.
+- **PR:** [#4 — Seguridad de mensajería y almacenamiento privado ampliable](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/4).
+- **Commit validado:** `db680f686d935a36a8086ac375446a62da383b5f`.
+- **Objetivo:** cerrar la ausencia de una acción de eliminación de cuenta visible y reducir el riesgo de dejar datos asociados al usuario en colecciones que antes se recorrían con límites fijos.
+
+### Implementación
+- Se añadió a Perfil una sección específica para eliminar la cuenta, con confirmación escrita exacta (`ELIMINAR`) y estado de operación.
+- La API ahora recorre las páginas de las colecciones de publicaciones, historias, mensajes, comentarios, reacciones, denuncias creadas por la cuenta, conexiones, solicitudes de contacto, tokens de recuperación y solicitudes de partners.
+- Elimina los medios vinculados a publicaciones e historias propias y el avatar.
+- Los borrados se verifican mediante resultados individuales; si hay fallos, la cuenta se conserva para permitir reintentar.
+- El cierre final contempla el reintento cuando la credencial ya se haya borrado parcialmente.
+- Al completarse la operación, se invalida la sesión y se vuelve a la pantalla de acceso.
+
+### Validación y límites
+- GitHub Actions run [51999755485](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/actions/runs/51999755485) terminó en **success**. Instalación limpia, comprobación sintáctica de API, TypeScript y Vite build completaron correctamente.
+- No se ejecutó una eliminación destructiva real ni una prueba E2E con cuentas. No se alteraron datos de miembros.
+- El proceso lee las colecciones paginadas antes de calcular los registros asociados; el consumo de memoria/tiempo con volúmenes elevados no ha sido medido. No se certifica todavía para cargas masivas.
+- La eliminación no constituye por sí sola una certificación legal de retención/copia de seguridad ni cubre posibles copias externas del proveedor.
+- **Producción:** sin cambios. PR #4 sigue abierto y sin fusionar. No se declara este paquete desplegado ni listo para apertura pública.
