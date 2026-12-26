@@ -114,7 +114,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
 
   return (
     <section className="tc-discovery">
-      <div className="tc-discovery__heading"><span className="tc-eyebrow">PERSONAS, NO PERFILES PARA CONSUMIR</span><h1>Descubre el<br /><em>círculo.</em></h1><p>Conoce a quienes forman parte de la comunidad. Cada persona decide qué comparte y qué mantiene privado.</p></div>
+      <div className="tc-discovery__heading"><span className="tc-eyebrow">PERSONAS CON HISTORIAS, GUSTOS Y CURIOSIDADES PROPIAS</span><h1>Descubre el<br /><em>círculo.</em></h1><p>Descubre personas con intereses afines, miradas distintas y ganas de conversar. La conexión empieza con curiosidad; cada quien decide hasta dónde.</p></div>
       <div className="tc-discovery__tabs">
         <button type="button" className={view === 'directory' ? 'is-active' : ''} onClick={() => { setView('directory'); setSearch(''); setNotice(''); }}><Users size={17} /> Directorio <span>{members.length}</span></button>
         <button type="button" className={view === 'blocked' ? 'is-active' : ''} onClick={() => { setView('blocked'); setSearch(''); setNotice(''); }}><Ban size={16} /> Bloqueados <span>{blocked.length}</span></button>
