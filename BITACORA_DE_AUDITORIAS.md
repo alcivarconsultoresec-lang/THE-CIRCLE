@@ -1463,3 +1463,22 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Rama:** `ux/package-01-entry`. No se crea otra rama ni se modifica `main`/producción.
 
 - **Nota de despliegue:** el proyecto utiliza un Ignored Build Step que permite compilar la Preview de esta rama cuando el mensaje de commit incluye `[preview]` (el código del comando devuelve un estado distinto de cero en ese caso).
+
+
+## Registro 015 — Living Splash editorial y material visual proporcionado
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Objetivo:** sustituir las cabeceras rígidas por un recurso visual editorial ligero, continuo y reutilizable en todas las secciones principales.
+- **Componente compartido:** `src/features/community/LivingSplash.tsx`.
+- **Secciones conectadas:** Comunidad, Explorar, Editorial, Conectar, Mensajes y Perfil.
+- **Tratamiento:** máscara inferior para fundir la fotografía con el fondo carbón, velos en gradiente para contraste, encuadres por variante, escala de entrada sutil, hover discreto y soporte `prefers-reduced-motion`. No se utiliza carrusel ni tarjeta flotante.
+- **Fotografías:** se prepararon copias WebP conservando resolución y proporciones de las cuatro imágenes adjuntas por el usuario. Paquete con rutas finales `public/assets/splash/`:
+  - `splash-exploracion.webp` — vertical, 864×1152.
+  - `splash-cine-debate.webp` — 1344×756.
+  - `splash-comunidad.webp` — 1344×756.
+  - `splash-partners.webp` — 1344×756.
+- **Asignación:** Comunidad y Mensajes usan comunidad; Editorial usa cine/debate; Explorar y Conectar usan partners; Perfil usa exploración. La imagen de exploración se reserva para un contexto específico, no para la portada general.
+- **Importante:** los cuatro binarios se procesaron y empaquetaron en `the-circle-splash-assets.zip`, pero deben incorporarse al repositorio en `public/assets/splash/` para que las rutas del componente resuelvan. No se sustituirán por imágenes genéricas del banco. La implementación del componente queda en la rama; la entrega visual no se considera completa hasta confirmar esos cuatro archivos en el árbol del repositorio y en la Preview.
+- **Archivos de código:** `src/features/community/LivingSplash.tsx`, `src/app/CommunityShell.tsx`, `src/features/discovery/DiscoveryPage.tsx`, `src/features/editorial/EditorialPage.tsx`, `src/features/connections/ConnectionPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/profile/ProfilePage.tsx`, `src/styles/identity.css`, `public/sw.js`.
+- **Caché:** service worker incrementado a `the-circle-shell-v5`.
+- **Rama:** `ux/package-01-entry`. Sin cambios en `main` ni en producción.
