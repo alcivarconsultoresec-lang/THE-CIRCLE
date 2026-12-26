@@ -1,4 +1,5 @@
 import { del, list, put } from '@vercel/blob';
+import { deleteMedia, readMedia, storeMedia } from './_media-storage.js';
 import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'circle_session';
@@ -28,6 +29,16 @@ async function readBlob(blob) {
   if (!response.ok) throw new Error('Private storage read failed');
   return decrypt(await response.text());
 }
+async function listAll(prefix) {
+  const blobs = [];
+  let cursor;
+  do {
+    const page = await list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+    blobs.push(...page.blobs);
+    cursor = page.cursor || undefined;
+  } while (cursor);
+  return blobs;
+}
 async function readPath(path) {
   const found = await list({ prefix: path, limit: 1 });
   const blob = found.blobs.find((item) => item.pathname === path);
@@ -49,12 +60,7 @@ async function purgeExpiredStories() {
   const expired = records.filter(item => item && Number.isFinite(item.value.expiresAt) && item.value.expiresAt <= Date.now());
   for (const item of expired) {
     await del(item.blob.url).catch(() => {});
-    if (item.value.mediaId) {
-      const media = await list({ prefix: 'community/media/' + item.value.mediaId, limit: 1 });
-      for (const blob of media.blobs) {
-        if (blob.pathname === 'community/media/' + item.value.mediaId) await del(blob.url).catch(() => {});
-      }
-    }
+    if (item.value.mediaId) await deleteMedia('community/media/' + item.value.mediaId).catch(() => {});
   }
   return expired.length;
 }
@@ -350,48 +356,64 @@ export default async function handler(req, res) {
         readPath('community/credentials/' + member.id + '.json'),
         readPath('community/members/' + member.id + '.json')
       ]);
-      const [postsFound, storiesFound, messagesFound, commentsFound, reactionsFound, reportsFound] = await Promise.all([
-        list({prefix:'community/posts/',limit:1000}),
-        list({prefix:'community/stories/',limit:1000}),
-        list({prefix:'community/messages/',limit:2000}),
-        list({prefix:'community/comments/',limit:3000}),
-        list({prefix:'community/reactions/',limit:3000}),
-        list({prefix:'community/reports/',limit:1000})
+      if (!memberRecord) return json(res, 409, { error: 'No se pudo verificar el estado de la cuenta. No se realizó la eliminación.' });
+
+      const prefixes = [
+        'community/posts/', 'community/stories/', 'community/messages/',
+        'community/comments/', 'community/reactions/', 'community/reports/',
+        'community/connections/', 'community/contact-requests/',
+        'community/password-reset-tokens/', 'community/partner-inquiries/'
+      ];
+      const collections = await Promise.all(prefixes.map(listAll));
+      const [postBlobs, storyBlobs, messageBlobs, commentBlobs, reactionBlobs, reportBlobs,
+        connectionBlobs, contactRequestBlobs, resetTokenBlobs, partnerInquiryBlobs] = collections;
+      const readCollection = blobs => Promise.all(blobs.map(async blob => ({ blob, value: await readBlob(blob) })));
+      const [posts, stories, messages, comments, reactions, reports, connections, contactRequests, resetTokens, partnerInquiries] =
+        await Promise.all([postBlobs, storyBlobs, messageBlobs, commentBlobs, reactionBlobs, reportBlobs,
+          connectionBlobs, contactRequestBlobs, resetTokenBlobs, partnerInquiryBlobs].map(readCollection));
+
+      const ownPostIds = new Set(posts.filter(item => item.value.authorId === member.id).map(item => item.value.id));
+      const ownMediaIds = [
+        ...posts.filter(item => item.value.authorId === member.id && item.value.mediaId).map(item => item.value.mediaId),
+        ...stories.filter(item => item.value.authorId === member.id && item.value.mediaId).map(item => item.value.mediaId)
+      ];
+      const removeUrls = new Set([
+        ...posts.filter(item => item.value.authorId === member.id).map(item => item.blob.url),
+        ...stories.filter(item => item.value.authorId === member.id).map(item => item.blob.url),
+        ...messages.filter(item => item.value.fromId === member.id || item.value.toId === member.id).map(item => item.blob.url),
+        ...comments.filter(item => item.value.authorId === member.id || ownPostIds.has(item.value.postId)).map(item => item.blob.url),
+        ...reactions.filter(item => item.value.memberId === member.id || ownPostIds.has(item.value.postId)).map(item => item.blob.url),
+        ...reports.filter(item => item.value.reporterId === member.id).map(item => item.blob.url),
+        ...connections.filter(item => item.value.memberIds?.includes(member.id) || item.blob.pathname.includes(member.id)).map(item => item.blob.url),
+        ...contactRequests.filter(item => item.value.fromId === member.id || item.value.toId === member.id || item.blob.pathname.includes(member.id)).map(item => item.blob.url),
+        ...resetTokens.filter(item => item.value.memberId === member.id).map(item => item.blob.url),
+        ...partnerInquiries.filter(item => item.value.memberId === member.id).map(item => item.blob.url)
       ]);
-      const posts = await Promise.all(postsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const stories = await Promise.all(storiesFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const messages = await Promise.all(messagesFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const comments = await Promise.all(commentsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const reactions = await Promise.all(reactionsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const reports = await Promise.all(reportsFound.blobs.map(async blob=>({blob,value:await readBlob(blob)})));
-      const ownPostIds = new Set(posts.filter(x=>x.value.authorId===member.id).map(x=>x.value.id));
-      const ownStoryMedia = stories.filter(x=>x.value.authorId===member.id && x.value.mediaId).map(x=>x.value.mediaId);
-      const ownPostMedia = posts.filter(x=>x.value.authorId===member.id && x.value.mediaId).map(x=>x.value.mediaId);
-      const remove = new Set([
-        ...posts.filter(x=>x.value.authorId===member.id).map(x=>x.blob.url),
-        ...stories.filter(x=>x.value.authorId===member.id).map(x=>x.blob.url),
-        ...messages.filter(x=>x.value.fromId===member.id||x.value.toId===member.id).map(x=>x.blob.url),
-        ...comments.filter(x=>x.value.authorId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
-        ...reactions.filter(x=>x.value.memberId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
-        ...reports.filter(x=>x.value.reporterId===member.id).map(x=>x.blob.url),
-        ...ownPostMedia.map(id=>'community/media/'+id),
-        ...ownStoryMedia.map(id=>'community/media/'+id)
+      const mediaPaths = [
+        ...ownMediaIds.map(id => 'community/media/' + id),
+        ...(memberRecord.value.avatarPath ? [memberRecord.value.avatarPath] : [])
+      ];
+      const [recordDeletes, mediaDeletes] = await Promise.all([
+        Promise.allSettled([...removeUrls].map(url => del(url))),
+        Promise.allSettled(mediaPaths.map(path => deleteMedia(path)))
       ]);
-      const mediaBlobs = await list({prefix:'community/media/',limit:3000});
-      for (const blob of mediaBlobs.blobs) if (remove.has(blob.pathname)) remove.add(blob.url);
-      await Promise.all([...remove].map(value=>del(value).catch(()=>{})));
-      if (credential) await del(credential.blob.url).catch(()=>{});
-      if (memberRecord?.value?.avatarPath) {
-        const avatar=await list({prefix:memberRecord.value.avatarPath,limit:1});
-        for(const blob of avatar.blobs) if(blob.pathname===memberRecord.value.avatarPath) await del(blob.url).catch(()=>{});
+      const failed = [...recordDeletes, ...mediaDeletes].filter(result => result.status === 'rejected').length;
+      if (failed) return json(res, 500, { error: 'La eliminación quedó incompleta por un fallo de almacenamiento. La cuenta se conserva para permitir reintentar; vuelve a intentarlo antes de crear otra cuenta.' });
+
+      const emailIndexes = credential?.value?.email
+        ? [await readPath(emailIndexPath(credential.value.email))].filter(Boolean)
+        : await Promise.all((await listAll('community/email/')).map(async blob => ({ blob, value: await readBlob(blob) })))
+          .then(items => items.filter(item => item.value.memberId === member.id));
+      const finalDeletes = await Promise.allSettled([
+        ...(credential ? [del(credential.blob.url)] : []),
+        ...emailIndexes.map(item => del(item.blob.url)),
+        del(memberRecord.blob.url)
+      ]);
+      if (finalDeletes.some(result => result.status === 'rejected')) {
+        return json(res, 500, { error: 'Se eliminaron los datos asociados, pero no se pudo cerrar por completo el registro de la cuenta. Contacta al equipo para completar la operación.' });
       }
-      if (credential?.value?.email) {
-        const index=await readPath(emailIndexPath(credential.value.email));
-        if(index) await del(index.blob.url).catch(()=>{});
-      }
-      if (memberRecord) await del(memberRecord.blob.url).catch(()=>{});
       clearSession(res);
-      return json(res,200,{ok:true,deleted:true});
+      return json(res, 200, { ok: true, deleted: true });
     }
 
     if (action === 'block' && req.method === 'POST') {
@@ -404,6 +426,25 @@ export default async function handler(req, res) {
       member.blockedMemberIds = [...blocked];
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
+      const connectionPath = 'community/connections/' + [member.id, targetId].sort().join('--') + '.json';
+      const connection = await readPath(connectionPath);
+      if (connection) {
+        connection.value.status = 'revoked';
+        connection.value.revokedAt = new Date().toISOString();
+        connection.value.revokedBy = member.id;
+        await write(connectionPath, connection.value);
+      }
+      for (const requestPath of [
+        'community/contact-requests/' + member.id + '--' + targetId + '.json',
+        'community/contact-requests/' + targetId + '--' + member.id + '.json'
+      ]) {
+        const pending = await readPath(requestPath);
+        if (pending && pending.value.status === 'pending') {
+          pending.value.status = 'cancelled';
+          pending.value.respondedAt = new Date().toISOString();
+          await write(requestPath, pending.value);
+        }
+      }
       return json(res, 200, { ok: true, blockedMemberIds: member.blockedMemberIds });
     }
 
@@ -493,16 +534,11 @@ export default async function handler(req, res) {
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const path = 'community/avatars/' + member.id + '.' + ext;
       const previousPath = member.avatarPath;
-      await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
+      await storeMedia(path, bytes, mime, true);
       member.avatarPath = path;
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
-      if (previousPath && previousPath !== path) {
-        const previous = await list({ prefix: previousPath, limit: 1 });
-        for (const blob of previous.blobs) {
-          if (blob.pathname === previousPath) await del(blob.url).catch(() => {});
-        }
-      }
+      if (previousPath && previousPath !== path) await deleteMedia(previousPath).catch(() => {});
       return json(res, 200, { ok: true });
     }
 
@@ -534,14 +570,11 @@ export default async function handler(req, res) {
       const target = targetId === member.id ? member : (await readPath('community/members/' + targetId + '.json'))?.value;
       if (!target || target.status !== 'active' || !target.avatarPath) return res.status(404).end();
       if (targetId !== member.id && ((Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(targetId)) || (Array.isArray(target.blockedMemberIds) && target.blockedMemberIds.includes(member.id)))) return res.status(404).end();
-      const found = await list({ prefix: target.avatarPath, limit: 1 });
-      const blob = found.blobs.find(x => x.pathname === target.avatarPath);
-      if (!blob) return res.status(404).end();
-      const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
-      if (!response.ok) return res.status(404).end();
-      res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
+      const media = await readMedia(target.avatarPath);
+      if (!media) return res.status(404).end();
+      res.setHeader('Content-Type', media.contentType || 'image/jpeg');
       res.setHeader('Cache-Control', 'private, no-store');
-      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
+      return res.status(200).send(media.bytes);
     }
 
     if (action === 'feed' && req.method === 'GET') {
@@ -626,7 +659,7 @@ export default async function handler(req, res) {
         const bytes = Buffer.from(encoded,'base64');
         if (!bytes.length || bytes.length > 1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
         mediaId = randomUUID();
-        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+        await storeMedia('community/media/' + mediaId, bytes, mime, false);
       }
       if (!body && !mediaId) return json(res,400,{error:'Añade un texto o una imagen a tu historia.'});
       const story = {id:randomUUID(),authorId:member.id,authorAlias:member.alias,body,mediaId,createdAt:new Date().toISOString(),expiresAt:Date.now()+86400000,status:'active'};
@@ -634,8 +667,7 @@ export default async function handler(req, res) {
         await write('community/stories/'+story.id+'.json',story);
       } catch (error) {
         if (mediaId) {
-          const orphan = await list({prefix:'community/media/'+mediaId,limit:1});
-          for (const blob of orphan.blobs) if (blob.pathname==='community/media/'+mediaId) await del(blob.url).catch(() => {});
+          await deleteMedia('community/media/' + mediaId).catch(() => {});
         }
         throw error;
       }
@@ -664,14 +696,76 @@ export default async function handler(req, res) {
         }
       }
       if (!allowed) return res.status(404).end();
-      const found = await list({prefix:'community/media/'+mediaId,limit:1});
-      const blob = found.blobs.find(x=>x.pathname==='community/media/'+mediaId);
-      if (!blob) return res.status(404).end();
-      const response=await fetch(blob.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});
-      if (!response.ok) return res.status(404).end();
-      res.setHeader('Content-Type',response.headers.get('content-type')||'image/jpeg');
-      res.setHeader('Cache-Control','private, no-store');
-      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
+      const media = await readMedia('community/media/' + mediaId);
+      if (!media) return res.status(404).end();
+      res.setHeader('Content-Type', media.contentType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.status(200).send(media.bytes);
+    }
+
+    if (action === 'contact-requests' && req.method === 'GET') {
+      const found = await list({ prefix: 'community/contact-requests/', limit: 1000 });
+      const records = (await Promise.all(found.blobs.map(readBlob))).filter(item =>
+        item.status === 'pending' && (item.fromId === member.id || item.toId === member.id)
+      );
+      const otherIds = [...new Set(records.map(item => item.fromId === member.id ? item.toId : item.fromId))];
+      const others = await Promise.all(otherIds.map(id => readPath('community/members/' + id + '.json')));
+      const byId = new Map(others.filter(Boolean).map(item => [item.value.id, item.value]));
+      const visible = records.filter(item => {
+        const other = byId.get(item.fromId === member.id ? item.toId : item.fromId);
+        return other && other.status === 'active' &&
+          !(Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(other.id)) &&
+          !(Array.isArray(other.blockedMemberIds) && other.blockedMemberIds.includes(member.id));
+      }).map(item => {
+        const other = byId.get(item.fromId === member.id ? item.toId : item.fromId);
+        return { id: item.id, memberId: other.id, alias: other.alias, city: other.city || '', createdAt: item.createdAt, direction: item.toId === member.id ? 'incoming' : 'outgoing' };
+      });
+      const connectionsFound = await list({ prefix: 'community/connections/', limit: 1000 });
+      const connectionRecords = await Promise.all(connectionsFound.blobs.map(readBlob));
+      const connectedIds = [...new Set(connectionRecords.filter(item => item.status === 'accepted' && Array.isArray(item.memberIds) && item.memberIds.includes(member.id)).map(item => item.memberIds.find(id => id !== member.id)).filter(Boolean))];
+      return json(res, 200, { incoming: visible.filter(item => item.direction === 'incoming'), outgoing: visible.filter(item => item.direction === 'outgoing'), connectedIds });
+    }
+
+    if (action === 'request-contact' && req.method === 'POST') {
+      const toId = cleanText(req.body?.toId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(toId) || toId === member.id) return json(res, 400, { error: 'Miembro no válido.' });
+      const target = await readPath('community/members/' + toId + '.json');
+      if (!target || target.value.status !== 'active') return json(res, 404, { error: 'Esta persona no está disponible.' });
+      const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      if (blocked.has(toId) || (Array.isArray(target.value.blockedMemberIds) && target.value.blockedMemberIds.includes(member.id))) return json(res, 403, { error: 'No puedes solicitar contacto con esta persona.' });
+      const connectionPath = 'community/connections/' + [member.id, toId].sort().join('--') + '.json';
+      const connection = await readPath(connectionPath);
+      if (connection?.value.status === 'accepted') return json(res, 409, { error: 'Ya tienen una conexión aceptada. Puedes escribir desde Mensajes.' });
+      const reverseRequest = await readPath('community/contact-requests/' + toId + '--' + member.id + '.json');
+      if (reverseRequest?.value.status === 'pending') return json(res, 409, { error: 'Esta persona ya te envió una solicitud. Puedes aceptarla desde Solicitudes recibidas.' });
+      const requestPath = 'community/contact-requests/' + member.id + '--' + toId + '.json';
+      const existing = await readPath(requestPath);
+      if (existing?.value.status === 'pending') return json(res, 409, { error: 'Tu solicitud ya está pendiente.' });
+      const request = { id: member.id + '--' + toId, fromId: member.id, toId, status: 'pending', createdAt: new Date().toISOString() };
+      if (existing) await write(requestPath, request);
+      else await writeOnce(requestPath, request);
+      return json(res, 201, { ok: true, status: 'pending' });
+    }
+
+    if (action === 'respond-contact-request' && req.method === 'POST') {
+      const fromId = cleanText(req.body?.fromId, 64);
+      const decision = cleanText(req.body?.decision, 16);
+      if (!/^[0-9a-f-]{36}$/i.test(fromId) || !['accept', 'decline'].includes(decision)) return json(res, 400, { error: 'Solicitud o decisión no válida.' });
+      const requestPath = 'community/contact-requests/' + fromId + '--' + member.id + '.json';
+      const requestRecord = await readPath(requestPath);
+      if (!requestRecord || requestRecord.value.status !== 'pending' || requestRecord.value.toId !== member.id) return json(res, 404, { error: 'La solicitud ya no está disponible.' });
+      const sender = await readPath('community/members/' + fromId + '.json');
+      if (!sender || sender.value.status !== 'active' ||
+          (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(fromId)) ||
+          (Array.isArray(sender.value.blockedMemberIds) && sender.value.blockedMemberIds.includes(member.id))) return json(res, 403, { error: 'Esta solicitud ya no puede aceptarse.' });
+      if (decision === 'accept') {
+        const connectionPath = 'community/connections/' + [member.id, fromId].sort().join('--') + '.json';
+        await write(connectionPath, { memberIds: [member.id, fromId].sort(), status: 'accepted', acceptedAt: new Date().toISOString() });
+      }
+      requestRecord.value.status = decision === 'accept' ? 'accepted' : 'declined';
+      requestRecord.value.respondedAt = new Date().toISOString();
+      await write(requestRecord.blob.pathname, requestRecord.value);
+      return json(res, 200, { ok: true, status: requestRecord.value.status });
     }
 
     if (action === 'inbox' && req.method === 'GET') {
@@ -679,6 +773,10 @@ export default async function handler(req, res) {
       const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => !m.hidden && (m.fromId === member.id || m.toId === member.id));
       const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
+      const connectedIds = new Set((await Promise.all(counterpartIds.map(async id => {
+        const connection = await readPath('community/connections/' + [member.id, id].sort().join('--') + '.json');
+        return connection?.value.status === 'accepted' ? id : null;
+      }))).filter(Boolean));
       const memberRecords = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
       const activeMembers = await Promise.all(memberRecords.blobs.map(readBlob));
       const memberById = new Map(activeMembers.map(item => [item.id, item]));
@@ -689,7 +787,7 @@ export default async function handler(req, res) {
       const threads = new Map();
       for (const message of all) {
         const otherId = message.fromId === member.id ? message.toId : message.fromId;
-        if (blocked.has(otherId) || unavailable.has(otherId)) continue;
+        if (blocked.has(otherId) || unavailable.has(otherId) || !connectedIds.has(otherId)) continue;
         const current = threads.get(otherId) || { memberId: otherId, alias: message.fromId === member.id ? message.toAlias : message.fromAlias, messages: [] };
         current.messages.push({ id: message.id, fromId: message.fromId, toId: message.toId, body: message.body, createdAt: message.createdAt });
         threads.set(otherId, current);
@@ -705,6 +803,8 @@ export default async function handler(req, res) {
       const target=await readPath('community/members/'+toId+'.json');
       if (!target||target.value.status!=='active') return json(res,404,{error:'Esta persona no está disponible.'});
       const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
+      const connection=await readPath('community/connections/'+[member.id,toId].sort().join('--')+'.json');
+      if(!connection||connection.value.status!=='accepted') return json(res,403,{error:'Antes de enviar mensajes, la otra persona debe aceptar tu solicitud de contacto.'});
       if(blocked.has(toId)||(Array.isArray(target.value.blockedMemberIds)&&target.value.blockedMemberIds.includes(member.id))) return json(res,403,{error:'No puedes enviar mensajes a esta persona.'});
       const msg={id:randomUUID(),fromId:member.id,toId,fromAlias:member.alias,toAlias:target.value.alias,body,createdAt:new Date().toISOString()};
       await write('community/messages/'+msg.id+'.json',msg);
@@ -725,15 +825,14 @@ export default async function handler(req, res) {
         const bytes = Buffer.from(encoded, 'base64');
         if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
         mediaId = randomUUID();
-        await put('community/media/' + mediaId, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: mime });
+        await storeMedia('community/media/' + mediaId, bytes, mime, false);
       }
       const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
       try {
         await write('community/posts/' + post.id + '.json', post);
       } catch (error) {
         if (mediaId) {
-          const orphan = await list({ prefix: 'community/media/' + mediaId, limit: 1 });
-          for (const blob of orphan.blobs) if (blob.pathname === 'community/media/' + mediaId) await del(blob.url).catch(() => {});
+          await deleteMedia('community/media/' + mediaId).catch(() => {});
         }
         throw error;
       }
