@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LivingSplash } from '../community/LivingSplash';
 import { ArrowRight, BookOpen, Compass, Flame, Heart, Leaf, MessageCircle, ShieldCheck, Sparkles, Users, Eye, type LucideIcon } from 'lucide-react';
 import type { Post } from '../../app/types';
 
@@ -45,10 +46,8 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
 
   return (
     <section className="tc-connections">
+      <LivingSplash variant="partners" eyebrow="THE CIRCLE · TEMAS QUE NOS MUEVEN" title="Descubre tu" highlight="próxima conversación." description="Deseo, cultura, experiencias y preguntas que merecen una buena conversación. Explora los temas y entra donde algo despierte tu curiosidad." />
       <header className="tc-connections__header">
-        <span className="tc-eyebrow">THE CIRCLE · TEMAS QUE NOS MUEVEN</span>
-        <h1>Descubre tu<br /><em>próxima conversación.</em></h1>
-        <p>Deseo, cultura, experiencias y preguntas que merecen una buena conversación. Explora los temas y entra donde algo despierte tu curiosidad.</p>
         <label className="tc-connections__search"><Compass size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar un tema…" aria-label="Buscar temas" /></label>
       </header>
 
