@@ -1502,3 +1502,148 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - Incidencia: el encabezado de Explorar no mostraba imagen porque la variante `discovery` no tenía archivo asignado.
 - Corrección: asignada exclusivamente `/assets/splash/splash-exploracion.webp` a `discovery`; Perfil queda sin fotografía para evitar duplicados.
 - Rama: `ux/package-01-entry`. No se modifica `main` ni producción.
+
+
+## Registro 017 — Auditoría integral de la base de producción y continuidad de la rama
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Rama auditada:** `ux/package-01-entry`.
+- **Commit de código examinado:** `b227c0de7ac91998caa22f1ec33bffb9d253622a5`.
+- **Commit de integración en producción:** `c8c5026f968e71fba9a867641decf36677c47ed5`.
+- **Estado de rama:** se adelantó `ux/package-01-entry` por fast-forward hasta el commit de integración `c8c5026`. No se creó una rama nueva ni se modificó el código de la aplicación durante esta auditoría.
+- **Alcance:** inventario del repositorio, lectura estática de los módulos principales y API, revisión de identidad visual y recursos, comparación Git, verificación de CI, estado de Vercel y comprobaciones HTTP de producción.
+- **Tipo:** auditoría integral estática + comprobaciones de despliegue. No equivale a una prueba E2E de navegador.
+
+### 1. Resultado ejecutivo
+
+La base aprobada tiene una identidad visual reconocible, un propósito mejor expresado y una arquitectura frontend más ordenada que las versiones anteriores. El contraste entre lenguaje delicado y fotografía editorial provocadora es una decisión de dirección de arte acertada para THE CIRCLE: comunica sensualidad y curiosidad sin convertir la interfaz en una estética de discoteca o un club VIP.
+
+La implementación merece conservarse como línea base. La auditoría, sin embargo, separa la calidad de la experiencia visual de la preparación operativa para recibir público: hay funcionalidades de convivencia, moderación, contacto y gestión de cuenta que todavía requieren cierre.
+
+**Veredicto:** base visual y de producto suficientemente sólida para continuar construyendo sobre ella. No se certifica todavía una apertura pública irrestricta ni la capacidad de atender 500 miembros con uso intensivo.
+
+### 2. Repositorio y control de versiones
+
+El árbol de la rama contenía **87 archivos rastreados** en el momento del inventario:
+- 24 archivos bajo `src/`.
+- 1 función de API bajo `api/`.
+- 48 recursos bajo `public/`.
+- 14 archivos restantes de configuración, documentación y gestión de dependencias.
+
+La comparación anterior al fast-forward indicaba que la rama de trabajo estaba cero commits por delante y un commit por detrás de `main`; el único desfase era el commit de merge que acababa de promover la versión aprobada. Se adelantó la rama de trabajo de forma no destructiva al mismo commit de producción. Esto deja una base común para continuar sin bifurcar innecesariamente el historial.
+
+### 3. Compilación y despliegue real
+
+**GitHub Actions**
+- Workflow: `THE CIRCLE · Build`.
+- Run: [51993205648](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/actions/runs/51993205648).
+- Resultado: **success**.
+- Commit probado: `b227c0d`.
+- Pasos observados como satisfactorios: instalación limpia de dependencias, reconciliación del lockfile, compilación TypeScript y build de producción Vite.
+
+El repositorio dispone de script `lint`, pero esta auditoría no ejecutó ni certificó lint. El script `package.json` tampoco define una suite de pruebas automatizadas de producto.
+
+**Vercel Production**
+- Proyecto: `the-circle-community`.
+- Deployment: `dpl_Dy6WYgDN4XYZbXLZGCu61Q1cTxGP`.
+- Commit: `c8c5026`, rama `main`.
+- Estado observado: **READY**.
+- Dominio principal: https://the-circle-community.vercel.app/
+- Comprobación HTTP del documento principal: **200 OK**.
+- Los cuatro recursos WebP de cabecera devolvieron **200 OK** en el dominio de producción.
+
+El estado READY y las respuestas HTTP confirman despliegue y disponibilidad de recursos; no prueban por sí solos los recorridos interactivos ni la persistencia de una cuenta real.
+
+### 4. Identidad visual, fotografía y coherencia entre secciones
+
+**Componente compartido:** `src/features/community/LivingSplash.tsx`. Se utiliza en Comunidad, Explorar, Editorial, Conectar, Mensajes y Perfil. La implementación comparte estructura y tratamiento, pero permite variantes por contexto.
+
+**Recursos propios confirmados en el repositorio y en producción:**
+- `splash-comunidad.webp` — Comunidad.
+- `splash-cine-debate.webp` — Editorial.
+- `splash-partners.webp` — Conectar / temas.
+- `splash-exploracion.webp` — Explorar.
+- Mensajes y Perfil no reutilizan esas imágenes en el encabezado.
+
+Los cuatro archivos existen en `public/assets/splash/` y las cuatro rutas responden HTTP 200 en producción. Esto resuelve las antiguas anotaciones de los registros 015 que señalaban que los binarios todavía no estaban incorporados. La numeración 015 aparece duplicada en el historial; esta entrada y la 016 son la referencia posterior para el estado de los recursos.
+
+**Impresión de dirección de arte:** el contraste entre tipografía suave, mensajes breves y fotografía más intensa aporta tensión visual y personalidad. La imagen debe seguir teniendo una función narrativa: Comunidad representa pertenencia; Editorial, conversación/cultura; Conectar, encuentro; Explorar, curiosidad. Conviene mantener universos visuales diferenciados y evitar volver a repetir la misma imagen por comodidad.
+
+**Hallazgo menor:** `index.html` mantiene `theme-color="#F7F2E7"`, un valor claro heredado que contradice la identidad oscura actual. No invalida el renderizado, pero puede producir una barra de navegador/PWA incoherente en dispositivos compatibles. Corregirlo en el próximo paquete visual.
+
+**Deuda de estilos:** `src/styles/identity.css` ha crecido como una capa de overrides acumulados sobre estilos heredados que todavía contienen superficies marfil. Las reglas tardías corrigen buena parte de esas superficies, pero el enfoque aumenta la probabilidad de regresiones y hace más difícil razonar sobre precedencia. Conviene consolidar selectores por componente cuando se trabaje cada sección; no hace falta reescribir todo ahora.
+
+### 5. Evaluación funcional por dominio
+
+| Dominio | Evidencia en código | Evaluación de auditoría |
+|---|---|---|
+| Acceso y registro | Registro, login, confirmación +18, recuperación y cambio de contraseña | Flujo implementado; recuperación depende de Resend y variables de entorno, sin prueba E2E de correo |
+| Comunidad / feed | Publicaciones, texto e imagen, comentarios, reacciones y estados de carga/error | Integración con API presente; feed limitado a los últimos 100 registros consultados, sin paginación |
+| Historias | Publicación de texto/imagen, visor, caducidad a 24 h, máximo 3 activas por miembro | Reglas y rutas presentes; sin prueba real de extremo a extremo |
+| Perfil | Alias, ciudad, biografía, intereses, preferencias, visibilidad y avatar | Buena separación de campos privados/visibles; el perfil reconstruido no presenta acción para eliminar cuenta |
+| Explorar | Directorio, búsqueda, perfil público, bloqueo/desbloqueo y denuncia | Base funcional en código; no se probó interacción en navegador |
+| Mensajes | Bandeja, selección de miembros, conversación y denuncia | Envío implementado; falta control previo de solicitudes/consentimiento para iniciar contacto |
+| Editorial | Categorías, búsqueda, artículos y lectura | Experiencia editorial independiente del feed; el contenido está codificado localmente, no administrado desde CMS |
+| Conectar | Catálogo de 11 temas, búsqueda y acceso a conversaciones filtradas | Es un directorio temático, no una sección de alianzas/partners |
+| Partners | Endpoint `partner-inquiry` y almacenamiento de solicitudes | No se encontró un formulario equivalente conectado en la interfaz reconstruida |
+| Moderación | API de denuncias, consulta administrativa y acción de ocultar/suspender | Contratos backend presentes; no se encontró un flujo de panel de moderación integrado en la experiencia nueva |
+
+### 6. Hallazgos prioritarios
+
+| ID | Hallazgo | Severidad | Evidencia / impacto |
+|---|---|---|---|
+| A-01 | Mensajería sin solicitud de contacto ni aceptación previa | **Alta** | La API permite enviar a cualquier miembro activo si no existe bloqueo. No hay bandeja de solicitudes, permiso de contacto ni controles de frecuencia visibles. Es un riesgo directo de mensajes no solicitados y afecta especialmente la experiencia de seguridad de mujeres. |
+| A-02 | Ausencia de limitación de intentos en autenticación y acciones sensibles | **Alta** | En el handler examinado no se identificó rate limiting para login, registro, recuperación ni envío de mensajes. Aumenta exposición a fuerza bruta, spam y abuso automatizado. |
+| A-03 | Límite de 500 miembros no atómico | **Alta** | El registro consulta el total y luego crea la cuenta; esa comprobación no es una reserva transaccional de capacidad. Registros simultáneos pueden superar el máximo declarado. |
+| A-04 | Eliminación de cuenta no expuesta ni garantizada | **Alta** | Existe endpoint `delete-account`, pero no se encontró un control para ejecutarlo desde el perfil reconstruido. El borrado recorre colecciones con límites fijos, silencia errores y no incluye solicitudes de partners ni tokens de recuperación. No debe prometerse eliminación integral hasta reconstruir y verificar el proceso. |
+| A-05 | Moderación sin consola operativa completa | **Alta** | Existen endpoints para listar denuncias y moderar contenido, pero no se encontró una interfaz completa de cola, resolución, historial y seguimiento en el nuevo frontend. |
+| A-06 | Navegación por sección no sincronizada con URL | **Media** | El contenedor usa estado local para cambiar de sección; no hay router ni sincronización de rutas para cada destino. Recargar o compartir un enlace profundo no conserva la sección concreta. |
+| A-07 | Formulario de partners ausente en la interfaz | **Media** | El backend conserva el contrato `partner-inquiry`, pero la sección Conectar actual presenta temas y no ofrece ese formulario. |
+| A-08 | Capacidad y almacenamiento no certificados para 500 miembros | **Alta** | Vercel Blob almacena registros JSON cifrados y medios privados. La API realiza listados amplios y consultas repetidas; feed e inbox tienen límites fijos, no hay paginación completa ni cuota global/por miembro de medios publicados. El límite de 1,5 MB por imagen no equivale a una política de almacenamiento sostenible. |
+| A-09 | Verificación de edad y correo limitada | **Media** | El registro solicita declaración de mayoría de edad; no se encontró verificación efectiva de edad ni verificación de correo. La declaración +18 no debe describirse como identidad/edad verificada. |
+| A-10 | Metadato de color del navegador desactualizado | **Baja** | `index.html` mantiene `theme-color` marfil mientras el producto usa fondos carbón/borgoña. |
+
+### 7. Fortalezas técnicas que conviene preservar
+
+- Contraseñas derivadas con scrypt y sal individual.
+- Sesiones firmadas con HMAC, cookie HttpOnly, Secure y SameSite=Lax.
+- Registros JSON cifrados con AES-256-GCM y objetos privados en Vercel Blob.
+- Las rutas de lectura de avatar y medios requieren sesión y comprueban relaciones de acceso/bloqueo.
+- Los perfiles permiten controlar por separado la visibilidad de intereses personales y límites.
+- Las acciones de bloqueo se aplican en consultas de directorio, feed, historias y mensajes.
+- El procesamiento de imágenes reduce dimensiones y peso en cliente; la API vuelve a validar MIME y tamaño.
+- La interfaz contempla estados de carga, error, vacío y confirmación en varias áreas.
+- El sistema visual respeta `prefers-reduced-motion` en las transiciones y animaciones revisadas.
+
+Estas fortalezas son hallazgos de código, no sustituyen pruebas de seguridad ni verificación de configuración real de secretos.
+
+### 8. Limitaciones y pruebas no realizadas
+
+No se ejecutaron en esta auditoría:
+- Registro y login con una cuenta nueva de extremo a extremo.
+- Recuperación de contraseña mediante correo real.
+- Publicación, carga y lectura de medios con una cuenta real.
+- Recorridos de bloqueo, denuncia, moderación y eliminación de cuenta.
+- Pruebas de mensajes entre dos miembros.
+- Pruebas visuales de navegador en escritorio, tablet y móvil para cada sección.
+- Auditoría WCAG con lector de pantalla, teclado y medición de contraste renderizado.
+- Pruebas de carga, concurrencia, consumo de Blob o penetración.
+
+Por ello, no se declara certificación funcional, de seguridad, accesibilidad ni escalabilidad. Sí se certifican el build de CI observado, el estado READY de producción y las respuestas HTTP 200 indicadas.
+
+### 9. Impresión general y decisión de continuidad
+
+La versión actual tiene algo que las anteriores no habían conseguido consolidar: una voz visual y editorial propia. La suavidad de la interfaz evita que el contenido provocador resulte tosco; la fotografía evita que el proyecto se vuelva una aplicación fría o meramente informativa. La experiencia empieza a sentirse como una comunidad adulta con un punto de vista, no como una plantilla social genérica.
+
+Recomiendo preservar esta dirección. No conviene perseguir más efectos por sí mismos ni sustituir estas imágenes por recursos genéricos. El siguiente enriquecimiento visual debe ampliar la intensidad y variedad de los contextos, sin perder elegancia, legibilidad ni coherencia.
+
+La principal reserva ya no es estética: es de convivencia y operación. Antes de invitar a un grupo amplio, la mensajería necesita control de contacto y la moderación debe poder operar de verdad. También debe completarse la eliminación de cuenta y establecer límites de uso/almacenamiento verificables.
+
+**Estado de la base:** integrada en producción y con build correcto; apta para continuar desarrollo controlado. No se declara lista para apertura pública irrestricta.
+
+### 10. Cambios realizados por esta auditoría
+
+- Se adelantó por fast-forward `ux/package-01-entry` al commit de producción `c8c5026`, sin crear ramas.
+- Se actualizó únicamente este documento de bitácora.
+- No se modificó código de aplicación, API, recursos, datos persistentes ni variables de entorno.
+- No se borraron cuentas, publicaciones, mensajes, historias ni archivos.
