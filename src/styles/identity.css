@@ -485,3 +485,25 @@ body{background:#171416!important;color:#F3E8E8}
  .tc-living-splash:hover .tc-living-splash__image{transform:none}
  .tc-living-splash__action button,.tc-living-splash__action a{transition:none}
 }
+
+
+/* CONTACT CONSENT · private messaging requires mutual acceptance */
+.tc-inbox__header>div{display:flex;align-items:center;gap:8px}
+.tc-inbox__header>div>button:first-child{padding:7px 9px;border:1px solid rgba(233,200,142,.35);background:transparent;color:#E8D8DA;font-size:.72rem}
+.tc-contact-requests{margin:0 12px 12px;padding:13px;border:1px solid rgba(233,200,142,.28);background:rgba(65,13,25,.24)}
+.tc-contact-requests h3{margin:0 0 10px;color:#E9C88E;font:600 .68rem var(--font-label);letter-spacing:.12em;text-transform:uppercase}
+.tc-contact-request-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.tc-contact-request-row>span{display:grid;gap:3px;min-width:0}
+.tc-contact-request-row strong{color:#F7EFF0;font-size:.82rem}
+.tc-contact-request-row small{color:#BFAEB4;font-size:.7rem}
+.tc-contact-request-row>div{display:flex;gap:5px;flex-shrink:0}
+.tc-contact-request-row button{padding:6px 8px;border:1px solid rgba(233,200,142,.55);background:transparent;color:#F7EFF0;font-size:.68rem}
+.tc-contact-request-row button:first-child{background:#8F1028;border-color:#8F1028}
+.tc-contact-pending{margin:0 12px 12px;padding:9px 12px;background:rgba(255,255,255,.035);color:#D8C9CD;font-size:.72rem;line-height:1.5}
+.tc-contact-request{display:grid;gap:12px;padding:16px 18px;border-top:1px solid rgba(233,200,142,.18);background:rgba(65,13,25,.18)}
+.tc-contact-request p{margin:0;color:#D8C9CD;font-size:.82rem;line-height:1.55}
+@media(max-width:680px){
+ .tc-contact-request-row{align-items:flex-start;flex-direction:column}
+ .tc-contact-request-row>div{width:100%}
+ .tc-contact-request-row button{flex:1}
+}
