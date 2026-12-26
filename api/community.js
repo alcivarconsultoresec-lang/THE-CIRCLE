@@ -404,6 +404,25 @@ export default async function handler(req, res) {
       member.blockedMemberIds = [...blocked];
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
+      const connectionPath = 'community/connections/' + [member.id, targetId].sort().join('--') + '.json';
+      const connection = await readPath(connectionPath);
+      if (connection) {
+        connection.value.status = 'revoked';
+        connection.value.revokedAt = new Date().toISOString();
+        connection.value.revokedBy = member.id;
+        await write(connectionPath, connection.value);
+      }
+      for (const requestPath of [
+        'community/contact-requests/' + member.id + '--' + targetId + '.json',
+        'community/contact-requests/' + targetId + '--' + member.id + '.json'
+      ]) {
+        const pending = await readPath(requestPath);
+        if (pending && pending.value.status === 'pending') {
+          pending.value.status = 'cancelled';
+          pending.value.respondedAt = new Date().toISOString();
+          await write(requestPath, pending.value);
+        }
+      }
       return json(res, 200, { ok: true, blockedMemberIds: member.blockedMemberIds });
     }
 
@@ -707,6 +726,8 @@ export default async function handler(req, res) {
       const connectionPath = 'community/connections/' + [member.id, toId].sort().join('--') + '.json';
       const connection = await readPath(connectionPath);
       if (connection?.value.status === 'accepted') return json(res, 409, { error: 'Ya tienen una conexión aceptada. Puedes escribir desde Mensajes.' });
+      const reverseRequest = await readPath('community/contact-requests/' + toId + '--' + member.id + '.json');
+      if (reverseRequest?.value.status === 'pending') return json(res, 409, { error: 'Esta persona ya te envió una solicitud. Puedes aceptarla desde Solicitudes recibidas.' });
       const requestPath = 'community/contact-requests/' + member.id + '--' + toId + '.json';
       const existing = await readPath(requestPath);
       if (existing?.value.status === 'pending') return json(res, 409, { error: 'Tu solicitud ya está pendiente.' });
