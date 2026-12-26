@@ -1348,3 +1348,5 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Cierre de paquete:** se solicita Preview deliberado mediante el commit de cierre marcado `[preview]`.
 
 - **Extensión del paquete:** el tono se aplicó también a discovery, mensajes privados, historias y exploración temática: `src/features/discovery/DiscoveryPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/stories/StoriesBar.tsx` y `src/features/connections/ConnectionPage.tsx`.
+
+- **Preview de cierre ampliado:** se genera una nueva Preview con el conjunto transversal completo; commit de cierre marcado `[preview]`.
