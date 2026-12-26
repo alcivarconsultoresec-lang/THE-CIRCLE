@@ -46,9 +46,9 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
   return (
     <section className="tc-connections">
       <header className="tc-connections__header">
-        <span className="tc-eyebrow">THE CIRCLE · CONVERSACIONES</span>
-        <h1>Encuentra tu<br /><em>punto de conexión.</em></h1>
-        <p>Explora temas, descubre conversaciones y participa a tu ritmo. Son espacios temáticos dentro de la comunidad, no grupos privados ni salas de chat independientes.</p>
+        <span className="tc-eyebrow">THE CIRCLE · TEMAS QUE NOS MUEVEN</span>
+        <h1>Descubre tu<br /><em>próxima conversación.</em></h1>
+        <p>Deseo, cultura, experiencias y preguntas que merecen una buena conversación. Explora los temas y entra donde algo despierte tu curiosidad.</p>
         <label className="tc-connections__search"><Compass size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar un tema…" aria-label="Buscar temas" /></label>
       </header>
 
