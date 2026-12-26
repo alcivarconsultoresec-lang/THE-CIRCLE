@@ -92,10 +92,10 @@ export function AccessScreen({ onAuthenticated }: Props) {
             <span>¿Qué nombre quieres llevar aquí?</span>
             <span className="tc-field__control"><UserRound size={18} /><input value={alias} onChange={event => setAlias(event.target.value)} autoComplete="nickname" minLength={2} maxLength={40} placeholder="Tu nombre en el Círculo" required /></span>
           </label>}
-          <label className="tc-field">
+          {mode !== 'reset' && <label className="tc-field">
             <span>Correo electrónico</span>
             <span className="tc-field__control"><Mail size={18} /><input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" placeholder="tu@correo.com" required /></span>
-          </label>
+          </label>}
           {mode !== 'forgot' && <label className="tc-field">
             <span>{mode === 'reset' ? 'Nueva contraseña' : 'Contraseña'}</span>
             <span className="tc-field__control"><LockKeyhole size={18} /><input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 10} maxLength={128} placeholder={mode === 'login' ? 'Tu contraseña' : 'Mínimo 10 caracteres'} required /><button className="tc-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
