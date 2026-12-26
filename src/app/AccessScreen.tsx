@@ -41,12 +41,12 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <img src="/assets/editorial/hero-santiago.webp" alt="" />
         <div className="tc-access__visual-shade" />
         <div className="tc-access__visual-copy">
-          <span>UNA COMUNIDAD PARA SENTIRSE LIBRE</span>
-          <p>El deseo nos acerca.<br /><em>El respeto nos conecta.</em></p>
+          <span>UN LUGAR PARA EXPLORAR SIN DISIMULAR</span>
+          <p>La curiosidad abre la puerta.<br /><em>El deseo marca el pulso.</em></p>
           <ul className="tc-access__values">
-            <li><strong>Libertad</strong><span>Explora y conversa a tu ritmo.</span></li>
-            <li><strong>Conexión</strong><span>Conoce personas desde intereses compartidos.</span></li>
-            <li><strong>Privacidad</strong><span>Tu intimidad y tus límites importan.</span></li>
+            <li><strong>Deseo</strong><span>Dale espacio a lo que te despierta curiosidad.</span></li>
+            <li><strong>Complicidad</strong><span>Encuentra conversaciones que no aparecen en cualquier parte.</span></li>
+            <li><strong>Libertad</strong><span>Tú decides qué compartir, con quién y hasta dónde.</span></li>
           </ul>
         </div>
       </div>
@@ -56,10 +56,10 @@ export function AccessScreen({ onAuthenticated }: Props) {
         </a>
         <div className="tc-access__intro">
           <span className="tc-eyebrow">SANTIAGO · COMUNIDAD +18</span>
-          <h1>{mode === 'register' ? 'Tu espacio. Tu ritmo.' : 'Qué bueno verte.'}</h1>
+          <h1>{mode === 'register' ? 'Aquí puedes ser más tú.' : 'Qué bueno verte.'}</h1>
           <p>{mode === 'register'
-            ? 'Una comunidad para personas adultas donde hablar de deseo, placer, curiosidad y vínculos sin vergüenza, con libertad, respeto y consentimiento.'
-            : 'Entra a tu comunidad y continúa la conversación.'}</p>
+            ? 'Un punto de encuentro para personas adultas con ganas de hablar de deseo, placer, fantasías, curiosidad y formas distintas de conectar. Sin tener que fingir ni encajar en moldes.'
+            : 'Vuelve a las conversaciones, personas e ideas que te interesan.'}</p>
         </div>
         <div className="tc-auth-switch" role="tablist" aria-label="Acceso">
           <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'is-active' : ''} onClick={() => { setMode('register'); setError(''); }}>Crear cuenta</button>
@@ -68,8 +68,8 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <form className="tc-auth-form" onSubmit={submit}>
           {mode === 'register' && (
             <label className="tc-field">
-              <span>¿Cómo te llamamos?</span>
-              <span className="tc-field__control"><UserRound size={18} /><input value={alias} onChange={event => setAlias(event.target.value)} autoComplete="nickname" minLength={2} maxLength={40} placeholder="Tu alias" required /></span>
+              <span>¿Qué nombre quieres llevar aquí?</span>
+              <span className="tc-field__control"><UserRound size={18} /><input value={alias} onChange={event => setAlias(event.target.value)} autoComplete="nickname" minLength={2} maxLength={40} placeholder="Tu nombre en el Círculo" required /></span>
             </label>
           )}
           <label className="tc-field">
@@ -88,11 +88,11 @@ export function AccessScreen({ onAuthenticated }: Props) {
           )}
           {error && <p className="tc-form-error" role="alert">{error}</p>}
           <button className="tc-primary-button" type="submit" disabled={busy}>
-            {busy ? 'Un momento…' : mode === 'register' ? 'Crear mi cuenta' : 'Entrar a THE CIRCLE'}
+            {busy ? 'Un momento…' : mode === 'register' ? 'Entrar al Círculo' : 'Entrar a THE CIRCLE'}
             {!busy && <ArrowRight size={18} />}
           </button>
         </form>
-        <p className="tc-access__foot">Privacidad, consentimiento y respeto no son extras. Son la base.</p>
+        <p className="tc-access__foot">Deseo sin presión. Curiosidad sin juicio. Libertad con acuerdos claros. +18.</p>
       </section>
     </main>
   );
