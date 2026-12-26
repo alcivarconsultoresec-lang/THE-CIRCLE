@@ -1350,3 +1350,14 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Extensión del paquete:** el tono se aplicó también a discovery, mensajes privados, historias y exploración temática: `src/features/discovery/DiscoveryPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/stories/StoriesBar.tsx` y `src/features/connections/ConnectionPage.tsx`.
 
 - **Preview de cierre ampliado:** se genera una nueva Preview con el conjunto transversal completo; commit de cierre marcado `[preview]`.
+
+
+## Corrección 007 — eliminación del fondo marfil
+
+- **Fecha:** 26 de diciembre de 2026
+- **Motivo:** la Preview conservaba superficies marfil por tokens y reglas heredadas; esto contradecía la paleta aprobada.
+- **Decisión:** fondos estructurales carbón `#171416` y borgoña oscuro `#24171D`; tarjetas y superficies secundarias en carbón/borgoña `#2B2027` y `#41212B`; texto claro `#F3E8E8`; acentos carmín, naranja, dorado y púrpura.
+- **Implementación:** `src/styles/identity.css` actualizado con overrides globales para body/root, acceso, comunidad, formularios, tarjetas, perfiles, discovery, mensajes, editorial y navegación.
+- **Criterio:** el marfil deja de utilizarse como fondo de página o superficie principal. La paleta aprobada se interpreta como una experiencia de base oscura, no como una interfaz clara teñida de rosa.
+- **Alcance:** solo capa visual; no se alteran funcionalidades, endpoints ni persistencia.
+- **Validación:** commit enviado a Preview; build y comprobación visual se registran por separado cuando concluyan.
