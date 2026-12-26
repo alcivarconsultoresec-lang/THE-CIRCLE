@@ -1482,3 +1482,17 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Archivos de código:** `src/features/community/LivingSplash.tsx`, `src/app/CommunityShell.tsx`, `src/features/discovery/DiscoveryPage.tsx`, `src/features/editorial/EditorialPage.tsx`, `src/features/connections/ConnectionPage.tsx`, `src/features/messaging/MessagingPage.tsx`, `src/features/profile/ProfilePage.tsx`, `src/styles/identity.css`, `public/sw.js`.
 - **Caché:** service worker incrementado a `the-circle-shell-v5`.
 - **Rama:** `ux/package-01-entry`. Sin cambios en `main` ni en producción.
+
+
+## Registro 015 — Living Splash: integración editorial compartida
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Rama:** `ux/package-01-entry`.
+- **Componente compartido:** `src/features/community/LivingSplash.tsx`, ya conectado a Comunidad, Explorar, Editorial, Conectar, Mensajes y Perfil. Se conserva una única implementación con variantes por sección.
+- **Fotografías seleccionadas:** exclusivamente las cuatro imágenes entregadas por el usuario. Mapeo: comunidad, cine/debate, partners y exploración. Se documentaron las rutas definitivas bajo `public/assets/splash/`.
+- **Optimización local:** se preparó un paquete WebP con las cuatro fotografías, manteniendo las dimensiones de origen y calidad alta. Paquete de transferencia: `the-circle-splash-assets.zip`.
+- **Integración visual:** se refinó la capa de velos del Living Splash para fundir bordes laterales, superiores e inferiores con el fondo carbón/borgoña; se mantiene el movimiento de entrada sutil, zoom mínimo al hover y respeto por `prefers-reduced-motion`. Se evita el efecto de banner/tarjeta independiente.
+- **Archivos modificados en esta intervención:** `src/styles/identity.css`, `public/assets/splash/README.md`.
+- **Importante — estado de los binarios:** la rama todavía no contiene los cuatro archivos WebP; el conector disponible permite modificar texto y crear blobs con contenido codificado, pero no puede leer directamente los binarios adjuntos del entorno de trabajo. El ZIP se ha preparado para transferirlos sin perder calidad. Por tanto, no se declara completa ni publicada la integración fotográfica hasta que esos cuatro archivos estén presentes en el repositorio.
+- **Preview base comprobada:** deployment READY `https://the-circle-community-h0rlkp4cx.vercel.app`, commit previo `678e58f`. La Preview de ese commit aún no contiene las cuatro fotografías.
+- **Producción:** sin cambios. No se hizo merge.
