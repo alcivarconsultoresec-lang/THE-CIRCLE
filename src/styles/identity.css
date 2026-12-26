@@ -227,3 +227,49 @@ body{background:#171416!important;color:#F3E8E8}
   .tc-community time,.tc-community span{color:#F7EFF0}
   .tc-community :focus-visible{outline-width:3px!important}
 }
+
+
+/* Discovery / Explorar · explicit dark component palette for desktop and mobile.
+   Keep text and surface values paired so legacy light CSS cannot create pale-on-pale labels. */
+.tc-community .tc-discovery{color:#F7EFF0}
+.tc-community .tc-discovery__heading h1,
+.tc-community .tc-discovery__heading h1 em{color:#F7EFF0!important}
+.tc-community .tc-discovery__heading h1 em{color:#FF9AA5!important}
+.tc-community .tc-discovery__heading p{color:#D8C9CD!important}
+.tc-community .tc-discovery .tc-eyebrow{color:#F2D39A!important}
+.tc-community .tc-discovery__tabs{border-color:#684B55!important}
+.tc-community .tc-discovery__tabs button{color:#D8C9CD!important;background:transparent}
+.tc-community .tc-discovery__tabs button span{color:#BFAEB4!important}
+.tc-community .tc-discovery__tabs button.is-active{color:#FFFFFF!important;border-color:#FF9AA5!important}
+.tc-community .tc-discovery__tabs button.is-active span{color:#FFFFFF!important}
+.tc-community .tc-discovery__search{background:#171416!important;border-color:#805866!important;color:#F7EFF0!important}
+.tc-community .tc-discovery__search input{background:transparent!important;color:#F7EFF0!important}
+.tc-community .tc-discovery__search input::placeholder{color:#BFAEB4!important}
+.tc-community .tc-member-card,
+.tc-community .tc-public-profile{background:#2B2027!important;border-color:#684B55!important;color:#F7EFF0!important}
+.tc-community .tc-member-card__content h2,
+.tc-community .tc-public-profile__identity h1,
+.tc-community .tc-public-profile__section h2{color:#F7EFF0!important}
+.tc-community .tc-member-card__content>span,
+.tc-community .tc-public-profile__identity p{color:#D8C9CD!important}
+.tc-community .tc-member-card__content p,
+.tc-community .tc-public-profile__section p{color:#D8C9CD!important}
+.tc-community .tc-interest-tags span{background:#41212B!important;color:#F7EFF0!important;border:1px solid #805866}
+.tc-community .tc-member-card__action{background:#41212B!important;border-color:#FF9AA5!important;color:#FFB2BA!important}
+.tc-community .tc-member-card__action:hover{background:#542D65!important;color:#FFFFFF!important}
+.tc-community .tc-public-profile__cover{background:linear-gradient(120deg,#410D19,#542D65 55%,#8F1028)!important}
+.tc-community .tc-public-profile__avatar{background:#542D65!important;border-color:#2B2027!important;color:#FFFFFF!important}
+.tc-community .tc-public-profile__section{border-color:#684B55!important}
+.tc-community .tc-public-profile__actions{background:#21191E!important;color:#F7EFF0!important}
+.tc-community .tc-public-profile__actions p{color:#D8C9CD!important}
+.tc-community .tc-danger-button{background:#4A1D29!important;border-color:#FF9AA5!important;color:#FFE7EA!important}
+.tc-community .tc-discovery__loading{color:#D8C9CD!important}
+.tc-community .tc-discovery .tc-empty-state{background:#2B2027!important;color:#F7EFF0!important}
+.tc-community .tc-discovery .tc-empty-state h3{color:#F7EFF0!important}
+.tc-community .tc-discovery .tc-empty-state p{color:#D8C9CD!important}
+.tc-community .tc-discovery .tc-back-link{color:#FFB2BA!important}
+@media(max-width:680px){
+  .tc-community .tc-discovery__tabs button{color:#D8C9CD!important}
+  .tc-community .tc-discovery__tabs button.is-active{color:#FFFFFF!important}
+  .tc-community .tc-member-card{background:#2B2027!important}
+}
