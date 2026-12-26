@@ -691,7 +691,10 @@ export default async function handler(req, res) {
         const other = byId.get(item.fromId === member.id ? item.toId : item.fromId);
         return { id: item.id, memberId: other.id, alias: other.alias, city: other.city || '', createdAt: item.createdAt, direction: item.toId === member.id ? 'incoming' : 'outgoing' };
       });
-      return json(res, 200, { incoming: visible.filter(item => item.direction === 'incoming'), outgoing: visible.filter(item => item.direction === 'outgoing') });
+      const connectionsFound = await list({ prefix: 'community/connections/', limit: 1000 });
+      const connectionRecords = await Promise.all(connectionsFound.blobs.map(readBlob));
+      const connectedIds = [...new Set(connectionRecords.filter(item => item.status === 'accepted' && Array.isArray(item.memberIds) && item.memberIds.includes(member.id)).map(item => item.memberIds.find(id => id !== member.id)).filter(Boolean))];
+      return json(res, 200, { incoming: visible.filter(item => item.direction === 'incoming'), outgoing: visible.filter(item => item.direction === 'outgoing'), connectedIds });
     }
 
     if (action === 'request-contact' && req.method === 'POST') {
