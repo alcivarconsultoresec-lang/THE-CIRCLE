@@ -1446,3 +1446,18 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Commit:** `4c9241eb42a2bc0f5f18559f1be96ce93bd0f4e4`.
 - **Validación:** pendiente de Preview y revisión visual real; no se declara resuelto por anticipado.
 - **Rama:** `ux/package-01-entry`. No se crea rama nueva, no se modifica `main` ni producción.
+
+
+## Registro 014 — Recuperación de contraseña y cabecera de Comunidad
+
+- **Fecha:** 26 de diciembre de 2026
+- **Solicitud:** añadir recuperación de contraseña y dar más carácter visual al inicio de Comunidad.
+- **Cabecera:** se sustituye el encabezado tipográfico simple por una pieza visual inmersiva que reutiliza el recurso editorial existente `/assets/editorial/hero-santiago.webp`. Incluye degradados de legibilidad, mensaje de bienvenida y CTA para enfocar el compositor. No se introduce una imagen de stock adicional ni se altera el feed.
+- **Recuperación:** se añade el recorrido de solicitud y restablecimiento. El backend genera un token aleatorio, almacena únicamente su hash, limita su vigencia a 30 minutos, lo consume una sola vez y actualiza el hash scrypt de la contraseña. La respuesta no revela si el correo existe.
+- **Proveedor de correo:** integración HTTP con Resend, sin dependencia adicional. Para activar el envío en Vercel Preview/Production se requieren las variables `RESEND_API_KEY`, `THE_CIRCLE_EMAIL_FROM` (remitente verificado en Resend) y `THE_CIRCLE_PUBLIC_URL` (URL HTTPS estable de la aplicación). Sin estas variables, el endpoint responde con error explícito y no simula haber enviado el correo.
+- **Interfaz de acceso:** incorpora «¿Olvidaste tu contraseña?», solicitud de enlace, formulario de nueva contraseña y retorno al inicio de sesión.
+- **Archivos:** `api/community.js`, `src/app/AccessScreen.tsx`, `src/app/CommunityShell.tsx`, `src/styles/identity.css`, `public/sw.js`.
+- **Caché:** service worker incrementado a `the-circle-shell-v4`.
+- **Seguridad:** enlace de un solo uso, vencimiento a 30 minutos, almacenamiento privado cifrado heredado, contraseña nueva de 10–128 caracteres. La entrega real del correo depende de configurar las tres variables de entorno.
+- **Validación:** pendiente de compilación Preview y prueba end-to-end de envío/consumo de enlace tras configurar Resend. No se declara recuperación operativa hasta esa prueba.
+- **Rama:** `ux/package-01-entry`. No se crea otra rama ni se modifica `main`/producción.
