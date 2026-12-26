@@ -674,11 +674,75 @@ export default async function handler(req, res) {
       return res.status(200).send(Buffer.from(await response.arrayBuffer()));
     }
 
+    if (action === 'contact-requests' && req.method === 'GET') {
+      const found = await list({ prefix: 'community/contact-requests/', limit: 1000 });
+      const records = (await Promise.all(found.blobs.map(readBlob))).filter(item =>
+        item.status === 'pending' && (item.fromId === member.id || item.toId === member.id)
+      );
+      const otherIds = [...new Set(records.map(item => item.fromId === member.id ? item.toId : item.fromId))];
+      const others = await Promise.all(otherIds.map(id => readPath('community/members/' + id + '.json')));
+      const byId = new Map(others.filter(Boolean).map(item => [item.value.id, item.value]));
+      const visible = records.filter(item => {
+        const other = byId.get(item.fromId === member.id ? item.toId : item.fromId);
+        return other && other.status === 'active' &&
+          !(Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(other.id)) &&
+          !(Array.isArray(other.blockedMemberIds) && other.blockedMemberIds.includes(member.id));
+      }).map(item => {
+        const other = byId.get(item.fromId === member.id ? item.toId : item.fromId);
+        return { id: item.id, memberId: other.id, alias: other.alias, city: other.city || '', createdAt: item.createdAt, direction: item.toId === member.id ? 'incoming' : 'outgoing' };
+      });
+      return json(res, 200, { incoming: visible.filter(item => item.direction === 'incoming'), outgoing: visible.filter(item => item.direction === 'outgoing') });
+    }
+
+    if (action === 'request-contact' && req.method === 'POST') {
+      const toId = cleanText(req.body?.toId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(toId) || toId === member.id) return json(res, 400, { error: 'Miembro no válido.' });
+      const target = await readPath('community/members/' + toId + '.json');
+      if (!target || target.value.status !== 'active') return json(res, 404, { error: 'Esta persona no está disponible.' });
+      const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
+      if (blocked.has(toId) || (Array.isArray(target.value.blockedMemberIds) && target.value.blockedMemberIds.includes(member.id))) return json(res, 403, { error: 'No puedes solicitar contacto con esta persona.' });
+      const connectionPath = 'community/connections/' + [member.id, toId].sort().join('--') + '.json';
+      const connection = await readPath(connectionPath);
+      if (connection?.value.status === 'accepted') return json(res, 409, { error: 'Ya tienen una conexión aceptada. Puedes escribir desde Mensajes.' });
+      const requestPath = 'community/contact-requests/' + member.id + '--' + toId + '.json';
+      const existing = await readPath(requestPath);
+      if (existing?.value.status === 'pending') return json(res, 409, { error: 'Tu solicitud ya está pendiente.' });
+      const request = { id: member.id + '--' + toId, fromId: member.id, toId, status: 'pending', createdAt: new Date().toISOString() };
+      if (existing) await write(requestPath, request);
+      else await writeOnce(requestPath, request);
+      return json(res, 201, { ok: true, status: 'pending' });
+    }
+
+    if (action === 'respond-contact-request' && req.method === 'POST') {
+      const fromId = cleanText(req.body?.fromId, 64);
+      const decision = cleanText(req.body?.decision, 16);
+      if (!/^[0-9a-f-]{36}$/i.test(fromId) || !['accept', 'decline'].includes(decision)) return json(res, 400, { error: 'Solicitud o decisión no válida.' });
+      const requestPath = 'community/contact-requests/' + fromId + '--' + member.id + '.json';
+      const requestRecord = await readPath(requestPath);
+      if (!requestRecord || requestRecord.value.status !== 'pending' || requestRecord.value.toId !== member.id) return json(res, 404, { error: 'La solicitud ya no está disponible.' });
+      const sender = await readPath('community/members/' + fromId + '.json');
+      if (!sender || sender.value.status !== 'active' ||
+          (Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(fromId)) ||
+          (Array.isArray(sender.value.blockedMemberIds) && sender.value.blockedMemberIds.includes(member.id))) return json(res, 403, { error: 'Esta solicitud ya no puede aceptarse.' });
+      if (decision === 'accept') {
+        const connectionPath = 'community/connections/' + [member.id, fromId].sort().join('--') + '.json';
+        await write(connectionPath, { memberIds: [member.id, fromId].sort(), status: 'accepted', acceptedAt: new Date().toISOString() });
+      }
+      requestRecord.value.status = decision === 'accept' ? 'accepted' : 'declined';
+      requestRecord.value.respondedAt = new Date().toISOString();
+      await write(requestRecord.blob.pathname, requestRecord.value);
+      return json(res, 200, { ok: true, status: requestRecord.value.status });
+    }
+
     if (action === 'inbox' && req.method === 'GET') {
       const found = await list({ prefix: 'community/messages/', limit: 1000 });
       const all = (await Promise.all(found.blobs.map(readBlob))).filter(m => !m.hidden && (m.fromId === member.id || m.toId === member.id));
       const blocked = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       const counterpartIds = [...new Set(all.map(m => m.fromId === member.id ? m.toId : m.fromId))];
+      const connectedIds = new Set((await Promise.all(counterpartIds.map(async id => {
+        const connection = await readPath('community/connections/' + [member.id, id].sort().join('--') + '.json');
+        return connection?.value.status === 'accepted' ? id : null;
+      }))).filter(Boolean));
       const memberRecords = await list({ prefix: 'community/members/', limit: MAX_MEMBERS });
       const activeMembers = await Promise.all(memberRecords.blobs.map(readBlob));
       const memberById = new Map(activeMembers.map(item => [item.id, item]));
@@ -689,7 +753,7 @@ export default async function handler(req, res) {
       const threads = new Map();
       for (const message of all) {
         const otherId = message.fromId === member.id ? message.toId : message.fromId;
-        if (blocked.has(otherId) || unavailable.has(otherId)) continue;
+        if (blocked.has(otherId) || unavailable.has(otherId) || !connectedIds.has(otherId)) continue;
         const current = threads.get(otherId) || { memberId: otherId, alias: message.fromId === member.id ? message.toAlias : message.fromAlias, messages: [] };
         current.messages.push({ id: message.id, fromId: message.fromId, toId: message.toId, body: message.body, createdAt: message.createdAt });
         threads.set(otherId, current);
@@ -705,6 +769,8 @@ export default async function handler(req, res) {
       const target=await readPath('community/members/'+toId+'.json');
       if (!target||target.value.status!=='active') return json(res,404,{error:'Esta persona no está disponible.'});
       const blocked=new Set(Array.isArray(member.blockedMemberIds)?member.blockedMemberIds:[]);
+      const connection=await readPath('community/connections/'+[member.id,toId].sort().join('--')+'.json');
+      if(!connection||connection.value.status!=='accepted') return json(res,403,{error:'Antes de enviar mensajes, la otra persona debe aceptar tu solicitud de contacto.'});
       if(blocked.has(toId)||(Array.isArray(target.value.blockedMemberIds)&&target.value.blockedMemberIds.includes(member.id))) return json(res,403,{error:'No puedes enviar mensajes a esta persona.'});
       const msg={id:randomUUID(),fromId:member.id,toId,fromAlias:member.alias,toAlias:target.value.alias,body,createdAt:new Date().toISOString()};
       await write('community/messages/'+msg.id+'.json',msg);
