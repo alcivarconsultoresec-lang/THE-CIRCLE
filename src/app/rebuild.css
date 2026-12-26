@@ -550,3 +550,64 @@
 .tc-public-profile__buttons .tc-safety-report{display:inline-flex;align-items:center}
 .tc-public-profile__buttons .tc-safety-report .tc-report-trigger{margin:0;padding:9px 12px;border:1px solid #d8cabb;border-radius:999px;color:#8a5140}
 @media(max-width:520px){.tc-public-profile__buttons .tc-safety-report{width:100%}.tc-public-profile__buttons .tc-safety-report .tc-report-trigger{justify-content:center;width:100%;min-height:42px}}
+
+
+/* THE CIRCLE · Atmosphere pass 01 — dark surfaces, tactile depth, restrained motion */
+.tc-stories{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 92% 8%,rgba(143,16,40,.24),transparent 38%),linear-gradient(135deg,#2b2027 0%,#21191e 62%,#321b24 100%);
+  border:1px solid rgba(177,138,73,.34);border-radius:8px;
+  box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)
+}
+.tc-stories::before,.tc-stories::after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(177,138,73,.12);border-radius:50%;aspect-ratio:1}
+.tc-stories::before{width:230px;right:-110px;top:-150px;box-shadow:0 0 0 22px rgba(217,104,40,.025),0 0 0 48px rgba(177,138,73,.025)}
+.tc-stories::after{width:120px;right:-58px;top:-94px;border-color:rgba(217,104,40,.16)}
+.tc-stories__heading h2{color:#F3E8E8}
+.tc-stories__heading>span,.tc-stories__hint{color:#CDBDC1}
+.tc-stories__rail{position:relative;z-index:1}
+.tc-story-add,.tc-story-person{color:#E6D7D8;transition:transform 220ms cubic-bezier(.2,.8,.2,1),color 220ms ease}
+.tc-story-add:hover,.tc-story-person:hover{transform:translateY(-3px);color:#fff}
+.tc-story-add__ring,.tc-story-person__ring{position:relative;padding:3px;background:conic-gradient(from 20deg,#D96828,#B18A49,#8F1028,#542D65,#D96828);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 5px 20px rgba(0,0,0,.24)}
+.tc-story-add__ring{background:#24171D;border:1px dashed #B18A49;color:#F2B66C}
+.tc-story-person__ring>span{border:2px solid #2B2027;background:radial-gradient(circle at 35% 28%,#75404D,#321b24 72%);color:#FFF8F1}
+.tc-story-person__ring--mine{background:conic-gradient(#D96828,#B18A49,#8F1028,#D96828)}
+.tc-story-overlay{background:rgba(12,8,11,.78);backdrop-filter:blur(14px) saturate(115%)}
+.tc-story-compose{background:linear-gradient(145deg,#30232b,#21191e);border:1px solid rgba(177,138,73,.35);color:#F3E8E8;box-shadow:0 30px 100px rgba(0,0,0,.52)}
+.tc-story-compose>header h2{color:#F3E8E8}
+.tc-story-compose>header>button{background:#41212B;color:#F3E8E8}
+.tc-story-compose textarea{background:#171416;border-color:#62414C;color:#F3E8E8}
+.tc-story-compose textarea::placeholder{color:#9F8E94}
+.tc-story-compose__preview{background:#171416;border:1px solid #593844}
+.tc-story-compose>p,.tc-story-compose__footer>span{color:#CDBDC1}
+.tc-story-viewer{background:radial-gradient(ellipse at 50% 0%,#542D65 0%,#24171D 54%,#171416 100%);border:1px solid rgba(177,138,73,.36);box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.tc-story-viewer__top{background:rgba(23,20,22,.68);border-bottom:1px solid rgba(177,138,73,.2)}
+.tc-story-viewer__top>button,.tc-story-viewer__nav button{background:#41212B;color:#F3E8E8}
+.tc-story-viewer__content img{box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.tc-story-viewer__nav{border-color:rgba(177,138,73,.22)}
+.tc-story-viewer__nav span{color:#E6D7D8}
+
+/* Uploaded poster artwork: frame it as a portrait, cropping baked-in pale side gutters. */
+.tc-post__media{
+  display:block;width:min(100%,420px);height:auto;aspect-ratio:3/4;max-height:560px;
+  margin:18px auto 22px;object-fit:cover;object-position:center;
+  background:#24171D;border:1px solid rgba(177,138,73,.22);border-radius:5px;
+  box-shadow:0 18px 42px rgba(0,0,0,.24)
+}
+.tc-post{position:relative;overflow:hidden}
+.tc-post::before{content:"";position:absolute;left:0;top:0;width:2px;height:0;background:linear-gradient(#D96828,#B18A49);transition:height 420ms cubic-bezier(.2,.8,.2,1)}
+.tc-post:hover::before{height:100%}
+.tc-post__actions button{transition:color 180ms ease,transform 180ms ease}
+.tc-post__actions button:hover{color:#F2B66C;transform:translateY(-1px)}
+
+/* Navigation changes use the native View Transitions API where supported. */
+.tc-main{view-transition-name:circle-main}
+::view-transition-old(circle-main){animation:circle-page-out 180ms ease both}
+::view-transition-new(circle-main){animation:circle-page-in 360ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes circle-page-out{to{opacity:0;transform:translateY(5px);filter:blur(2px)}}
+@keyframes circle-page-in{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(hover:hover){.tc-post,.tc-composer,.tc-stories{transition:border-color 240ms ease,box-shadow 240ms ease}.tc-post:hover,.tc-composer:focus-within,.tc-stories:hover{border-color:rgba(177,138,73,.48);box-shadow:0 20px 54px rgba(0,0,0,.2)}}
+@media(max-width:600px){.tc-post__media{width:min(100%,380px);max-height:68vh}.tc-stories::before{right:-145px}}
+@media(prefers-reduced-motion:reduce){
+  .tc-story-add,.tc-story-person,.tc-post::before,.tc-post__actions button{transition:none!important}
+  ::view-transition-old(circle-main),::view-transition-new(circle-main){animation:none!important}
+}
