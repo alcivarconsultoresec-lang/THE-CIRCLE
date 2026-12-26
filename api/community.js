@@ -369,18 +369,13 @@ export default async function handler(req, res) {
         ...messages.filter(x=>x.value.fromId===member.id||x.value.toId===member.id).map(x=>x.blob.url),
         ...comments.filter(x=>x.value.authorId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
         ...reactions.filter(x=>x.value.memberId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
-        ...reports.filter(x=>x.value.reporterId===member.id).map(x=>x.blob.url),
-        ...[]
+        ...reports.filter(x=>x.value.reporterId===member.id).map(x=>x.blob.url)
       ]);
       await Promise.all([...remove].map(value=>del(value).catch(()=>{})));
       const ownedMediaPaths = [...ownPostMedia, ...ownStoryMedia].map(id => 'community/media/' + id);
       if (memberRecord?.value?.avatarPath) ownedMediaPaths.push(memberRecord.value.avatarPath);
       await Promise.all(ownedMediaPaths.map(path => deleteMedia(path).catch(() => {})));
       if (credential) await del(credential.blob.url).catch(()=>{});
-      if (memberRecord?.value?.avatarPath) {
-        const avatar=await list({prefix:memberRecord.value.avatarPath,limit:1});
-        for(const blob of avatar.blobs) if(blob.pathname===memberRecord.value.avatarPath) await del(blob.url).catch(()=>{});
-      }
       if (credential?.value?.email) {
         const index=await readPath(emailIndexPath(credential.value.email));
         if(index) await del(index.blob.url).catch(()=>{});
