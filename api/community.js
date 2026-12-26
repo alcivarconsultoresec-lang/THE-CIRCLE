@@ -362,15 +362,15 @@ export default async function handler(req, res) {
         'community/posts/', 'community/stories/', 'community/messages/',
         'community/comments/', 'community/reactions/', 'community/reports/',
         'community/connections/', 'community/contact-requests/',
-        'community/password-reset-tokens/'
+        'community/password-reset-tokens/', 'community/partner-inquiries/'
       ];
       const collections = await Promise.all(prefixes.map(listAll));
       const [postBlobs, storyBlobs, messageBlobs, commentBlobs, reactionBlobs, reportBlobs,
-        connectionBlobs, contactRequestBlobs, resetTokenBlobs] = collections;
+        connectionBlobs, contactRequestBlobs, resetTokenBlobs, partnerInquiryBlobs] = collections;
       const readCollection = blobs => Promise.all(blobs.map(async blob => ({ blob, value: await readBlob(blob) })));
-      const [posts, stories, messages, comments, reactions, reports, connections, contactRequests, resetTokens] =
+      const [posts, stories, messages, comments, reactions, reports, connections, contactRequests, resetTokens, partnerInquiries] =
         await Promise.all([postBlobs, storyBlobs, messageBlobs, commentBlobs, reactionBlobs, reportBlobs,
-          connectionBlobs, contactRequestBlobs, resetTokenBlobs].map(readCollection));
+          connectionBlobs, contactRequestBlobs, resetTokenBlobs, partnerInquiryBlobs].map(readCollection));
 
       const ownPostIds = new Set(posts.filter(item => item.value.authorId === member.id).map(item => item.value.id));
       const ownMediaIds = [
@@ -386,7 +386,8 @@ export default async function handler(req, res) {
         ...reports.filter(item => item.value.reporterId === member.id).map(item => item.blob.url),
         ...connections.filter(item => item.value.memberIds?.includes(member.id) || item.blob.pathname.includes(member.id)).map(item => item.blob.url),
         ...contactRequests.filter(item => item.value.fromId === member.id || item.value.toId === member.id || item.blob.pathname.includes(member.id)).map(item => item.blob.url),
-        ...resetTokens.filter(item => item.value.memberId === member.id).map(item => item.blob.url)
+        ...resetTokens.filter(item => item.value.memberId === member.id).map(item => item.blob.url),
+        ...partnerInquiries.filter(item => item.value.memberId === member.id).map(item => item.blob.url)
       ]);
       const mediaPaths = [
         ...ownMediaIds.map(id => 'community/media/' + id),
