@@ -1420,3 +1420,16 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Commit de código:** `441e7a0834c4bf66190c567b6ef1910aff8ee416`.
 - **Validación:** requiere despliegue de Preview y revisión visual posterior. No se declara certificación WCAG ni se afirma que el navegador ya muestre el cambio antes de que termine el deployment.
 - **Producción:** `main` y producción permanecen intactos; no se fusiona ni promociona.
+
+
+## Registro 012 — Corrección directa de superficies Conectar y actualización de caché
+
+- **Fecha:** 26 de diciembre de 2026
+- **Evidencia:** el usuario confirmó que el deployment anterior seguía mostrando superficies marfil. Se revisó el componente real `src/features/connections/ConnectionPage.tsx`, no solo los selectores CSS.
+- **Causa:** las reglas heredadas de `src/app/rebuild.css` definen explícitamente fondos claros para `.tc-connections__summary` y `.tc-topic-card`. El parche CSS previo no produjo el resultado esperado en el cliente observado; no se debe considerar corregido por el mero estado READY del deployment.
+- **Corrección reforzada:** se fijan colores de superficie y tipografía directamente en los nodos React que generan los bloques visibles: estadísticas, tarjeta temática, icono, contador, título, descripción, bloque de conversación reciente, textos y acción. Así se evita depender de la precedencia de las reglas globales para estos elementos.
+- **Caché PWA:** se incrementa el identificador de caché del service worker de `the-circle-shell-v2` a `the-circle-shell-v3`, forzando la sustitución del shell previamente almacenado cuando se activa el nuevo worker.
+- **Archivos:** `src/features/connections/ConnectionPage.tsx`, `public/sw.js`.
+- **Commits:** `2c5afe357112a61c70417936ae86ac86956ca39a` (componente) y `3a2f09536558c3df9fd56f587fbe6303dd1790e6` (caché).
+- **Validación:** pendiente de deployment y confirmación visual en el dispositivo del usuario. No se declara resuelto hasta comprobar que desapareció el fondo blanco.
+- **Rama:** se mantiene `ux/package-01-entry`. Producción y `main` sin cambios.
