@@ -1739,3 +1739,49 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - No se ha conectado un bucket R2/B2 real ni probado operaciones de medios con proveedor externo.
 - No se ejecutaron pruebas E2E destructivas de eliminación de cuenta ni pruebas de carga.
 - La fusión no equivale a autorización para abrir el registro público ni certifica capacidad para 500 miembros.
+
+
+
+## Registro 022 — Publicación del paquete de privacidad en producción
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Proyecto Vercel:** `the-circle-community`.
+- **Rama:** `main`.
+- **Commit publicado:** `7c32a7894c60b2ae10b3e6db4b8c7f66119b03fd`.
+- **Despliegue:** `dpl_AhEG5W2XR8REykwPNTkRpykbRijb`.
+- **URL de despliegue:** https://the-circle-community-6lgd2m8e0.vercel.app
+- **Dominio de producción asignado:** https://the-circle-community.vercel.app
+
+### Resultado de publicación
+- Vercel aceptó la creación del despliegue de producción después del rechazo previo por cuota diaria.
+- El despliegue terminó en estado **READY** y Vercel asignó el dominio principal `the-circle-community.vercel.app`.
+- La referencia Git reportada por Vercel es `main`, con SHA exacto `7c32a7894c60b2ae10b3e6db4b8c7f66119b03fd`. Este commit contiene la fusión del PR #4 y la actualización documental del Registro 021.
+- La lista de despliegues de producción confirma el nuevo despliegue READY por encima de los despliegues anteriores del commit `c8c5026f968e71fba9a867641decf36677c47ed5`.
+
+### Validación de compilación
+Los eventos del build de Vercel confirman:
+- Ejecución de `node --check api/community.js`.
+- Ejecución de `node --check api/_media-storage.js`.
+- Ejecución de `tsc -b`.
+- Ejecución de `vite build` con Vite 8.4.5.
+- Transformación de 2.252 módulos y compilación final correcta (`✓ built in 945ms`).
+- Vercel informó `Build Completed in /vercel/output [4s]` y el despliegue alcanzó READY.
+
+### Alcance funcional incluido
+La versión desplegada incorpora:
+- Solicitudes de contacto y aceptación explícita antes de habilitar mensajes privados.
+- Revocación de la relación de contacto al bloquear; desbloquear no restaura el consentimiento.
+- Adaptador S3-compatible para almacenar nuevas imágenes y avatares en un bucket privado cuando se configuren las variables de entorno.
+- Compatibilidad de lectura con medios históricos en Vercel Blob.
+- Flujo visible de eliminación de cuenta y recorrido paginado de los datos asociados.
+
+### Límites que siguen abiertos
+- La asignación READY confirma despliegue y compilación, no pruebas E2E del producto.
+- No se ha creado ni conectado un bucket Cloudflare R2 o Backblaze B2; las cinco variables S3 siguen pendientes de configuración.
+- No se han ejecutado pruebas reales de carga, lectura y borrado contra un bucket externo.
+- No se ha ejecutado una eliminación destructiva de cuenta en producción.
+- No hay certificación de capacidad para 500 miembros, cuotas por usuario, pruebas de concurrencia ni pentest.
+- No se certifica todavía que todos los flujos de usuario estén correctos en navegador móvil y escritorio.
+
+### Conclusión
+**El paquete de privacidad está publicado en el dominio de producción.** El bloqueo de cuota de Vercel quedó superado para este despliegue. La publicación no equivale a autorización para abrir el registro al público ni a certificación de capacidad para 500 miembros. Mantener la apertura pública controlada hasta completar pruebas operativas de consentimiento, medios, eliminación y abuso.
