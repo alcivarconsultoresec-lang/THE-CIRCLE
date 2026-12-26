@@ -1496,3 +1496,9 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Importante — estado de los binarios:** la rama todavía no contiene los cuatro archivos WebP; el conector disponible permite modificar texto y crear blobs con contenido codificado, pero no puede leer directamente los binarios adjuntos del entorno de trabajo. El ZIP se ha preparado para transferirlos sin perder calidad. Por tanto, no se declara completa ni publicada la integración fotográfica hasta que esos cuatro archivos estén presentes en el repositorio.
 - **Preview base comprobada:** deployment READY `https://the-circle-community-h0rlkp4cx.vercel.app`, commit previo `678e58f`. La Preview de ese commit aún no contiene las cuatro fotografías.
 - **Producción:** sin cambios. No se hizo merge.
+
+
+## Registro 016 — Imagen del encabezado de Explorar
+- Incidencia: el encabezado de Explorar no mostraba imagen porque la variante `discovery` no tenía archivo asignado.
+- Corrección: asignada exclusivamente `/assets/splash/splash-exploracion.webp` a `discovery`; Perfil queda sin fotografía para evitar duplicados.
+- Rama: `ux/package-01-entry`. No se modifica `main` ni producción.
