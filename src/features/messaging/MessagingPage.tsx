@@ -28,8 +28,14 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
   const [notice, setNotice] = useState('');
 
   const loadInbox = useCallback(async () => {
-    const result = await request<{ threads: Thread[] }>('inbox');
-    setThreads(result.threads || []);
+    const [inbox, requests] = await Promise.all([
+      request<{ threads: Thread[] }>('inbox'),
+      request<{ incoming: ContactRequest[]; outgoing: ContactRequest[]; connectedIds: string[] }>('contact-requests')
+    ]);
+    setThreads(inbox.threads || []);
+    setIncomingRequests(requests.incoming || []);
+    setOutgoingRequests(requests.outgoing || []);
+    setConnectedIds(requests.connectedIds || []);
   }, []);
 
   const loadInitial = useCallback(async () => {
@@ -93,7 +99,34 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
     setNotice('');
   }
 
-  async function requestContact(contact: Contact) {\n    if (outgoingRequests.some(item => item.memberId === contact.id)) return;\n    setSending(true); setError(''); setNotice('');\n    try {\n      await request('request-contact', 'POST', { toId: contact.id });\n      setOutgoingRequests(current => [...current, { id: `${currentMemberId}--${contact.id}`, memberId: contact.id, alias: contact.alias, city: contact.city || '', createdAt: new Date().toISOString() }]);\n      setNotice(`Solicitud enviada a ${contact.alias}. Podrás escribir cuando acepte.`);\n    } catch (cause) { setError(messageOf(cause, 'No se pudo enviar la solicitud.')); }\n    finally { setSending(false); }\n  }\n\n  async function respondToRequest(contact: ContactRequest, decision: 'accept' | 'decline') {\n    setSending(true); setError(''); setNotice('');\n    try {\n      await request('respond-contact-request', 'POST', { fromId: contact.memberId, decision });\n      setIncomingRequests(current => current.filter(item => item.memberId !== contact.memberId));\n      if (decision === 'accept') {\n        setConnectedIds(current => current.includes(contact.memberId) ? current : [...current, contact.memberId]);\n        setActiveId(contact.memberId);\n        setDraftContact({ id: contact.memberId, alias: contact.alias, city: contact.city, hasAvatar: false });\n        setNotice(`Ahora puedes conversar con ${contact.alias}.`);\n      } else setNotice('Solicitud rechazada.');\n      await loadInbox();\n    } catch (cause) { setError(messageOf(cause, 'No se pudo responder la solicitud.')); }\n    finally { setSending(false); }\n  }\n\n  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+  async function requestContact(contact: Contact) {
+    if (outgoingRequests.some(item => item.memberId === contact.id)) return;
+    setSending(true); setError(''); setNotice('');
+    try {
+      await request('request-contact', 'POST', { toId: contact.id });
+      setOutgoingRequests(current => [...current, { id: `${currentMemberId}--${contact.id}`, memberId: contact.id, alias: contact.alias, city: contact.city || '', createdAt: new Date().toISOString() }]);
+      setNotice(`Solicitud enviada a ${contact.alias}. Podrás escribir cuando acepte.`);
+    } catch (cause) { setError(messageOf(cause, 'No se pudo enviar la solicitud.')); }
+    finally { setSending(false); }
+  }
+
+  async function respondToRequest(contact: ContactRequest, decision: 'accept' | 'decline') {
+    setSending(true); setError(''); setNotice('');
+    try {
+      await request('respond-contact-request', 'POST', { fromId: contact.memberId, decision });
+      setIncomingRequests(current => current.filter(item => item.memberId !== contact.memberId));
+      if (decision === 'accept') {
+        setConnectedIds(current => current.includes(contact.memberId) ? current : [...current, contact.memberId]);
+        setActiveId(contact.memberId);
+        setDraftContact({ id: contact.memberId, alias: contact.alias, city: contact.city, hasAvatar: false });
+        setNotice(`Ahora puedes conversar con ${contact.alias}.`);
+      } else setNotice('Solicitud rechazada.');
+      await loadInbox();
+    } catch (cause) { setError(messageOf(cause, 'No se pudo responder la solicitud.')); }
+    finally { setSending(false); }
+  }
+
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = body.trim();
     if (!activeThread || !message || sending) return;
@@ -126,7 +159,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
       {notice && <p className="tc-success-message" role="status">{notice}</p>}
       <div className="tc-messaging__workspace">
         <aside className={activeThread ? 'tc-inbox tc-inbox--compact' : 'tc-inbox'}>
-          <div className="tc-inbox__header"><h2>Mensajes</h2><button type="button" onClick={() => { setContactMode(true); setActiveId(''); setDraftContact(null); setSearch(''); }}><Users size={16} /> Nuevo</button></div>
+          <div className="tc-inbox__header"><h2>Mensajes</h2><div><button type="button" onClick={() => void loadInitial()} disabled={loading}>Actualizar</button><button type="button" onClick={() => { setContactMode(true); setActiveId(''); setDraftContact(null); setSearch(''); }}><Users size={16} /> Nuevo</button></div></div>
           <label className="tc-inbox__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={contactMode ? 'Buscar miembros' : 'Buscar conversación'} /></label>
           {!loading && !contactMode && incomingRequests.length > 0 && <section className="tc-contact-requests" aria-label="Solicitudes de contacto"><h3>Solicitudes recibidas</h3>{incomingRequests.map(item => <div className="tc-contact-request-row" key={item.id}><span><strong>{item.alias}</strong><small>{item.city || 'Miembro de THE CIRCLE'}</small></span><div><button type="button" onClick={() => void respondToRequest(item, 'accept')} disabled={sending}>Aceptar</button><button type="button" onClick={() => void respondToRequest(item, 'decline')} disabled={sending}>Rechazar</button></div></div>)}</section>}
           {!loading && !contactMode && outgoingRequests.length > 0 && <p className="tc-contact-pending">Solicitudes pendientes: {outgoingRequests.map(item => item.alias).join(', ')}</p>}
