@@ -81,7 +81,7 @@ export function CommunityShell({ member, onLogout }: Props) {
       await request('post', 'POST', { category, body: draft.trim(), mime: selectedImage?.mime, data: selectedImage?.data });
       setDraft('');
       setSelectedImage(null);
-      setNotice('Tu publicación ya forma parte de la conversación.');
+      setNotice('Ya está ahí. Que empiece la conversación.');
       try {
         await loadFeed();
       } catch {
@@ -164,20 +164,20 @@ export function CommunityShell({ member, onLogout }: Props) {
       </header>
       <div className="tc-layout">
         <aside className="tc-sidebar">
-          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">TU COMUNIDAD</span><h2>Un espacio<br /><em>compartido.</em></h2><p>Curiosidad, libertad y conexión con respeto.</p></div>
+          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">EL CÍRCULO, EN MOVIMIENTO</span><h2>Donde empieza<br /><em>la complicidad.</em></h2><p>Deseo, curiosidad y conexiones a tu manera.</p></div>
           <nav aria-label="Navegación principal" className="tc-side-nav">
             {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => openSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
           </nav>
-          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>El consentimiento es la base de cada conexión.</span></div>
+          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>La libertad se disfruta mejor cuando cada sí es libre.</span></div>
         </aside>
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
-              <div className="tc-page-heading"><div><span className="tc-eyebrow">EL CÍRCULO ESTÁ VIVO</span><h1>La conversación<br /><em>empieza aquí.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
+              <div className="tc-page-heading"><div><span className="tc-eyebrow">LO QUE NOS MUEVE</span><h1>Aquí empieza<br /><em>lo interesante.</em></h1></div><span className="tc-live-mark"><i /> Comunidad</span></div>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
               <form className="tc-composer" onSubmit={publish}>
-                <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Comparte una idea, una pregunta o algo que quieras conversar.</label></div>
-                <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="¿Qué te gustaría poner en conversación?" />
+                <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Una idea, una curiosidad, una experiencia… ¿qué te ronda hoy?</label></div>
+                <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="Abre un tema. Haz una pregunta. Enciende la conversación." />
                 {selectedImage && <div className="tc-composer__preview"><img src={selectedImage.previewUrl} alt="Vista previa de tu imagen" /><button type="button" onClick={() => setSelectedImage(null)} aria-label="Quitar imagen"><X size={17} /></button><span>Imagen optimizada para compartir</span></div>}
                 <div className="tc-composer__bottom">
                   <div className="tc-composer__tools">
@@ -192,7 +192,7 @@ export function CommunityShell({ member, onLogout }: Props) {
               <div className="tc-feed-heading"><div><h2>{feedFilter === 'todas' ? 'Lo que se está compartiendo' : 'Conversaciones por tema'}</h2><button type="button" className="tc-feed-reset" onClick={() => setFeedFilter('todas')}>Ver todas</button></div><span>{posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length} publicaciones</span></div>
               {feedLoading && posts.length > 0 && <div className="tc-feed-state" role="status">Actualizando publicaciones…</div>}
               <div className="tc-feed">
-                {feedLoading && posts.length === 0 ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'La conversación empieza contigo.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio crecerá con las ideas, preguntas y experiencias que decidan compartir sus miembros.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
+                {feedLoading && posts.length === 0 ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'Hay una primera vez para cada conversación.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio toma forma con deseos, preguntas, historias y puntos de vista distintos. Atrévete a abrir el tema.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
                   <article className="tc-post" key={post.id}>
                     <div className="tc-post__meta"><button type="button" className="tc-post__author" onClick={() => openMemberProfile(post.authorId)} aria-label={`Ver perfil de ${post.authorAlias}`}><span className="tc-avatar tc-avatar--small">{post.authorHasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(post.authorId)}`} alt="" loading="lazy" /> : post.authorAlias.slice(0,1).toUpperCase()}</span><span className="tc-post__author-copy"><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></span></button></div>
                     {post.body && <p className="tc-post__body">{post.body}</p>}
