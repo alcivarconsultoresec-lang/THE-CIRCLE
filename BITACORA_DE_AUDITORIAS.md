@@ -1462,4 +1462,4 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Validación:** pendiente de compilación Preview y prueba end-to-end de envío/consumo de enlace tras configurar Resend. No se declara recuperación operativa hasta esa prueba.
 - **Rama:** `ux/package-01-entry`. No se crea otra rama ni se modifica `main`/producción.
 
-- **Nota de despliegue:** se prepara un commit de rama sin la marca `[preview]` para que la regla de exclusión de Vercel permita compilar la Preview; el commit documental previo quedaba excluido por esa regla.
+- **Nota de despliegue:** el proyecto utiliza un Ignored Build Step que permite compilar la Preview de esta rama cuando el mensaje de commit incluye `[preview]` (el código del comando devuelve un estado distinto de cero en ese caso).
