@@ -55,7 +55,10 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [avatarVersion, setAvatarVersion] = useState(0);
-  const [avatarFailed, setAvatarFailed] = useState(false);\n  const [deletePhrase, setDeletePhrase] = useState('');\n  const [deleting, setDeleting] = useState(false);\n  const [deleteError, setDeleteError] = useState('');
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     setAlias(member.alias || '');
@@ -93,7 +96,20 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
     } finally { setSaving(false); }
   }
 
-  async function deleteAccount(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (deletePhrase !== 'ELIMINAR' || deleting) return;\n    setDeleting(true); setDeleteError('');\n    try {\n      await request('delete-account', 'POST', {});\n      onDeleted();\n    } catch (cause) {\n      setDeleteError(messageOf(cause, 'No se pudo completar la eliminación.'));\n      setDeleting(false);\n    }\n  }\n\n  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (deletePhrase !== 'ELIMINAR' || deleting) return;
+    setDeleting(true); setDeleteError('');
+    try {
+      await request('delete-account', 'POST', {});
+      onDeleted();
+    } catch (cause) {
+      setDeleteError(messageOf(cause, 'No se pudo completar la eliminación.'));
+      setDeleting(false);
+    }
+  }
+
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
