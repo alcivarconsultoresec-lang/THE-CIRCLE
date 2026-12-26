@@ -1361,3 +1361,5 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Criterio:** el marfil deja de utilizarse como fondo de página o superficie principal. La paleta aprobada se interpreta como una experiencia de base oscura, no como una interfaz clara teñida de rosa.
 - **Alcance:** solo capa visual; no se alteran funcionalidades, endpoints ni persistencia.
 - **Validación:** commit enviado a Preview; build y comprobación visual se registran por separado cuando concluyan.
+
+- **Preview de corrección:** generar deployment de revisión con la paleta oscura aplicada; commit marcado `[preview]`.
