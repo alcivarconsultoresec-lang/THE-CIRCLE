@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { LivingSplash } from '../community/LivingSplash';
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, Search, Sparkles } from 'lucide-react';
 import { editorialArticles, editorialCategories, type EditorialArticle, type EditorialCategory } from './editorialContent';
 
 type Filter = 'Todas' | EditorialCategory;
