@@ -1330,3 +1330,17 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 
 
 - Nota de alineación: este commit documental vuelve a solicitar Preview para que el despliegue candidato corresponda al último SHA de la rama y de la PR. No modifica código de producto ni datos.
+
+
+## Registro 006 — Identidad visual y verbal transversal
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Alcance:** actualizar la identidad visual y el lenguaje del acceso, comunidad y editorial sin modificar contratos de API, persistencia ni flujos de publicación.
+- **Dirección cromática:** carmín `#8F1028`, borgoña `#410D19`, carbón `#171416`, naranja quemado `#D96828`, dorado antiguo `#B18A49`, púrpura `#542D65`; superficies cálidas para lectura y composición.
+- **Implementación:** tokens centrales actualizados; nueva capa `src/styles/identity.css` cargada desde `src/main.tsx`; aplicación visual a acceso, shell comunitario, navegación móvil, perfil, discovery y editorial.
+- **Identidad verbal:** se sustituyó el tono institucional/light por un lenguaje más adulto, sugerente y directo alrededor de deseo, curiosidad, complicidad y exploración. Se mantienen +18, consentimiento, privacidad y ausencia de presión como condiciones del producto.
+- **Copy actualizado:** `src/app/AccessScreen.tsx`, `src/app/CommunityShell.tsx`, `src/features/editorial/EditorialPage.tsx`, `src/features/editorial/editorialContent.ts`.
+- **Preservación:** no se modificaron endpoints, autenticación, carga de imágenes, feed, perfiles ni almacenamiento.
+- **Verificación:** cambios guardados en GitHub. Pendiente ejecutar build del commit de cierre y revisar Preview en escritorio/móvil; no se declara validación visual completa hasta esa revisión.
+- **Estado:** paquete de identidad implementado en rama de trabajo; no integrado a `main`.
