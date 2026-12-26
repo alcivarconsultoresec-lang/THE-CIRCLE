@@ -20,7 +20,7 @@ export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cul
 export const editorialArticles: EditorialArticle[] = [
   {
     id: 'consentimiento-conversacion',
-    image: '/assets/editorial/hedonismo-mesa.webp',
+    image: '/assets/editorial/swingers-editorial.webp',
     category: 'Consentimiento',
     title: 'El deseo se disfruta mejor cuando se habla',
     excerpt: 'El consentimiento no enfría el deseo: crea el espacio para que cada persona pueda elegir, proponer, cambiar de idea y disfrutar sin presión.',
@@ -72,7 +72,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'curiosidad-exploracion',
-    image: '/assets/editorial/fetichismos-editorial.webp',
+    image: '/assets/splash/splash-exploracion.webp',
     category: 'Exploración',
     title: 'La curiosidad es el comienzo, no una promesa',
     excerpt: 'Preguntar, imaginar y descubrir abre posibilidades. No te obliga a llevarlas a la práctica ni a demostrarle nada a nadie.',
