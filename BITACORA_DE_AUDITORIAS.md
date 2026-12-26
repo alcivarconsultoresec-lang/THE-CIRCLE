@@ -1314,3 +1314,16 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - Se solicita una nueva ejecución Preview con un commit documental etiquetado `[preview]`; esto no modifica `main`, alias productivo ni datos persistentes.
 - La compilación exitosa no certifica E2E, autenticación en runtime, carga/lectura de medios, moderación ni comportamiento visual en dispositivos. Esos puntos requieren revisión de la candidata desplegada antes de autorizar producción.
 - La producción no se modifica en esta etapa.
+
+
+### Actualización de cierre — candidata Vercel disponible
+
+- **Preview:** https://the-circle-community-gdz5ursz5.vercel.app
+- **Deployment:** `dpl_DVex17kr17suDVbXu932dr5BKwd2`; estado consultado: `READY`.
+- **Commit:** `cb326bf8588395b40ea334998b8cbf437612bc3f`; rama `ux/package-01-entry`.
+- **Build Vercel:** ejecutó `npm run build` → `tsc -b && vite build`; 2250 módulos transformados; compilación y despliegue completados.
+- **Diagnóstico corregido:** el Ignored Build Step se superó con el marcador `[preview]` en el mensaje del commit. Vercel no estaba imposibilitado de desplegar.
+- **Pull request:** [#3 — candidata integral para producción](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/3), abierto contra `main`; la última consulta indica `mergeable: true`.
+- **CI posterior al commit candidato:** run `51969426253` iniciado; en la última consulta estaba ejecutando la instalación limpia de dependencias. No se registra como exitoso hasta que termine.
+- **Límite de verificación:** el despliegue está READY, pero no se pudo ejecutar un recorrido E2E en navegador desde esta sesión. El proyecto declara SSO para Preview; la comprobación interactiva requiere acceso autorizado.
+- **Producción:** no se fusionó el PR ni se alteró el deployment productivo.
