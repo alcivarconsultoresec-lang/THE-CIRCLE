@@ -318,3 +318,69 @@ body{background:#171416!important;color:#F3E8E8}
   .tc-community .tc-topic-card h2{color:#F7EFF0!important}
   .tc-community .tc-topic-card > p{color:#D8C9CD!important}
 }
+
+
+/* Registro 013 · Editorial y lectura: eliminar lienzo blanco heredado.
+   El artículo debe sentirse parte del universo oscuro, no una hoja clara aislada. */
+.tc-community .tc-editorial,
+.tc-community .tc-editorial--reading{
+  background:#24171D!important;color:#F3E8E8!important;
+}
+.tc-community .tc-editorial__masthead h1,
+.tc-community .tc-editorial__library-heading h2,
+.tc-community .tc-editorial-related h2,
+.tc-community .tc-article h1,
+.tc-community .tc-article h2{
+  color:#F7EFF0!important;
+}
+.tc-community .tc-editorial__masthead h1 em{color:#FF9AA5!important}
+.tc-community .tc-editorial__masthead p,
+.tc-community .tc-editorial__library-heading>span,
+.tc-community .tc-editorial-card__body p,
+.tc-community .tc-editorial-card__meta,
+.tc-community .tc-article__dek,
+.tc-community .tc-article__byline,
+.tc-community .tc-article__intro,
+.tc-community .tc-article__section p,
+.tc-community .tc-article__section li,
+.tc-community .tc-editorial__footer p{
+  color:#D8C9CD!important;
+}
+.tc-community .tc-editorial .tc-eyebrow,
+.tc-community .tc-article__eyebrow,
+.tc-community .tc-article__number,
+.tc-community .tc-editorial-kicker{
+  color:#F2D39A!important;
+}
+.tc-community .tc-editorial-card,
+.tc-community .tc-editorial__library,
+.tc-community .tc-article,
+.tc-community .tc-editorial-related,
+.tc-community .tc-editorial__empty{
+  background:#2B2027!important;border:1px solid #62414C!important;color:#F3E8E8!important;
+}
+.tc-community .tc-editorial-card__body h3{color:#F7EFF0!important}
+.tc-community .tc-editorial-card__art{background:#171416!important}
+.tc-community .tc-editorial__tools,
+.tc-community .tc-editorial__filters{color:#F3E8E8!important}
+.tc-community .tc-editorial__filters button,
+.tc-community .tc-editorial__tools button{color:#D8C9CD!important}
+.tc-community .tc-editorial__filters button.is-active{color:#FFFFFF!important;background:#542D65!important;border-color:#FF9AA5!important}
+.tc-community .tc-editorial__search{background:#171416!important;border-color:#75515D!important;color:#F3E8E8!important}
+.tc-community .tc-editorial__search input{background:transparent!important;color:#F3E8E8!important}
+.tc-community .tc-editorial__search input::placeholder{color:#BFAEB4!important}
+.tc-community .tc-article__eyebrow span:first-child{color:#F2D39A!important}
+.tc-community .tc-article__eyebrow span:last-child{color:#D8C9CD!important}
+.tc-community .tc-article__rule,
+.tc-community .tc-article__end{border-color:#62414C!important}
+.tc-community .tc-article__end{color:#D8C9CD!important}
+.tc-community .tc-article__closing{background:#41212B!important;border-left-color:#D96828!important;color:#F3E8E8!important}
+.tc-community .tc-article__closing p{color:#F3E8E8!important}
+.tc-community .tc-editorial-back{color:#FFB2BB!important}
+.tc-community .tc-editorial-related__grid button{background:#24171D!important;border:1px solid #62414C!important;color:#F3E8E8!important}
+.tc-community .tc-editorial-related__grid button strong{color:#F7EFF0!important}
+.tc-community .tc-editorial-related__grid button span{color:#F2D39A!important}
+@media(max-width:680px){
+  .tc-community .tc-editorial,.tc-community .tc-editorial--reading{background:#24171D!important}
+  .tc-community .tc-article{padding:20px!important}
+}
