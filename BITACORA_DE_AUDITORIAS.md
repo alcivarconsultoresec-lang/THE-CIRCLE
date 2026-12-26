@@ -1327,3 +1327,6 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **CI posterior al commit candidato:** run `51969426253` iniciado; en la última consulta estaba ejecutando la instalación limpia de dependencias. No se registra como exitoso hasta que termine.
 - **Límite de verificación:** el despliegue está READY, pero no se pudo ejecutar un recorrido E2E en navegador desde esta sesión. El proyecto declara SSO para Preview; la comprobación interactiva requiere acceso autorizado.
 - **Producción:** no se fusionó el PR ni se alteró el deployment productivo.
+
+
+- Nota de alineación: este commit documental vuelve a solicitar Preview para que el despliegue candidato corresponda al último SHA de la rama y de la PR. No modifica código de producto ni datos.
