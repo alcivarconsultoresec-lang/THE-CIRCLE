@@ -518,3 +518,101 @@ body{background:#171416!important;color:#F3E8E8}
 .tc-profile-delete input{width:100%;min-height:44px;padding:.7rem .85rem;border:1px solid rgba(243,232,232,.25);border-radius:10px;background:#171416;color:#fff}
 .tc-danger-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.7rem 1rem;border:1px solid #d96828;border-radius:999px;background:#410d19;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .tc-danger-button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Registro 021 · Continuidad visual y lenguaje editorial adulto.
+   Una sola superficie visual: la jerarquía se construye con espacio y luz,
+   no con marcos, bordes o paneles que fragmenten la experiencia. */
+.tc-community,
+.tc-community #root,
+.tc-community .tc-layout{
+  background:
+    radial-gradient(ellipse at 72% 8%,rgba(84,45,101,.13),transparent 34%),
+    linear-gradient(135deg,#171416 0%,#21181D 48%,#24171D 100%)!important;
+}
+.tc-community .tc-topbar{
+  background:rgba(23,20,22,.88)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.tc-community .tc-layout{
+  width:100%;max-width:none;margin:0;
+  grid-template-columns:270px minmax(0,1fr);
+}
+.tc-community .tc-sidebar{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.tc-community .tc-main{
+  width:100%;max-width:1280px;
+  padding-inline:clamp(22px,4vw,64px);
+}
+.tc-community .tc-side-nav button.is-active{
+  background:linear-gradient(90deg,rgba(143,16,40,.24),rgba(84,45,101,.12))!important;
+  box-shadow:none!important;
+}
+.tc-community .tc-sidebar__principle,
+.tc-community .tc-profile__section-title,
+.tc-community .tc-post__actions,
+.tc-community .tc-discovery__tabs,
+.tc-community .tc-inbox,
+.tc-community .tc-chat__header,
+.tc-community .tc-chat__composer,
+.tc-community .tc-thread-row,
+.tc-community .tc-article__rule,
+.tc-community .tc-article__end{
+  border-color:transparent!important;
+}
+.tc-community .tc-composer,
+.tc-community .tc-post,
+.tc-community .tc-empty-state,
+.tc-community .tc-profile__identity,
+.tc-community .tc-member-card,
+.tc-community .tc-public-profile,
+.tc-community .tc-editorial-card,
+.tc-community .tc-editorial__library,
+.tc-community .tc-article,
+.tc-community .tc-editorial-related,
+.tc-community .tc-editorial__empty,
+.tc-community .tc-messaging__workspace{
+  background:rgba(43,32,39,.48)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.tc-community .tc-editorial__featured{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(110deg,rgba(65,13,25,.72),rgba(36,23,29,.36) 58%,rgba(84,45,101,.2))!important;
+}
+.tc-community .tc-editorial-card__art,
+.tc-community .tc-editorial__featured-art{
+  background:transparent!important;
+  border:0!important;
+}
+.tc-community .tc-editorial-card__art img,
+.tc-community .tc-editorial__featured-art img,
+.tc-community .tc-article__hero img{
+  filter:saturate(1.08) contrast(1.04);
+}
+.tc-community .tc-editorial__grid{gap:clamp(20px,3vw,38px)}
+.tc-community .tc-editorial-card{overflow:hidden}
+.tc-community .tc-editorial-card__body{padding:22px 4px 26px}
+.tc-community .tc-editorial__library{padding:clamp(18px,3vw,34px) 0}
+.tc-community .tc-editorial__tools{border:0!important}
+.tc-community .tc-editorial__filters button{border-color:transparent!important}
+.tc-community .tc-article__closing{
+  border:0!important;
+  background:linear-gradient(110deg,rgba(65,13,25,.55),rgba(84,45,101,.18))!important;
+}
+@media(max-width:900px){
+  .tc-community .tc-layout{display:block}
+  .tc-community .tc-sidebar{display:none}
+  .tc-community .tc-main{max-width:none;padding-inline:clamp(18px,4vw,32px)}
+}
+@media(max-width:680px){
+  .tc-community .tc-topbar{border:0!important}
+  .tc-community .tc-main{padding-inline:18px}
+  .tc-community .tc-layout{background:linear-gradient(160deg,#171416,#24171D 78%)!important}
+}
