@@ -110,7 +110,7 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
 
   return (
     <section className="tc-messaging">
-      <div className="tc-messaging__heading"><span className="tc-eyebrow">CONVERSACIONES PRIVADAS</span><h1>Conectar,<br /><em>con respeto.</em></h1><p>Un mensaje es una invitación, no una obligación. Respeta los límites y la decisión de cada persona.</p></div>
+      <div className="tc-messaging__heading"><span className="tc-eyebrow">MENSAJES, CONEXIONES Y COMPLICIDAD</span><h1>Conectar,<br /><em>con respeto.</em></h1><p>Un mensaje puede abrir una puerta; la otra persona decide si quiere cruzarla. Sin presión, sin insistencia.</p></div>
       {error && <div className="tc-recovery" role="alert"><p className="tc-form-error">{error}</p><button type="button" onClick={() => void loadInitial()} disabled={loading}>Reintentar carga</button></div>}
       {notice && <p className="tc-success-message" role="status">{notice}</p>}
       <div className="tc-messaging__workspace">
@@ -134,14 +134,14 @@ export function MessagingPage({ currentMemberId, initialContact }: Props) {
             <>
               <header className="tc-chat__header"><button className="tc-chat__back" type="button" onClick={() => { setActiveId(''); setDraftContact(null); }} aria-label="Volver a conversaciones"><ArrowLeft size={18} /></button><span className="tc-thread-row__avatar"><UserRound size={18} /></span><div><strong>{activeThread.alias}</strong><small>Conversación privada</small></div></header>
               <div className="tc-chat__messages">
-                {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Empieza con respeto.</h3><p>Un saludo sencillo puede abrir una conversación. La otra persona siempre puede decidir si responder.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time>{item.fromId !== currentMemberId && <SafetyReportButton type="message" id={item.id} compact />}</div>)}
+                {activeThread.messages.length === 0 ? <div className="tc-chat__empty"><MessageCircle size={25} /><h3>Rompe el hielo con naturalidad.</h3><p>Una pregunta con chispa puede ser el comienzo. Dale espacio a la respuesta y también al silencio.</p></div> : activeThread.messages.map(item => <div className={item.fromId === currentMemberId ? 'tc-message tc-message--mine' : 'tc-message'} key={item.id}><p>{item.body}</p><time>{formatTime(item.createdAt)}</time>{item.fromId !== currentMemberId && <SafetyReportButton type="message" id={item.id} compact />}</div>)}
               </div>
               <form className="tc-chat__composer" onSubmit={sendMessage}><textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1200} rows={2} placeholder="Escribe un mensaje…" /><button type="submit" disabled={sending || !body.trim()} aria-label="Enviar mensaje">{sending ? <LoaderCircle className="tc-spin" size={18} /> : <Send size={18} />}</button></form>
             </>
-          ) : <div className="tc-chat__empty tc-chat__empty--welcome"><MessageCircle size={30} /><h3>Tu espacio de conversación.</h3><p>Elige una conversación o inicia una nueva con alguien del directorio.</p></div>}
+          ) : <div className="tc-chat__empty tc-chat__empty--welcome"><MessageCircle size={30} /><h3>Aquí las conversaciones toman otro rumbo.</h3><p>Retoma una charla o conoce a alguien del directorio. La complicidad se construye entre dos.</p></div>}
         </div>
       </div>
-      <p className="tc-messaging__privacy"><span>Privacidad y límites</span> Las cuentas bloqueadas no pueden intercambiar mensajes. No compartas datos personales o de contacto sin confianza y consentimiento.</p>
+      <p className="tc-messaging__privacy"><span>Privacidad y límites</span> El bloqueo corta el contacto entre cuentas. Comparte datos personales solo cuando quieras y exista confianza y consentimiento.</p>
     </section>
   );
 }
