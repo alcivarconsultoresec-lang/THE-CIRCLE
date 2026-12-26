@@ -1743,3 +1743,16 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - Los cambios se escribieron en la rama de trabajo; no se modificó producción ni se creó una rama nueva.
 - Pendiente: CI del commit final, inspección visual real en escritorio/móvil y confirmación del despliegue Preview.
 - Este registro no certifica por sí solo la adecuación fotográfica de cada recurso; la selección debe revisarse visualmente en la interfaz.
+
+
+## Registro 022 · Reconciliación de rama y desbloqueo de previews
+**Fecha:** 2026-12-26  
+**Rama:** `ux/package-01-entry`
+
+- Se integró el estado actualizado de `main` en la rama de trabajo mediante un commit de merge, preservando los cuatro archivos del paquete visual.
+- Se comprobó que los cinco recursos editoriales referenciados existen en `public/assets/editorial/`.
+- Se confirmó que las clases estructurales de shell y Editorial utilizadas por los overrides existen en los componentes.
+- GitHub Actions run 101 aprobó instalación limpia, validación de API, TypeScript y Vite build.
+- Se eliminó el comando de Ignored Build Step de Vercel (valor automático), que estaba cancelando las Preview con código 0 antes de compilar. Esto restablece el comportamiento normal de despliegue para nuevos commits.
+- No se modificó el alias de producción ni se fusionó el PR visual.
+- Pendiente: confirmar una Preview READY y revisar el resultado visual en navegador antes de promoverlo.
