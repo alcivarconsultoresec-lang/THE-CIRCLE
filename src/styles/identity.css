@@ -507,3 +507,14 @@ body{background:#171416!important;color:#F3E8E8}
  .tc-contact-request-row>div{width:100%}
  .tc-contact-request-row button{flex:1}
 }
+
+
+/* Account deletion: explicit, visually distinct and keyboard-operable. */
+.tc-profile-delete{margin-top:2rem;padding:1.5rem;border:1px solid rgba(217,104,40,.38);border-radius:18px;background:rgba(65,13,25,.18)}
+.tc-profile-delete h2{margin:.55rem 0;font-family:inherit;font-size:1.2rem;color:#f3e8e8}
+.tc-profile-delete p{max-width:62ch;color:#cdbfc2;line-height:1.6}
+.tc-profile-delete form{display:grid;gap:.75rem;max-width:420px}
+.tc-profile-delete label{color:#e7dadd;font-size:.9rem}
+.tc-profile-delete input{width:100%;min-height:44px;padding:.7rem .85rem;border:1px solid rgba(243,232,232,.25);border-radius:10px;background:#171416;color:#fff}
+.tc-danger-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.7rem 1rem;border:1px solid #d96828;border-radius:999px;background:#410d19;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.tc-danger-button:disabled{opacity:.45;cursor:not-allowed}
