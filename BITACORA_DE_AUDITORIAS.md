@@ -1461,3 +1461,5 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Seguridad:** enlace de un solo uso, vencimiento a 30 minutos, almacenamiento privado cifrado heredado, contraseña nueva de 10–128 caracteres. La entrega real del correo depende de configurar las tres variables de entorno.
 - **Validación:** pendiente de compilación Preview y prueba end-to-end de envío/consumo de enlace tras configurar Resend. No se declara recuperación operativa hasta esa prueba.
 - **Rama:** `ux/package-01-entry`. No se crea otra rama ni se modifica `main`/producción.
+
+- **Nota de despliegue:** se prepara un commit de rama sin la marca `[preview]` para que la regla de exclusión de Vercel permita compilar la Preview; el commit documental previo quedaba excluido por esa regla.
