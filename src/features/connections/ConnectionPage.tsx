@@ -58,7 +58,7 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
         const Icon = topic.icon;
         const recent = latestByTopic.get(topic.id) || [];
         return (
-          <article className="tc-topic-card" key={topic.id} style={{background:linear-gradient(155deg,#30212A 0%,#24171D 72%,#1D171B 100%),borderColor:"#62414C",color:"#F3E8E8",boxShadow:"0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035)"}}>
+          <article className="tc-topic-card" key={topic.id} style={{background:'linear-gradient(155deg,#30212A 0%,#24171D 72%,#1D171B 100%)',borderColor:"#62414C",color:"#F3E8E8",boxShadow:"0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035)"}}>
             <div className="tc-topic-card__top"><span className="tc-topic-card__icon" style={{background:"#41212B",color:"#F2D39A"}}><Icon size={20} /></span><span className="tc-topic-card__count" style={{color:"#D8C9CD"}}>{recent.length} {recent.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
             <img className="tc-topic-card__image" src={topic.image} alt="" loading="lazy" />
             <h2 style={{color:"#F7EFF0"}}>{topic.title}</h2>
