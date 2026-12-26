@@ -1363,3 +1363,19 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Validación:** commit enviado a Preview; build y comprobación visual se registran por separado cuando concluyan.
 
 - **Preview de corrección:** generar deployment de revisión con la paleta oscura aplicada; commit marcado `[preview]`.
+
+
+## Registro 008 — Atmósfera visual, medios y transiciones
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Motivo:** revisión de la Preview con capturas reales: el módulo Historias aún conservaba fondo crema y algunas imágenes del feed incluían bandas claras integradas en el archivo original.
+- **Superficies:** Historias pasa a una composición carbón/borgoña con reflejos radiales, líneas orbitales discretas y bordes dorados; los estados de creación y visualización de historias también adoptan la paleta oscura.
+- **Medios:** las imágenes de publicaciones se presentan en un marco vertical centrado, con recorte de las bandas laterales incorporadas en ciertos artes. No se modifica el archivo almacenado ni la persistencia de medios.
+- **Movimiento:** se incorporan transiciones nativas entre secciones mediante View Transitions API, con alternativa inmediata en navegadores no compatibles y respeto de `prefers-reduced-motion`.
+- **Microinteracciones:** elevación sutil en historias, acento lateral al pasar sobre publicaciones y respuesta cromática breve en acciones; sin partículas, animaciones continuas ni WebGL decorativo.
+- **Rendimiento:** se priorizan CSS/SVG y propiedades de transformación/opacidad; no se incorpora Three.js ni carga de modelos 3D en esta fase. La profundidad se resuelve con capas, gradientes, sombras y geometría circular, coherente con el símbolo de marca.
+- **Archivos modificados:** `src/app/rebuild.css`, `src/app/CommunityShell.tsx`.
+- **Preservación:** sin cambios a autenticación, endpoints, almacenamiento, carga de imágenes ni contratos del feed.
+- **Verificación:** cambios registrados en la rama de trabajo. Build y estado de Preview se comprobarán por separado; el encuadre final de imágenes debe revisarse con la Preview en escritorio y móvil.
+- **Producción:** no se modifica `main`, no se fusiona la PR y no se promociona ningún deployment.
