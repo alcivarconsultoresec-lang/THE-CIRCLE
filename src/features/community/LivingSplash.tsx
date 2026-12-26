@@ -15,7 +15,7 @@ const images: Partial<Record<SplashVariant, string>> = {
   community: '/assets/splash/splash-comunidad.webp',
   editorial: '/assets/splash/splash-cine-debate.webp',
   partners: '/assets/splash/splash-partners.webp',
-  profile: '/assets/splash/splash-exploracion.webp'
+  discovery: '/assets/splash/splash-exploracion.webp'
 };
 
 export function LivingSplash({ variant, eyebrow, title, highlight, description, action, compact = false }: Props) {
