@@ -616,3 +616,23 @@ body{background:#171416!important;color:#F3E8E8}
   .tc-community .tc-main{padding-inline:18px}
   .tc-community .tc-layout{background:linear-gradient(160deg,#171416,#24171D 78%)!important}
 }
+
+
+/* Registro 023 · Unificar el shell y corregir selección fotográfica editorial. */
+.tc-community .tc-topbar{border-bottom:0!important}
+.tc-community .tc-layout{border:0!important;box-shadow:none!important}
+.tc-community .tc-sidebar{border-right:0!important}
+.tc-community .tc-sidebar__welcome{border:0!important}
+.tc-community .tc-sidebar__principle{border-top:0!important}
+.tc-community .tc-main{border:0!important}
+.tc-community .tc-editorial-card,
+.tc-community .tc-editorial__featured,
+.tc-community .tc-editorial__library,
+.tc-community .tc-article,
+.tc-community .tc-editorial-related{outline:0!important}
+.tc-community .tc-editorial__featured-art img,
+.tc-community .tc-editorial-card__art img,
+.tc-community .tc-article__hero img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  filter:saturate(1.16) contrast(1.06);
+}
