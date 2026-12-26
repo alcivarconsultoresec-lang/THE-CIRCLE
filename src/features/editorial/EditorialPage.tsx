@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LivingSplash } from '../community/LivingSplash';
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, Sparkles } from 'lucide-react';
 import { editorialArticles, editorialCategories, type EditorialArticle, type EditorialCategory } from './editorialContent';
 
@@ -50,10 +51,7 @@ export function EditorialPage() {
 
   return (
     <section className="tc-editorial">
-      <header className="tc-editorial__masthead">
-        <div><span className="tc-eyebrow">THE CIRCLE · DESEO, CULTURA Y CURIOSIDAD</span><h1>Ideas que despiertan<br /><em>algo más.</em></h1><p>Deseo, cultura, vínculos y exploración. Lecturas para ampliar la mirada, poner ideas en común y descubrir qué te mueve.</p></div>
-        <div className="tc-editorial__stamp"><BookOpen size={24} /><span>IDEAS<br />SIN FILTRO</span></div>
-      </header>
+      <LivingSplash variant="editorial" eyebrow="THE CIRCLE · DESEO, CULTURA Y CURIOSIDAD" title="Ideas que despiertan" highlight="algo más." description="Deseo, cultura, vínculos y exploración. Lecturas para ampliar la mirada, poner ideas en común y descubrir qué te mueve." />
 
       <div className="tc-editorial__featured">
         <div className="tc-editorial__featured-copy"><span className="tc-editorial-kicker">PARA ABRIR EL JUEGO · {featured.category.toUpperCase()}</span><h2>{featured.title}</h2><p>{featured.excerpt}</p><div className="tc-editorial__meta"><span>{featured.author}</span><span><Clock3 size={14} /> {featured.readMinutes} min</span></div><button type="button" onClick={() => setSelected(featured)}>Leer artículo <ArrowRight size={17} /></button></div>
