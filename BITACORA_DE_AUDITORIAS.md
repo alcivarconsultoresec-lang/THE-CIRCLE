@@ -1406,3 +1406,17 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Preservación:** sin cambios en datos, directorio, perfiles, bloqueo, mensajes ni autenticación.
 - **Verificación:** pendiente build y revisión renderizada en ambos tamaños; no se declara conformidad visual hasta revisar la Preview.
 - **Flujo de trabajo:** continuar sobre `ux/package-01-entry`; evitar ramas nuevas para este paquete. No fusionar a `main` ni modificar producción sin autorización.
+
+
+## Registro 011 — Superficies marfil y contraste en tarjetas temáticas
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`; se continúa sobre la rama existente.
+- **Evidencia:** captura móvil aportada por el usuario. Las tarjetas de resumen y la tarjeta temática «Conversación libre» aparecen en marfil; varios textos quedan prácticamente ilegibles. El bloque «Conversación reciente» repite el problema.
+- **Causa identificada en CSS:** reglas tardías de `src/app/rebuild.css` restablecían fondos claros y tipografía oscura para `.tc-connections__summary`, `.tc-topic-card`, `.tc-topic-card__latest` y `.tc-connections__note`. La capa de identidad no estaba anulando de forma completa esas reglas heredadas.
+- **Corrección:** se añaden overrides explícitos en `src/styles/identity.css` para resumen, tarjetas temáticas, iconos, contadores, títulos, descripciones, bloque de conversación reciente, acciones, buscador, nota informativa y estado vacío. Superficies carbón/borgoña y texto claro de alto contraste; dorado y rosa claro quedan reservados para acentos legibles.
+- **Responsive:** mismos pares de contraste para escritorio y móvil; se conserva la composición y el contenido.
+- **Alcance:** corrección visual solamente. No se alteran publicaciones, datos, navegación, API, autenticación ni almacenamiento.
+- **Commit de código:** `441e7a0834c4bf66190c567b6ef1910aff8ee416`.
+- **Validación:** requiere despliegue de Preview y revisión visual posterior. No se declara certificación WCAG ni se afirma que el navegador ya muestre el cambio antes de que termine el deployment.
+- **Producción:** `main` y producción permanecen intactos; no se fusiona ni promociona.
