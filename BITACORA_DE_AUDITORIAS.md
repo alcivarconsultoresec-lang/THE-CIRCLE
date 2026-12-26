@@ -1673,3 +1673,18 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - **Seguridad residual:** el control de contacto no sustituye rate limiting, moderación operativa ni pruebas de abuso. Tampoco es una certificación de seguridad.
 - **Validación final:** GitHub Actions run [51996870197](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/actions/runs/51996870197) terminó en **success**. La instalación limpia de dependencias y el paso **Compile and build** terminaron correctamente sobre el conjunto final del código. Vercel Preview deployment `dpl_FcUs6r5Txv5PGUwByDyNx7ZrHpoP` quedó **READY** en https://the-circle-community-jxb30wta5.vercel.app/, asociado al commit `de4bf4031bcea346dc85ac42573497a1554dd2c2`. No se declara recorrido E2E ni prueba de abuso aprobada.
 - **Producción:** sin cambios. No se ha fusionado a `main`.
+
+
+## Registro 019 — Almacenamiento externo S3-compatible para imágenes privadas
+
+- **Fecha:** 26 de diciembre de 2026
+- **Rama:** `ux/package-01-entry`
+- **Alcance:** desacoplar los archivos multimedia del almacenamiento de registros JSON y habilitar un bucket S3-compatible (Cloudflare R2 o Backblaze B2) sin migración destructiva.
+- **Estado de implementación:** adaptador incorporado en código; permanece desactivado hasta configurar credenciales en el entorno de Vercel.
+- **Persistencia estructurada:** continúa en Vercel Blob. Este cambio no migra miembros, credenciales, publicaciones, mensajes ni índices.
+- **Compatibilidad:** al activar S3, las lecturas prueban primero el bucket configurado y luego Vercel Blob para recuperar imágenes históricas; las nuevas imágenes se escriben en S3. Las eliminaciones intentan retirar el objeto de ambos almacenes.
+- **Seguridad:** el bucket debe permanecer privado. La API conserva la autorización de sesión y la comprobación de acceso antes de entregar imágenes; las credenciales S3 solo se usan en servidor. No se generan URLs públicas ni se exponen claves al navegador.
+- **Proveedores:** adaptador genérico S3 Signature V4, válido para endpoints compatibles. Para Cloudflare R2 usar endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, región `auto`; para Backblaze B2 usar el endpoint S3 y región asignados por B2.
+- **Variables requeridas:** `THE_CIRCLE_S3_ENDPOINT`, `THE_CIRCLE_S3_BUCKET`, `THE_CIRCLE_S3_REGION`, `THE_CIRCLE_S3_ACCESS_KEY_ID`, `THE_CIRCLE_S3_SECRET_ACCESS_KEY`. Configuración parcial provoca error explícito; si no se define ninguna, se mantiene Vercel Blob.
+- **Límites conocidos:** la carga sigue pasando por la función API y usa base64 en el cuerpo HTTP; todavía no es carga directa navegador-a-bucket. No se certifica capacidad para 500 miembros ni se declara una cuota global/por miembro. La comprobación de existencia previa de objetos nuevos en S3 no equivale a una reserva transaccional.
+- **Validación pendiente:** build/CI de la rama y pruebas con un bucket real configurado. No se han creado buckets ni credenciales y no se ha modificado producción.

@@ -1,4 +1,5 @@
 import { del, list, put } from '@vercel/blob';
+import { deleteMedia, readMedia, storeMedia } from './_media-storage.js';
 import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'circle_session';
@@ -49,12 +50,7 @@ async function purgeExpiredStories() {
   const expired = records.filter(item => item && Number.isFinite(item.value.expiresAt) && item.value.expiresAt <= Date.now());
   for (const item of expired) {
     await del(item.blob.url).catch(() => {});
-    if (item.value.mediaId) {
-      const media = await list({ prefix: 'community/media/' + item.value.mediaId, limit: 1 });
-      for (const blob of media.blobs) {
-        if (blob.pathname === 'community/media/' + item.value.mediaId) await del(blob.url).catch(() => {});
-      }
-    }
+    if (item.value.mediaId) await deleteMedia('community/media/' + item.value.mediaId).catch(() => {});
   }
   return expired.length;
 }
@@ -374,12 +370,12 @@ export default async function handler(req, res) {
         ...comments.filter(x=>x.value.authorId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
         ...reactions.filter(x=>x.value.memberId===member.id||ownPostIds.has(x.value.postId)).map(x=>x.blob.url),
         ...reports.filter(x=>x.value.reporterId===member.id).map(x=>x.blob.url),
-        ...ownPostMedia.map(id=>'community/media/'+id),
-        ...ownStoryMedia.map(id=>'community/media/'+id)
+        ...[]
       ]);
-      const mediaBlobs = await list({prefix:'community/media/',limit:3000});
-      for (const blob of mediaBlobs.blobs) if (remove.has(blob.pathname)) remove.add(blob.url);
       await Promise.all([...remove].map(value=>del(value).catch(()=>{})));
+      const ownedMediaPaths = [...ownPostMedia, ...ownStoryMedia].map(id => 'community/media/' + id);
+      if (memberRecord?.value?.avatarPath) ownedMediaPaths.push(memberRecord.value.avatarPath);
+      await Promise.all(ownedMediaPaths.map(path => deleteMedia(path).catch(() => {})));
       if (credential) await del(credential.blob.url).catch(()=>{});
       if (memberRecord?.value?.avatarPath) {
         const avatar=await list({prefix:memberRecord.value.avatarPath,limit:1});
@@ -512,16 +508,11 @@ export default async function handler(req, res) {
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const path = 'community/avatars/' + member.id + '.' + ext;
       const previousPath = member.avatarPath;
-      await put(path, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: mime });
+      await storeMedia(path, bytes, mime, true);
       member.avatarPath = path;
       member.updatedAt = new Date().toISOString();
       await write('community/members/' + member.id + '.json', member);
-      if (previousPath && previousPath !== path) {
-        const previous = await list({ prefix: previousPath, limit: 1 });
-        for (const blob of previous.blobs) {
-          if (blob.pathname === previousPath) await del(blob.url).catch(() => {});
-        }
-      }
+      if (previousPath && previousPath !== path) await deleteMedia(previousPath).catch(() => {});
       return json(res, 200, { ok: true });
     }
 
@@ -553,14 +544,11 @@ export default async function handler(req, res) {
       const target = targetId === member.id ? member : (await readPath('community/members/' + targetId + '.json'))?.value;
       if (!target || target.status !== 'active' || !target.avatarPath) return res.status(404).end();
       if (targetId !== member.id && ((Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(targetId)) || (Array.isArray(target.blockedMemberIds) && target.blockedMemberIds.includes(member.id)))) return res.status(404).end();
-      const found = await list({ prefix: target.avatarPath, limit: 1 });
-      const blob = found.blobs.find(x => x.pathname === target.avatarPath);
-      if (!blob) return res.status(404).end();
-      const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
-      if (!response.ok) return res.status(404).end();
-      res.setHeader('Content-Type', response.headers.get('content-type') || 'image/jpeg');
+      const media = await readMedia(target.avatarPath);
+      if (!media) return res.status(404).end();
+      res.setHeader('Content-Type', media.contentType || 'image/jpeg');
       res.setHeader('Cache-Control', 'private, no-store');
-      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
+      return res.status(200).send(media.bytes);
     }
 
     if (action === 'feed' && req.method === 'GET') {
@@ -645,7 +633,7 @@ export default async function handler(req, res) {
         const bytes = Buffer.from(encoded,'base64');
         if (!bytes.length || bytes.length > 1_500_000) return json(res,413,{error:'La imagen debe pesar como máximo 1,5 MB.'});
         mediaId = randomUUID();
-        await put('community/media/'+mediaId,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:mime});
+        await storeMedia('community/media/' + mediaId, bytes, mime, false);
       }
       if (!body && !mediaId) return json(res,400,{error:'Añade un texto o una imagen a tu historia.'});
       const story = {id:randomUUID(),authorId:member.id,authorAlias:member.alias,body,mediaId,createdAt:new Date().toISOString(),expiresAt:Date.now()+86400000,status:'active'};
@@ -653,8 +641,7 @@ export default async function handler(req, res) {
         await write('community/stories/'+story.id+'.json',story);
       } catch (error) {
         if (mediaId) {
-          const orphan = await list({prefix:'community/media/'+mediaId,limit:1});
-          for (const blob of orphan.blobs) if (blob.pathname==='community/media/'+mediaId) await del(blob.url).catch(() => {});
+          await deleteMedia('community/media/' + mediaId).catch(() => {});
         }
         throw error;
       }
@@ -683,14 +670,11 @@ export default async function handler(req, res) {
         }
       }
       if (!allowed) return res.status(404).end();
-      const found = await list({prefix:'community/media/'+mediaId,limit:1});
-      const blob = found.blobs.find(x=>x.pathname==='community/media/'+mediaId);
-      if (!blob) return res.status(404).end();
-      const response=await fetch(blob.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});
-      if (!response.ok) return res.status(404).end();
-      res.setHeader('Content-Type',response.headers.get('content-type')||'image/jpeg');
-      res.setHeader('Cache-Control','private, no-store');
-      return res.status(200).send(Buffer.from(await response.arrayBuffer()));
+      const media = await readMedia('community/media/' + mediaId);
+      if (!media) return res.status(404).end();
+      res.setHeader('Content-Type', media.contentType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.status(200).send(media.bytes);
     }
 
     if (action === 'contact-requests' && req.method === 'GET') {
@@ -815,15 +799,14 @@ export default async function handler(req, res) {
         const bytes = Buffer.from(encoded, 'base64');
         if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
         mediaId = randomUUID();
-        await put('community/media/' + mediaId, bytes, { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: mime });
+        await storeMedia('community/media/' + mediaId, bytes, mime, false);
       }
       const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
       try {
         await write('community/posts/' + post.id + '.json', post);
       } catch (error) {
         if (mediaId) {
-          const orphan = await list({ prefix: 'community/media/' + mediaId, limit: 1 });
-          for (const blob of orphan.blobs) if (blob.pathname === 'community/media/' + mediaId) await del(blob.url).catch(() => {});
+          await deleteMedia('community/media/' + mediaId).catch(() => {});
         }
         throw error;
       }
