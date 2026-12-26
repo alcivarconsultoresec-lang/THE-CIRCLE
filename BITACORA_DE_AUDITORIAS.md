@@ -1303,3 +1303,14 @@ Corrección complementaria del mismo entregable: la pantalla de entrada expresa 
 - **Lockfile persistido:** commit generado por el workflow `9bf3c280c24ed81dd76acad5797a83ac979b84d0`. Se verificó que la raíz de `package-lock.json` incluye `@vercel/blob: 2.4.0`.
 - **Estado de producción:** `main` permanece en `0450ace74c58d1a15f27ce8f684ff607275ae474`; no se hizo merge ni despliegue manual. El estado Vercel sigue reportando `build-rate-limit`, independiente del build exitoso de GitHub Actions.
 - **Alcance de la validación:** compilación automatizada confirmada. No equivale a pruebas E2E, recorrido real en navegador, validación de almacenamiento en producción ni certificación de la experiencia completa.
+
+
+## 2026-12-26 — Preparación de candidata para despliegue
+
+- Comparación GitHub: `ux/package-01-entry` está 167 commits por delante de `main`, sin divergencia (`behind_by: 0`). El commit base de `main` es `0450ace74c58d1a15f27ce8f684ff607275ae474`.
+- La rama de trabajo tiene un workflow de GitHub Actions que reconcilia el lockfile, ejecuta `npm ci` y `npm run build`. Las ejecuciones registradas `51851365473` y `51851461348` finalizaron correctamente.
+- El proyecto Vercel `the-circle-community` tiene configurado un Ignored Build Step que cancela la rama `ux/package-01-entry` salvo que el mensaje del commit incluya `[preview]`. Esta condición está en la configuración del proyecto, no en `vercel.json`.
+- El proyecto tiene SSO habilitado para Preview. Un despliegue Preview puede requerir acceso autenticado para su revisión.
+- Se solicita una nueva ejecución Preview con un commit documental etiquetado `[preview]`; esto no modifica `main`, alias productivo ni datos persistentes.
+- La compilación exitosa no certifica E2E, autenticación en runtime, carga/lectura de medios, moderación ni comportamiento visual en dispositivos. Esos puntos requieren revisión de la candidata desplegada antes de autorizar producción.
+- La producción no se modifica en esta etapa.
