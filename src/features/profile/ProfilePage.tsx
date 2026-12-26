@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { LivingSplash } from '../community/LivingSplash';
 import { Camera, Check, Circle, CircleCheck, LoaderCircle, Save, ShieldCheck, UserRound } from 'lucide-react';
 import { messageOf, request } from '../../app/api';
 import type { Member } from '../../app/types';
@@ -111,11 +112,7 @@ export function ProfilePage({ member, onUpdated }: Props) {
 
   return (
     <section className="tc-profile">
-      <div className="tc-profile__heading">
-        <span className="tc-eyebrow">TU ESPACIO PERSONAL</span>
-        <h1>Tu perfil,<br /><em>tu manera de estar.</em></h1>
-        <p>Comparte solo aquello que quieras hacer visible. Tu privacidad también forma parte de la experiencia.</p>
-      </div>
+      <LivingSplash variant="profile" eyebrow="TU ESPACIO PERSONAL" title="Tu perfil," highlight="tu manera de estar." description="Comparte solo aquello que quieras hacer visible. Tu privacidad también forma parte de la experiencia." compact />
       <div className="tc-profile__identity">
         <div className="tc-profile__avatar">
           {member.hasAvatar && !avatarFailed
