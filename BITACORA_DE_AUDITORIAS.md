@@ -1647,3 +1647,29 @@ La principal reserva ya no es estética: es de convivencia y operación. Antes d
 - Se actualizó únicamente este documento de bitácora.
 - No se modificó código de aplicación, API, recursos, datos persistentes ni variables de entorno.
 - No se borraron cuentas, publicaciones, mensajes, historias ni archivos.
+
+
+## Registro 018 — Solicitud de contacto y consentimiento previo para mensajería privada
+
+- **Fecha:** 26 de diciembre de 2026.
+- **Rama:** `ux/package-01-entry`.
+- **Objetivo:** cerrar el hallazgo A-01 del Registro 017. Evitar que un miembro pueda iniciar mensajes privados no solicitados a cualquier persona del directorio.
+- **Implementación backend (`api/community.js`):**
+  - Se incorporaron solicitudes de contacto con estados pendientes, aceptadas, rechazadas y canceladas.
+  - La persona destinataria puede aceptar o rechazar una solicitud.
+  - La API crea una relación de contacto aceptada solo después de la aceptación explícita.
+  - El endpoint de envío de mensajes exige una relación aceptada; conocer el ID de otro miembro ya no basta para escribirle.
+  - La bandeja omite conversaciones sin relación aceptada.
+  - Bloquear a un miembro revoca la relación de contacto y cancela solicitudes pendientes en ambos sentidos; desbloquear no restaura el consentimiento anterior.
+  - Se impide generar una solicitud duplicada si ya existe una solicitud pendiente en sentido inverso.
+- **Implementación frontend (`src/features/messaging/MessagingPage.tsx`):**
+  - La opción «Nuevo» permite seleccionar un miembro y solicitar permiso para conversar.
+  - El compositor de mensajes permanece bloqueado hasta que la otra persona acepte.
+  - Se muestran solicitudes recibidas con acciones Aceptar/Rechazar y solicitudes enviadas pendientes.
+  - Se incorpora actualización manual del estado de solicitudes y conexiones.
+- **Estilos:** controles de solicitudes añadidos a `src/styles/identity.css`, manteniendo la identidad carbón/borgoña.
+- **Compatibilidad:** las conversaciones históricas sin registro de consentimiento aceptado dejan de mostrarse y no permiten nuevos mensajes. No se ha convertido automáticamente una conversación antigua en consentimiento vigente.
+- **Datos:** se usan nuevas rutas privadas en Vercel Blob bajo `community/contact-requests/` y `community/connections/`. No se borraron registros históricos ni mensajes.
+- **Seguridad residual:** el control de contacto no sustituye rate limiting, moderación operativa ni pruebas de abuso. Tampoco es una certificación de seguridad.
+- **Validación:** cambios de API, interfaz y estilos guardados en la rama. La ejecución de CI del commit intermedio fue cancelada al recibir nuevas actualizaciones; por tanto, no se declara todavía compilación verificada ni recorrido E2E aprobado. La verificación de CI se realizará sobre el conjunto final de cambios antes de considerar el paquete cerrado.
+- **Producción:** sin cambios. No se ha fusionado a `main`.
