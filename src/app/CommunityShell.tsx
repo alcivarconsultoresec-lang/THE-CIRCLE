@@ -199,7 +199,7 @@ export function CommunityShell({ member, onLogout }: Props) {
                 <div className="tc-composer__bottom">
                   <div className="tc-composer__tools">
                     <label className="tc-image-picker"><ImagePlus size={17} /><span>{preparingImage ? 'Preparando…' : 'Añadir imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparingImage || busy} /></label>
-                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Hablar sin filtro</option><option value="preguntas">¿Quién se suma?</option><option value="deseo">Ganas y preferencias</option><option value="exploracion">Encuentros</option><option value="cultura">Panoramas y datos</option><option value="experiencias">Historias reales</option><option value="fantasias">Fantasías y morbo</option><option value="fetichismos">Fetichismos</option><option value="bdsm">BDSM</option><option value="swinging">Swinging</option><option value="nudismo">Nudismo</option></select>
+                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Hablar sin filtro</option><option value="preguntas">¿Quién se suma?</option><option value="deseo">Ganas y preferencias</option><option value="exploracion">Encuentros</option><option value="cultura">Panoramas y datos</option><option value="experiencias">Historias reales</option><option value="fantasias">Fantasías y morbo</option><option value="fetichismos">Fetiches y gustos</option><option value="bdsm">BDSM</option><option value="swinging">Intercambio de parejas</option><option value="nudismo">Nudismo</option></select>
                   </div>
                   <button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparingImage || (!draft.trim() && !selectedImage)}><Send size={16} /> {busy ? 'Publicando…' : 'Publicar'}</button>
                 </div>
@@ -226,7 +226,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           )}
           <footer className="tc-commercial-footer">
             <div className="tc-commercial-footer__sponsor"><span className="tc-commercial-footer__eyebrow">GENTE CON GANAS DE CONOCERSE</span><span className="tc-commercial-footer__message">Fiestas, espacios y experiencias <em>para adultos.</em></span><span className="tc-commercial-footer__contact">PROPUESTAS PARA COLABORAR</span></div>
-            <div className="tc-commercial-footer__bottom"><span>THE CIRCLE · SANTIAGO · +18</span><span>Privacidad <i>·</i> Convivencia <i>·</i> Consentimiento</span></div>
+            <div className="tc-commercial-footer__bottom"><span>THE CIRCLE · SANTIAGO · +18</span><span>Privacidad <i>·</i> Acuerdos <i>·</i> Respeto mutuo</span></div>
           </footer>
         </main>
       </div>
