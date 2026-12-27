@@ -13,7 +13,7 @@ Evitar que el desarrollo y las pruebas de THE CIRCLE dependan de la cuota diaria
 - Conserva las rutas SPA y añade `/healthz` para comprobación de disponibilidad.
 - Adapta `/api/community` al manejador de la comunidad ya existente, sin reescribir la lógica de registro, sesión, publicaciones, perfiles, moderación o medios.
 - `package.json`: incorpora `npm start` y valida la sintaxis del servidor durante la compilación.
-- `render.yaml`: configuración reproducible de un servicio web de prueba en Render, plan gratuito y despliegue automático desde esta rama.
+- `render.yaml`: configuración reproducible de un servicio web de prueba en Render, plan gratuito y despliegue automático desde esta rama.\n- `netlify/functions/community.mjs`: adaptador de la misma API para Netlify Functions, incluida la respuesta binaria de imágenes y avatares.\n- `netlify.toml`: publicación de `dist/`, redirección de `/api/community` a la función y fallback SPA.
 
 ## Variables de entorno
 
