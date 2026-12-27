@@ -115,7 +115,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
 
   return (
     <section className="tc-discovery">
-      <LivingSplash variant="discovery" eyebrow="PERSONAS · INTERESES · CURIOSIDAD" title="Descubre el" highlight="círculo." description="Descubre personas con intereses afines, miradas distintas y ganas de conversar. La conexión empieza con curiosidad; cada quien decide hasta dónde." />
+      <LivingSplash variant="discovery" eyebrow="SOLTEROS · PAREJAS · GENTE CON GANAS" title="Encuentra tu" highlight="próximo encuentro." description="Conoce solteros, parejas y grupos de Santiago. Mira quién busca un polvo, un trío, una fiesta, nudismo o una conexión con beneficios. Las ganas tienen que ser mutuas." />
       <div className="tc-discovery__tabs">
         <button type="button" className={view === 'directory' ? 'is-active' : ''} onClick={() => { setView('directory'); setSearch(''); setNotice(''); }}><Users size={17} /> Directorio <span>{members.length}</span></button>
         <button type="button" className={view === 'blocked' ? 'is-active' : ''} onClick={() => { setView('blocked'); setSearch(''); setNotice(''); }}><Ban size={16} /> Bloqueados <span>{blocked.length}</span></button>
