@@ -94,7 +94,7 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
 
   return (
     <section className="tc-stories" aria-label="Historias de la comunidad">
-      <div className="tc-stories__heading"><div><span className="tc-eyebrow">LO QUE ESTÁ PASANDO AHORA</span><h2>Historias</h2></div><span>Momentos que duran 24 horas</span></div>
+      <div className="tc-stories__heading"><div><span className="tc-eyebrow">LO QUE SE ESTÁ MOVIENDO</span><h2>Historias</h2></div><span>Fotos, planes y calenturas por 24 horas</span></div>
       <div className="tc-stories__rail">
         <button type="button" className="tc-story-add" onClick={() => { setError(''); setCreating(true); }}>
           <span className="tc-story-add__ring"><Plus size={22} /></span><span>Tu historia</span>
@@ -112,13 +112,13 @@ export function StoriesBar({ currentMemberId, currentAlias }: Props) {
 
       {creating && <div className="tc-story-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !busy) setCreating(false); }}>
         <section className="tc-story-compose" role="dialog" aria-modal="true" aria-labelledby="tc-story-title">
-          <header><div><span className="tc-eyebrow">TU INSTANTE</span><h2 id="tc-story-title">Deja una pequeña señal de lo que te mueve</h2></div><button type="button" onClick={() => setCreating(false)} aria-label="Cerrar" disabled={busy}><X size={20} /></button></header>
+          <header><div><span className="tc-eyebrow">TU MOMENTO</span><h2 id="tc-story-title">Muestra qué haces, qué buscas o qué plan tienes</h2></div><button type="button" onClick={() => setCreating(false)} aria-label="Cerrar" disabled={busy}><X size={20} /></button></header>
           <form onSubmit={publish}>
-            <textarea value={draft} onChange={event => setDraft(event.target.value)} maxLength={420} placeholder="¿Qué te gustaría compartir hoy?" />
+            <textarea value={draft} onChange={event => setDraft(event.target.value)} maxLength={420} placeholder="¿Qué tienes ganas de mostrar hoy?" />
             {image && <div className="tc-story-compose__preview"><img src={image.previewUrl} alt="Vista previa de tu historia" /><button type="button" onClick={() => setImage(null)} aria-label="Quitar imagen"><X size={16} /></button></div>}
-            <div className="tc-story-compose__footer"><label className="tc-image-picker"><ImagePlus size={17} /><span>{preparing ? 'Preparando…' : 'Añadir imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparing || busy} /></label><span>{draft.length}/420</span><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparing || (!draft.trim() && !image)}><Send size={15} /> {busy ? 'Publicando…' : 'Compartir'}</button></div>
+            <div className="tc-story-compose__footer"><label className="tc-image-picker"><ImagePlus size={17} /><span>{preparing ? 'Preparando…' : 'Subir foto'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparing || busy} /></label><span>{draft.length}/420</span><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparing || (!draft.trim() && !image)}><Send size={15} /> {busy ? 'Publicando…' : 'Compartir'}</button></div>
           </form>
-          <p>Tu historia estará disponible para miembros activos durante 24 horas. Tú eliges qué mostrar.</p>
+          <p>Tu historia estará visible para miembros activos durante 24 horas. Publica solo fotos propias o autorizadas.</p>
         </section>
       </div>}
 
