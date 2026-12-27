@@ -33,17 +33,17 @@ export function EditorialPage() {
   return (
     <section className="tc-live-editorial">
       <header className="tc-live-masthead">
-        <div><span className="tc-live-kicker">THE CIRCLE <i/> SANTIAGO · +18</span><h1>Después de<br/><em>la medianoche.</em></h1><p>Relatos, encuentros, fantasías y escenas de una comunidad que no viene a mirar desde lejos.</p></div>
-        <div className="tc-live-masthead__stamp"><span>UN ESPACIO</span><strong>LIBERAL</strong><span>ADULTOS · +18</span></div>
+        <div><span className="tc-live-kicker">THE CIRCLE <i/> SANTIAGO · +18</span><h1>Después de<br/><em>la medianoche.</em></h1><p>Relatos de sexo, fiestas liberales, tríos, fetiches y encuentros. Para adultos que vienen a contar lo que buscan y encontrar con quién vivirlo.</p></div>
+        <div className="tc-live-masthead__stamp"><span>SANTIAGO</span><strong>LIBERAL</strong><span>ADULTOS · +18</span></div>
       </header>
 
       <button type="button" className="tc-live-feature" onClick={() => setSelected(featured)}>
         <img src={featured.image} alt=""/>
         <span className="tc-live-feature__veil"/>
-        <span className="tc-live-feature__copy"><small>EN PORTADA / {featured.category.toUpperCase()}</small><strong>{featured.title}</strong><em>{featured.excerpt}</em><b>Entrar en la historia <ArrowUpRight size={18}/></b></span>
+        <span className="tc-live-feature__copy"><small>EN PORTADA / {featured.category.toUpperCase()}</small><strong>{featured.title}</strong><em>{featured.excerpt}</em><b>Leer el relato <ArrowUpRight size={18}/></b></span>
       </button>
 
-      <div className="tc-live-stream-head"><div><span className="tc-live-kicker">SIN DISIMULOS</span><h2>Lo que pasa <em>puertas adentro.</em></h2></div><span className="tc-live-stream-head__note">HISTORIAS PARA ADULTOS</span></div>
+      <div className="tc-live-stream-head"><div><span className="tc-live-kicker">SIN DISIMULOS</span><h2>Lo que se busca <em>cuando cae la noche.</em></h2></div><span className="tc-live-stream-head__note">SEXO · FANTASÍAS · ENCUENTROS</span></div>
       <nav className="tc-live-categories" aria-label="Temas">{categories.map(category => <button type="button" key={category} className={filter===category?'is-active':''} onClick={() => setFilter(category)}>{category}</button>)}</nav>
       <div className="tc-live-grid">
         {visible.filter(article => filter === 'Todo' ? article.id !== featured.id : true).map((article,index) => <article className="tc-live-card" key={article.id}>
@@ -51,7 +51,7 @@ export function EditorialPage() {
           <div className="tc-live-card__body"><span>{article.dateLabel}</span><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => {setSelected(article);window.scrollTo({top:0,behavior:'smooth'});}}>Leer relato <ArrowUpRight size={16}/></button></div>
         </article>)}
       </div>
-      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Deseo sin pedir permiso para existir.</span></footer>
+      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Sexo, fantasías y encuentros. Sin caretas.</span></footer>
     </section>
   );
 }
