@@ -25,7 +25,7 @@ function decrypt(value) {
   return JSON.parse(Buffer.concat([decipher.update(Buffer.from(item.data, 'hex')), decipher.final()]).toString('utf8'));
 }
 async function readBlob(blob) {
-  const stored = await get(blob.pathname, { access: 'private', useCache: false });
+  const stored = await get(blob.pathname, { access: 'private', token: process.env.BLOB_READ_WRITE_TOKEN, useCache: false });
   if (!stored || stored.statusCode !== 200) throw new Error('Private storage read failed');
   return decrypt(await new Response(stored.stream).text());
 }
