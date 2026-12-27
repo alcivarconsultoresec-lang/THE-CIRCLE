@@ -50,8 +50,9 @@ async function writeJob(job) {
 }
 
 function applyMapping(workflow, mapping, value, label) {
-  if (!Array.isArray(mapping) || mapping.length !== 2) throw new Error('Workflow pack: mapping ' + label + ' inválido.');
-  const [nodeId, field] = mapping.map(String);
+  const pair = Array.isArray(mapping?.[0]) ? mapping[0] : mapping;
+  if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Workflow pack: mapping ' + label + ' inválido.');
+  const [nodeId, field] = pair.map(String);
   const node = workflow[nodeId];
   if (!node || !node.inputs || !(field in node.inputs)) throw new Error('Workflow pack: no existe el nodo/campo de ' + label + '.');
   node.inputs[field] = value;
