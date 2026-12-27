@@ -2028,3 +2028,16 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Publicación prevista:** Render Static Site conectado exclusivamente a `feat/image-generation-comfyui`; build `npm ci && npm run build`; artefacto `dist`. No se modifica `main`, no se fusiona el PR y no se toca ningún dato ni backend.
 - **Límite funcional:** este enlace es una vista de revisión de la Editorial real; registro, autenticación, feed y operaciones que dependen de `/api/community` no se ejecutan en un hosting estático. El sitio de aplicación normal conserva su flujo original.
 - **Verificación:** la compilación y la respuesta HTTP del sitio se registrarán después de que Render termine el build. No se declara todavía un resultado de build ni una validación visual.
+
+
+## Registro 032 — Bloqueo de publicación alternativa
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Último cambio de código:** `e85258c56b3eb995a91ab3105894d5065fb9928b` (modo de vista previa editorial).
+- **Intento de publicación:** creación de Render Static Site conectada a esta rama, con `npm ci && npm run build` y salida `dist`.
+- **Resultado:** Render rechazó la operación con HTTP 402 y código `billing_suspended`. No se creó un servicio ni un URL.
+- **Alternativa comprobada:** el repositorio tiene GitHub Pages habilitado a nivel de metadatos, pero las herramientas disponibles en esta sesión no permiten consultar/cambiar la fuente de publicación de Pages. El URL histórico tampoco pudo validarse desde el navegador de comprobación.
+- **Build:** no ejecutado. El entorno local no pudo resolver `github.com` al intentar clonar el repositorio, por lo que no fue posible descargar dependencias ni ejecutar `npm ci` / `npm run build`.
+- **Integridad:** no se modificó `main`, no se fusionó PR #8 y no se alteraron datos. No se declara compilación, publicación ni prueba visual completadas.
+- **Conclusión:** el modo de preview quedó incorporado en la rama, pero la entrega navegable sigue bloqueada por disponibilidad de hosting/build. No se debe presentar el preview Vercel antiguo ni la página GitHub del código como resultado.
