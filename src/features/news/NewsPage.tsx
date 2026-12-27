@@ -10,23 +10,23 @@ const newsItems: NewsItem[] = [
   {
     id: 'bienvenida',
     category: 'Comunicado', date: 'Diciembre 2026',
-    title: 'THE CIRCLE: una comunidad que se construye en conjunto',
-    excerpt: 'Abrimos un espacio para conectar curiosidad, conversación y experiencias desde el respeto y la libertad de cada persona.',
+    title: 'THE CIRCLE ya está abierto: ven a conocer gente',
+    excerpt: 'Abrimos un punto de encuentro para adultos que buscan sexo, fiestas, nudismo, fantasías y gente con ganas de compartir.',
     image: '/assets/editorial/hero-santiago.webp', featured: true,
     body: [
-      'THE CIRCLE inicia una nueva etapa como comunidad digital para personas adultas en Santiago. Queremos que este espacio crezca con las voces, intereses y aportes de quienes participan.',
-      'La propuesta combina conversación, contenidos, conexiones y descubrimiento. No hay una única manera de participar: cada persona decide qué compartir, qué explorar y cuáles son sus límites.',
-      'La convivencia se basa en el consentimiento, el respeto, la privacidad y la responsabilidad compartida. La comunidad se construye entre todas las personas que la integran.'
+      'THE CIRCLE es una comunidad adulta en Santiago para conocer solteros y parejas, publicar lo que buscas, compartir fotos propias, hablar sin caretas y proponer encuentros.',
+      'Aquí puedes buscar un amigo con derecho, proponer un trío, hablar de fantasías, organizar una fiesta u ofrecer un panorama nudista. Cada quien decide qué quiere y con quién.',
+      'La libertad es parte de la experiencia: nada de acoso, presión ni difusión de imágenes ajenas. Las ganas y los acuerdos tienen que ser mutuos.'
     ]
   },
   {
     id: 'convivencia',
     category: 'Comunidad', date: 'Diciembre 2026',
-    title: 'La experiencia empieza por cómo nos tratamos',
-    excerpt: 'Un recordatorio sobre las reglas que hacen posible una comunidad abierta, diversa y respetuosa.',
+    title: 'Las ganas son mutuas o no son',
+    excerpt: 'Aquí se viene a pasarlo bien: el respeto, la privacidad y los acuerdos hacen posible que todos disfruten.',
     image: '/assets/editorial/convivencia-respeto.webp',
     body: [
-      'Una comunidad interesante necesita algo más que publicaciones: necesita confianza. Eso implica conversar sin hostigar, respetar los límites y aceptar que cada persona puede cambiar de opinión.',
+      'Una comunidad abierta necesita confianza. Puedes coquetear, proponer y hablar claro; no puedes acosar, insistir ni tratar la desnudez como una invitación automática.',
       'No se permiten la exposición de datos privados, la difusión de imágenes ajenas sin autorización, el acoso ni el contenido sexual no solicitado.',
       'Si una interacción cruza un límite, utiliza las herramientas de denuncia disponibles. Cuidar el espacio es una tarea colectiva.'
     ]
@@ -34,8 +34,8 @@ const newsItems: NewsItem[] = [
   {
     id: 'privacidad',
     category: 'Seguridad', date: 'Diciembre 2026',
-    title: 'Tu privacidad también forma parte de la experiencia',
-    excerpt: 'Comparte con criterio: tú decides qué mostrar, cuándo hacerlo y con quién.',
+    title: 'Tus fotos, tus reglas',
+    excerpt: 'Muestra lo que quieras de ti. Las fotos y datos de otras personas no se comparten sin permiso.',
     image: '/assets/editorial/cultura-manos.webp',
     body: [
       'Antes de publicar una fotografía o un dato personal, revisa qué información puede revelar. Evita incluir ubicaciones, documentos o información de terceras personas.',
@@ -46,11 +46,11 @@ const newsItems: NewsItem[] = [
   {
     id: 'participacion',
     category: 'Participación', date: 'Diciembre 2026',
-    title: '¿Qué te gustaría encontrar en THE CIRCLE?',
-    excerpt: 'Las conversaciones, preguntas e ideas de los miembros ayudan a orientar los próximos contenidos.',
+    title: '¿Qué plan te gustaría armar?',
+    excerpt: 'Cuéntanos si buscas tríos, fiestas, nudismo, intercambio, amigos con derecho o nuevos encuentros.',
     image: '/assets/editorial/comunidad-movimiento.webp',
     body: [
-      'THE CIRCLE quiere ser una comunidad viva, no una cartelera estática. Por eso, las ideas y preguntas de sus miembros son parte central de su evolución.',
+      'THE CIRCLE se mueve con sus miembros. Publica tu búsqueda, propone una junta o comparte una idea para que otras personas se sumen.',
       'Puedes abrir conversaciones, proponer temas y compartir perspectivas. Procura hacerlo desde el respeto y sin asumir que todas las personas buscan lo mismo.',
       'La programación de contenidos y novedades se irá construyendo a partir de la participación real de la comunidad.'
     ]
@@ -103,7 +103,7 @@ export function NewsPage() {
   return (
     <section className="tc-news">
       <header className="tc-news__header">
-        <div><span className="tc-eyebrow">EL CANAL OFICIAL DE LA COMUNIDAD</span><h1>THE CIRCLE <em>NEWS</em></h1><p>Noticias, anuncios, historias y novedades que nacen dentro del Círculo.</p></div>
+        <div><span className="tc-eyebrow">LO QUE SE MUEVE EN EL CÍRCULO</span><h1>THE CIRCLE <em>NEWS</em></h1><p>Novedades, fiestas, propuestas y encuentros de nuestra comunidad.</p></div>
         <span className="tc-news__mark"><Newspaper size={34} /></span>
       </header>
       <div className="tc-news__section-label"><span><Sparkles size={15} /> DESTACADO</span><span>{featured.date}</span></div>
@@ -111,7 +111,7 @@ export function NewsPage() {
         <span className="tc-news-featured__image"><img src={featured.image} alt="" /><span>THE CIRCLE / NEWS</span></span>
         <span className="tc-news-featured__copy"><span className="tc-news-kicker">{featured.category}</span><strong>{featured.title}</strong><span>{featured.excerpt}</span><b>Leer noticia <ArrowRight size={16} /></b></span>
       </button>
-      <div className="tc-news__list-heading"><div><span className="tc-eyebrow">DESDE NUESTRA COMUNIDAD</span><h2>Últimas novedades</h2></div><span>{newsItems.length} publicaciones</span></div>
+      <div className="tc-news__list-heading"><div><span className="tc-eyebrow">DESDE NUESTRA COMUNIDAD</span><h2>Lo último del Círculo</h2></div><span>{newsItems.length} publicaciones</span></div>
       <div className="tc-news-grid">
         {newsItems.filter(item => item.id !== featured.id).map(item => (
           <article className="tc-news-card" key={item.id}>
@@ -122,7 +122,7 @@ export function NewsPage() {
           </article>
         ))}
       </div>
-      <p className="tc-news__note">Este es el canal de noticias y comunicados propios de THE CIRCLE. Las novedades se publican aquí cuando son confirmadas por el equipo.</p>
+      <p className="tc-news__note">Aquí publicamos novedades y comunicados confirmados por THE CIRCLE. Los encuentros solo se anuncian cuando están organizados.</p>
     </section>
   );
 }
