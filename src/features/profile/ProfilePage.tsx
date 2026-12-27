@@ -25,10 +25,10 @@ async function prepareAvatar(file: File): Promise<{ mime: string; data: string }
   const context = canvas.getContext('2d');
   if (!context) throw new Error('No se pudo procesar la imagen.');
   context.drawImage(source, 0, 0, canvas.width, canvas.height);
-  let quality = 0.84;
+  let quality = 0.82;
   let blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-  while (blob && blob.size > 1_450_000 && quality > 0.48) {
-    quality -= 0.1;
+  while (blob && blob.size > 350 * 1024 && quality > 0.38) {
+    quality = Math.max(0.38, quality - 0.08);
     blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', quality));
   }
   if (!blob || blob.size > 1_500_000) throw new Error('La imagen sigue siendo demasiado pesada. Prueba con otra foto.');
