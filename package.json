@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --check api/community.js && node --check api/_media-storage.js && tsc -b && vite build",
+    "build": "node --check api/community.js && node --check api/_community-storage.js && node --check api/_media-storage.js && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
@@ -17,7 +17,8 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
     "swiper": "^14.5.0",
-    "@vercel/blob": "2.4.0"
+    "@vercel/blob": "2.4.0",
+    "@neondatabase/serverless": "1.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
