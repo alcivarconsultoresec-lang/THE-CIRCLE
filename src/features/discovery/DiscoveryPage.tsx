@@ -105,7 +105,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
           </div>
           {profile.bio && <section className="tc-public-profile__section"><h2>Sobre mí</h2><p>{profile.bio}</p></section>}
           {profile.interests?.length ? <section className="tc-public-profile__section"><h2>Intereses</h2><div className="tc-interest-tags">{profile.interests.map(item => <span key={item}>{item}</span>)}</div></section> : null}
-          {profile.desires && <section className="tc-public-profile__section"><h2>Intereses personales</h2><p>{profile.desires}</p></section>}
+          {profile.desires && <section className="tc-public-profile__section"><h2>Lo que busca</h2><p>{profile.desires}</p></section>}
           {profile.boundaries && <section className="tc-public-profile__section"><h2>Límites y acuerdos</h2><p>{profile.boundaries}</p></section>}
           <div className="tc-public-profile__actions"><p><ShieldCheck size={17} /> Solo ves la información que esta persona decidió compartir.</p><div className="tc-public-profile__buttons"><button type="button" className="tc-primary-button tc-primary-button--small" onClick={() => onMessage?.({ id: profile.id, alias: profile.alias, city: profile.city, hasAvatar: profile.hasAvatar })}><MessageCircle size={16} /> Enviar mensaje</button><SafetyReportButton type="profile" id={profile.id} /><button type="button" className="tc-danger-button" disabled={actionBusy} onClick={() => void blockMember(profile.id)}><Ban size={16} /> Bloquear cuenta</button></div></div>
         </div>
