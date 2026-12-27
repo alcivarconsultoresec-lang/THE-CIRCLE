@@ -1,4 +1,4 @@
-import { del, get, list, put } from '@vercel/blob';
+import { del, get, list, put } from './_community-storage.js';
 import { deleteMedia, readMedia, storeMedia } from './_media-storage.js';
 import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
