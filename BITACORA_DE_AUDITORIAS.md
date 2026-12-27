@@ -1961,3 +1961,69 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - El widget utiliza las cuatro noticias definidas actualmente en frontend; el panel de administración/CMS editorial sigue sin implementarse.
 - La franja inferior es una ubicación visual preparada para partners; no está conectada a campañas, anunciantes ni analítica comercial.
 - La validación técnica del bundle no sustituye la revisión visual real en dispositivos autenticados.
+
+
+
+## Registro 028 — Trabajo paralelo en rama de pruebas: Image Studio y rediseño de Editorial
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Repositorio:** `alcivarconsultoresec-lang/THE-CIRCLE`.
+- **Rama de trabajo:** `feat/image-generation-comfyui`.
+- **Commit de la rama:** `4cff5292de8b62eb76e56f58e3e9b1ad9c48bb2a` — `Limpiar import y completar compilación editorial`.
+- **Base de la rama / destino del PR:** `main`, SHA registrado en el PR: `9d7898257f4e01a916db0d48580aa6a1986cd258`.
+- **PR:** [#8 — Integrar Image Studio privado con ComfyUI y RunPod](https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/8). Estado al registrar: **abierto, draft, no fusionado**.
+- **Preview Vercel:** [https://the-circle-community-lt5yukby8.vercel.app](https://the-circle-community-lt5yukby8.vercel.app).
+- **Deployment de preview:** `dpl_Cwxxen9UFU7Y1YmejZG3ArneJEgn`, estado reportado **READY**.
+- **Ruta de prueba de comunidad:** [https://the-circle-community-lt5yukby8.vercel.app/miembros/comunidad](https://the-circle-community-lt5yukby8.vercel.app/miembros/comunidad).
+
+### Contexto de coordinación y separación de ramas
+
+Este registro incorpora trabajo que se desarrolló en paralelo y que no estaba reflejado en esta bitácora. La rama `feat/image-generation-comfyui` contiene cambios de prueba que no deben confundirse con los cambios que otra inteligencia realizó directamente sobre `main`.
+
+Al momento de esta actualización, `main` contiene los registros 026 y 027, correspondientes a THE CIRCLE NEWS, el banner/widget animado y la franja inferior integrada. Esos registros describen trabajo incorporado a producción. El rediseño editorial descrito a continuación permanece aislado en la rama y el PR #8; **no se fusionó ni se debe asumir que está en producción**.
+
+### Trabajo realizado en la rama de pruebas
+
+#### 1. Rediseño de Editorial
+
+- Se reescribió `src/features/editorial/EditorialPage.tsx` para cambiar la estructura de biblioteca/archivo educativo por una experiencia de revista adulta, visual y narrativa.
+- Se retiró la inclusión de `LivingSplash` desde la página editorial para evitar una segunda cabecera dentro del contenido. La cabecera global corresponde al shell de la aplicación.
+- Se creó una portada editorial con el concepto «Después de la medianoche», una historia destacada con imagen protagonista, una sección de historias y filtros temáticos.
+- Se incorporaron las categorías Relatos, Fantasías, Swinging, Voyeurismo, Fetichismos y Nudismo.
+- Se añadieron vistas de lectura y navegación a historias relacionadas.
+- Se sustituyó el contenido de `src/features/editorial/editorialContent.ts` por seis piezas editoriales:
+  - «La puerta quedó entornada».
+  - «Esa fantasía ya no es un secreto».
+  - «Código de una noche swinger».
+  - «Mirar también es parte del juego».
+  - «Texturas, tacones y pequeños rituales».
+  - «Piel, libertad y una noche sin etiquetas».
+- Se añadieron estilos `.tc-live-*` en `src/app/rebuild.css`, con una dirección nocturna, tonos vino/rosa, imágenes grandes, tarjetas editoriales y adaptación responsive.
+- Se corrigió el filtrado para que la historia destacada también aparezca al seleccionar su categoría.
+- Se corrigió un import no utilizado y el cierre de CSS que impedían completar la compilación.
+
+#### 2. Image Studio privado / ComfyUI / RunPod
+
+- La misma rama incluye `api/image-generation.js`, `public/studio.html` y `docs/IMAGE_GENERATION.md`, además de los ajustes asociados en `package.json` y `.github/workflows/build.yml`.
+- El endpoint está planteado para trabajos asíncronos mediante RunPod y workflows compatibles con ComfyUI; el acceso requiere configuración privada y credenciales de entorno.
+- El panel privado permite cargar un workflow, enviar instrucciones y consultar/descargar el resultado.
+- Los metadatos de trabajos se cifran y el endpoint aplica controles de acceso, validaciones de prompt y límites de tamaño.
+- No se dejó un modelo precargado ni un workflow de generación predeterminado, porque no se aprobó una licencia comercial que permita distribuir/activar los pesos.
+- No se creó ni facturó un endpoint GPU. La generación real no está habilitada hasta configurar las credenciales de RunPod y aportar un workflow/modelo con licencia adecuada.
+
+### Validación y límites
+
+- La rama alcanzó el commit indicado y el preview de Vercel fue reportado como **READY**.
+- La ruta de preview se entregó para revisión funcional.
+- **No consta una inspección visual completa en navegador real** del rediseño editorial; el estado READY acredita despliegue/compilación, no la aceptación visual ni la corrección de todos los recorridos.
+- La sustitución de las imágenes existentes por fotografías adultas seleccionadas de bancos con derechos de reutilización comercial no quedó completada en este trabajo.
+- El panel Image Studio no puede generar imágenes hasta disponer de un endpoint y workflow/modelo autorizados.
+- El PR #8 no se fusionó; por tanto, estos cambios no forman parte de `main` por el solo hecho de existir el preview.
+
+### Reglas para evitar cruces de trabajo
+
+- Antes de editar, identificar explícitamente la rama activa y el SHA del commit.
+- Los cambios que otra inteligencia esté realizando en `main` deben conservarse; no hacer reset, revert, cherry-pick ni merge de forma automática.
+- No copiar archivos completos de una rama a otra sin comparar el estado actual de ambos lados.
+- Para probar el rediseño editorial, utilizar el preview de la rama y verificar el SHA desplegado.
+- La incorporación del rediseño editorial a producción requiere decisión expresa y revisión del propietario. Este registro no autoriza fusionar el PR #8.
