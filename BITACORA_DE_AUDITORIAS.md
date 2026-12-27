@@ -1866,3 +1866,41 @@ Neon está conectado y disponible para evaluación como base PostgreSQL, pero la
 - **Imágenes y avatares:** siguen usando el adaptador separado `api/_media-storage.js`. Sin un proveedor S3 configurado, continúa dependiendo de Vercel Blob. La migración de registros no resuelve todavía la suspensión de operaciones multimedia de Blob.
 - **Apertura pública:** no certificar todavía. Antes hay que probar registro/login y resolver el almacenamiento multimedia.
 - **Integridad:** no se borraron tablas, registros históricos ni objetos Blob; no se rotaron las claves existentes de cifrado o sesión.
+
+
+## Registro 025 — Migración de imágenes a Neon y control de cuota
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `main`.
+- **Proyecto Vercel:** `the-circle-community`.
+- **Proyecto Neon:** `small-moon-93042186`, rama `production`.
+- **Commit publicado:** `e592180c95ee6cc95dceff4fec365bec5fcd8fe6`.
+- **Despliegue:** [`dpl_J7fbKkVvznWWvKaQfGpd9ybm4YX4`](https://vercel.com/alcivarconsultoresec-1425s-projects/the-circle-community/J7fbKkVvznWWvKaQfGpd9ybm4YX4), estado **READY**.
+- **Dominio de producción:** https://the-circle-community.vercel.app
+
+### Diagnóstico
+- El intento de publicación que reportó el propietario incluía texto y fotografía.
+- La ruta de publicaciones llamaba a `storeMedia`; sin configuración S3, el adaptador anterior escribía en Vercel Blob, suspendido.
+- Los avatares e historias también utilizaban el mismo adaptador multimedia.
+- Neon Object Storage no está disponible en la región `aws-sa-east-1` del proyecto existente. No se cambió la región ni se creó otro proyecto.
+
+### Implementación
+- Se creó `public.community_media` en Neon, separada de `public.community_records`.
+- Se concedieron permisos de lectura, escritura, actualización y borrado al rol de aplicación `circle_app`.
+- El adaptador `api/_media-storage.js` ahora escribe, lee y elimina medios en Neon por defecto. S3-compatible sigue siendo una opción si se configura expresamente.
+- Vercel Blob queda solo como fallback de lectura histórica; sus errores de suspensión ya no bloquean la lectura de archivos nuevos ni el borrado de medios guardados en Neon.
+- Se estableció un máximo agregado de **512 MiB de payload base64** para la tabla multimedia. Una función PostgreSQL con bloqueo transaccional serializa las reservas de espacio y evita que cargas simultáneas sobrepasen el límite definido.
+- Las imágenes de publicaciones e historias se optimizan en el navegador a un objetivo de 450 KiB; los avatares, a 350 KiB. Se conserva el límite de servidor de 1,5 MB por archivo como protección adicional.
+- El límite lógico de la rama Neon es 1 GiB. El tope multimedia de 512 MiB deja margen para los registros comunitarios, índices y sobrecarga de PostgreSQL. No equivale a almacenamiento ilimitado ni certifica capacidad para cualquier volumen de fotografías.
+
+### Validaciones
+- El rol `circle_app` ejecutó pruebas de INSERT, SELECT, sobrescritura y DELETE en `community_media`; los registros temporales fueron eliminados.
+- Se probó la función PostgreSQL de reserva de espacio y sobrescritura con resultado satisfactorio.
+- Vercel ejecutó `node --check` para las APIs y adaptadores, TypeScript y `vite build`; la compilación terminó correctamente.
+- El despliegue de producción alcanzó **READY** y recibió el alias `the-circle-community.vercel.app`.
+
+### Límites pendientes
+- No se ha completado todavía una prueba E2E con una fotografía real desde una sesión de miembro: carga desde navegador, guardado, lectura de vuelta en el feed y borrado. La prueba SQL verifica la persistencia y permisos, no el recorrido completo HTTP.
+- No se certificó una prueba de carga de 500 miembros ni el rendimiento de imágenes bajo concurrencia real.
+- Los archivos históricos que solo existan en Vercel Blob pueden seguir inaccesibles mientras el proveedor mantenga la suspensión; no se ha intentado migrarlos ni borrarlos.
+- La cuota de 512 MiB es compartida por fotografías, historias y avatares; cuando se alcance, nuevas cargas serán rechazadas con un mensaje explícito. Los registros de texto seguirán almacenándose en Neon.
