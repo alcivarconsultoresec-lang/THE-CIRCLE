@@ -1,4 +1,4 @@
-export type EditorialCategory = 'Consentimiento' | 'Bienestar' | 'Cultura' | 'Exploración';
+export type EditorialCategory = 'Encuentros' | 'Fantasías' | 'Fetiches' | 'Comunidad';
 
 export type EditorialArticle = {
   id: string;
@@ -15,76 +15,76 @@ export type EditorialArticle = {
   closing: string;
 };
 
-export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cultura', 'Exploración'] as const;
+export const editorialCategories = ['Todas', 'Encuentros', 'Fantasías', 'Fetiches', 'Comunidad'] as const;
 
 export const editorialArticles: EditorialArticle[] = [
   {
-    id: 'consentimiento-conversacion',
-    image: '/assets/editorial/convivencia-respeto.webp',
-    category: 'Consentimiento',
-    title: 'El deseo se disfruta mejor cuando se habla',
-    excerpt: 'El consentimiento no enfría el deseo: crea el espacio para que cada persona pueda elegir, proponer, cambiar de idea y disfrutar sin presión.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Guía esencial',
-    readMinutes: 5,
+    id: 'armar-una-fiesta',
+    image: '/assets/editorial/comunidad-encuentro.webp',
+    category: 'Encuentros',
+    title: '¿Y si armamos una fiesta como corresponde?',
+    excerpt: 'Una casa, gente adulta, cuerpos libres, música y ganas de conocerse. Las mejores ideas empiezan cuando alguien se atreve a proponer el plan.',
+    author: 'THE CIRCLE',
+    dateLabel: 'Planes y encuentros',
+    readMinutes: 3,
     featured: true,
-    introduction: 'Hablar de consentimiento no le quita espontaneidad a un encuentro. Le da a cada persona la libertad real de participar, cambiar de opinión y expresar lo que necesita.',
+    introduction: 'No todo tiene que quedarse en un comentario o un mensaje privado. Si te gustaría una fiesta nudista, una junta de parejas, un trío o una noche para conocer gente, dilo. Quizás hay más personas esperando que alguien dé el primer paso.',
     sections: [
-      { heading: 'Un sí debe ser libre', paragraphs: ['El consentimiento solo existe cuando cada persona puede decidir sin miedo, insistencia, manipulación ni consecuencias por decir que no. El silencio, la duda o la falta de respuesta no equivalen a un sí.', 'Tampoco se presume por la ropa, el coqueteo, una conversación anterior, una relación o una experiencia compartida en el pasado.'] },
-      { heading: 'Es específico y puede cambiar', paragraphs: ['Aceptar una actividad no significa aceptar todas las demás. Cada límite merece ser escuchado y cualquier persona puede detenerse o cambiar de opinión en cualquier momento.', 'Preguntar, escuchar y comprobar cómo se siente la otra persona no interrumpe la conexión: permite que sea genuina.'] },
-      { heading: 'Cómo llevarlo a la práctica', paragraphs: ['No hace falta convertirlo en un interrogatorio. Una pregunta sencilla y una escucha atenta pueden abrir un diálogo honesto. Lo importante es que la respuesta pueda ser negativa sin presión.'], bullets: ['Pregunta sin dar por hecho la respuesta.', 'Escucha también las pausas y las señales de incomodidad.', 'Respeta un no sin pedir explicaciones.', 'Si hay dudas, detente y conversa.', 'Acuerda límites y cuidados antes de avanzar.'] }
+      { heading: 'Di qué tipo de plan tienes en mente', paragraphs: ['¿Una fiesta con nudismo? ¿Una junta de parejas? ¿Un encuentro para solteros? ¿Una noche de juegos y coqueteo? Mientras más claro sea el plan, más fácil será encontrar personas que quieran lo mismo.'] },
+      { heading: 'Busca gente que esté en la misma', paragraphs: ['No des por hecho que todo el mundo busca lo mismo. Hay quienes quieren mirar, quienes quieren bailar desnudos, quienes buscan un amigo con derecho y quienes están abiertos a un encuentro sexual. La gracia está en encontrar afinidades reales.'] },
+      { heading: 'Que las ganas sean mutuas', paragraphs: ['Una invitación no es una obligación. Cada persona decide si se suma, qué quiere hacer y cuándo prefiere parar. Una buena fiesta se disfruta cuando nadie tiene que fingir ni aceptar algo que no quiere.'], bullets: ['Cuenta el tipo de encuentro y el ambiente que imaginas.', 'Aclara si es para solteros, parejas o ambos.', 'No publiques datos privados ni fotos de otras personas.', 'Confirma los acuerdos antes de juntarse.'] }
     ],
-    closing: 'La confianza no se exige: se construye cuando todas las personas pueden elegir con libertad.'
+    closing: 'Si tienes el plan, lánzalo. Puede que alguien más esté esperando exactamente lo mismo.'
   },
   {
-    id: 'limites-sin-culpa',
-    image: '/assets/editorial/comunidad-movimiento.webp',
-    category: 'Bienestar',
-    title: 'Saber lo que quieres también es parte del deseo',
-    excerpt: 'Explorar no significa decir que sí a todo. Reconocer tus ganas, tus dudas y tus noes te permite vivir cada experiencia desde una decisión propia.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Bienestar y vínculos',
-    readMinutes: 4,
-    introduction: 'Un límite no es un castigo ni una negociación pendiente. Es información sobre lo que necesitas para sentirte tranquilo, respetado y en control de tus decisiones.',
+    id: 'lo-que-te-calienta',
+    image: '/assets/editorial/fetichismos-editorial.webp',
+    category: 'Fantasías',
+    title: 'Dilo sin tanta vuelta: ¿qué te calienta?',
+    excerpt: 'Un trío, una orgía, mirar, dejarse mirar, jugar en pareja o conocer a alguien para culear. Hablar claro ayuda a encontrar gente compatible.',
+    author: 'THE CIRCLE',
+    dateLabel: 'Fantasías sin caretas',
+    readMinutes: 3,
+    introduction: 'No hace falta disfrazar las ganas con palabras elegantes. Puedes decir qué te prende, qué te gustaría probar y qué buscas en otras personas. La honestidad evita malos entendidos y acerca a quienes comparten intereses.',
     sections: [
-      { heading: 'Tus límites pueden evolucionar', paragraphs: ['Lo que hoy te acomoda puede cambiar con el tiempo, con la persona o con el contexto. No tienes que mantener una decisión solo para parecer coherente.', 'Reconocer un cambio y comunicarlo con claridad es más honesto que continuar por compromiso.'] },
-      { heading: 'Comunicar no significa justificar', paragraphs: ['Puedes explicar lo que quieras compartir, pero no estás obligado a entregar detalles íntimos para que tu límite sea válido. Un “prefiero que no” es una respuesta completa.', 'La otra persona puede tener una preferencia distinta. La compatibilidad se descubre conversando, no intentando convencer.'] },
-      { heading: 'Una práctica sencilla', paragraphs: ['Antes de una situación nueva, piensa qué te entusiasma, qué te genera dudas y qué definitivamente no quieres. No necesitas tener todas las respuestas; basta con darte permiso para pausar.'], bullets: ['Identifica cómo te sientes antes, durante y después.', 'Expresa tus límites en primera persona.', 'Evita prometer algo que todavía no sabes si quieres.', 'Respeta los límites ajenos con la misma claridad.'] }
+      { heading: 'Ponle palabras a tus ganas', paragraphs: ['Quizás buscas coger, culear, garchar, un amigo con derecho, una pareja para intercambio o simplemente conocer a alguien que te atraiga. No existe una única forma de participar.'] },
+      { heading: 'No confundas fantasía con compromiso', paragraphs: ['Contar una fantasía no significa que tengas que realizarla. Puedes hablar, coquetear, preguntar y decidir después si realmente quieres llevarla a un encuentro.'] },
+      { heading: 'Encuentra afinidades', paragraphs: ['Usa tu perfil y tus publicaciones para contar lo que buscas. Evita asumir que otra persona está disponible por una foto, por su desnudez o por el tono de una conversación.'], bullets: ['Sé directo sin ser invasivo.', 'Pregunta antes de enviar mensajes o imágenes sexuales.', 'Acepta un no o la falta de interés.', 'No compartas conversaciones ni fotos ajenas.'] }
     ],
-    closing: 'Cuidar tus límites no te aleja de los demás. Te permite acercarte sin dejarte de lado.'
+    closing: 'Las ganas se disfrutan más cuando se pueden decir de frente y son compartidas.'
   },
   {
-    id: 'privacidad-digital',
-    image: '/assets/editorial/cultura-manos.webp',
-    category: 'Cultura',
-    title: 'La intimidad también necesita un espacio seguro',
-    excerpt: 'Compartir una parte de ti no significa renunciar al control sobre tus imágenes, conversaciones o datos.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Cultura digital',
-    readMinutes: 6,
-    introduction: 'Las comunidades digitales pueden abrir espacios de encuentro, pero también requieren decisiones conscientes sobre qué compartimos, con quién y bajo qué condiciones.',
+    id: 'nudismo-sin-vergüenza',
+    image: '/assets/editorial/nudismo-editorial.webp',
+    category: 'Comunidad',
+    title: 'Desnudarse también puede ser un plan para compartir',
+    excerpt: 'El nudismo puede ser una forma de estar, conocer gente y disfrutar del cuerpo sin convertir cada momento en una obligación sexual.',
+    author: 'THE CIRCLE',
+    dateLabel: 'Nudismo y comunidad',
+    readMinutes: 3,
+    introduction: 'Hay personas a las que les gusta estar desnudas, mirar otros cuerpos y compartir espacios sin ropa. Para algunas es un panorama social; para otras, una puerta a experiencias eróticas. Cada quien define qué significa para sí.',
     sections: [
-      { heading: 'Piensa antes de publicar', paragraphs: ['Una fotografía o un mensaje pueden circular fuera del contexto original. Antes de compartir, considera si la imagen revela datos personales, ubicaciones, rostros de terceros o detalles que no quieres hacer públicos.', 'Evita publicar información de otras personas sin su autorización. La confianza de una comunidad también depende de cómo cuidamos lo que recibimos.'] },
-      { heading: 'Tu consentimiento no se transfiere', paragraphs: ['Aceptar que alguien vea una imagen no significa aceptar que la guarde, capture, reenvíe o publique. Cada uso adicional requiere permiso.', 'Si alguien comparte contenido íntimo sin autorización, la responsabilidad es de quien vulnera la privacidad, no de quien confió.'] },
-      { heading: 'Hábitos que ayudan', paragraphs: ['La seguridad digital no depende de una única configuración. Es una combinación de criterio, controles y respeto mutuo.'], bullets: ['Usa contraseñas únicas y activa la autenticación adicional cuando esté disponible.', 'Revisa la audiencia y la visibilidad antes de publicar.', 'No compartas capturas ni datos privados de otras personas.', 'Desconfía de solicitudes de dinero, códigos o material bajo presión.', 'Reporta conductas que vulneren la privacidad.'] }
+      { heading: 'Un espacio para cuerpos reales', paragraphs: ['No hay un único cuerpo que mostrar ni una forma correcta de vivir el nudismo. La comunidad reúne cuerpos, edades adultas, gustos y experiencias distintas.'] },
+      { heading: 'Desnudez no significa disponibilidad', paragraphs: ['Que alguien esté desnudo no significa que quiera tener sexo, recibir propuestas o ser fotografiado. Mira, conversa y pregunta; no supongas.'] },
+      { heading: 'Propón un encuentro nudista', paragraphs: ['Si conoces un lugar o quieres organizar una junta, publica la idea y explica el ambiente que imaginas. La participación y cualquier contacto físico deben ser voluntarios.'] }
     ],
-    closing: 'La intimidad merece cuidado dentro y fuera de la pantalla. La privacidad también es una responsabilidad colectiva.'
+    closing: 'La desnudez puede reunirnos. El respeto permite que cada persona la disfrute a su manera.'
   },
   {
-    id: 'curiosidad-exploracion',
-    image: '/assets/editorial/costa-cobalto.webp',
-    category: 'Exploración',
-    title: 'La curiosidad es el comienzo, no una promesa',
-    excerpt: 'Preguntar, imaginar y descubrir abre posibilidades. No te obliga a llevarlas a la práctica ni a demostrarle nada a nadie.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Ideas para conversar',
-    readMinutes: 4,
-    introduction: 'La curiosidad puede abrir conversaciones y ayudarte a conocerte mejor. No es una promesa, una deuda ni una obligación de llevar cada idea a la práctica.',
+    id: 'amigos-con-derecho',
+    image: '/assets/editorial/swingers-editorial.webp',
+    category: 'Encuentros',
+    title: '¿Pololo, amante o amigo con derecho?',
+    excerpt: 'No todo el mundo busca pareja. Hay quienes quieren química, sexo sin compromiso, una amistad con beneficios o conocer a otra pareja.',
+    author: 'THE CIRCLE',
+    dateLabel: 'Vínculos y acuerdos',
+    readMinutes: 3,
+    introduction: 'En THE CIRCLE puedes decir qué tipo de vínculo te interesa. Lo importante es no vender una promesa que no quieres cumplir y conversar con honestidad sobre las expectativas.',
     sections: [
-      { heading: 'Distingue imaginar de decidir', paragraphs: ['Puedes sentir interés por un tema y preferir mantenerlo en el terreno de la conversación o la fantasía. No tienes que demostrar nada ni convertir cada inquietud en una experiencia.', 'Date tiempo para descubrir qué te atrae, qué no entiendes todavía y qué prefieres dejar de lado.'] },
-      { heading: 'Conversar sin presionar', paragraphs: ['Compartir una pregunta requiere un entorno donde la otra persona también pueda responder con libertad. La curiosidad es mutua cuando nadie intenta dirigir la respuesta.', 'Evita convertir las preferencias ajenas en etiquetas o expectativas. Cada persona tiene su propio ritmo.'] },
-      { heading: 'Un punto de partida', paragraphs: ['Puedes empezar por preguntas abiertas y escuchar sin buscar una conclusión inmediata.'], bullets: ['¿Qué tema te gustaría entender mejor?', '¿Qué te hace sentir cómodo al conversar?', '¿Hay algo que prefieres no abordar?', '¿Qué necesitarías para sentirte respetado?'] }
+      { heading: 'No todos buscan pololear', paragraphs: ['Algunas personas quieren una pareja estable; otras prefieren un amante, un amigo con derecho, encuentros ocasionales o experiencias compartidas con su pareja. Ninguna búsqueda tiene que disfrazarse de otra.'] },
+      { heading: 'Habla claro desde el principio', paragraphs: ['Decir qué quieres evita confusiones. También permite que la otra persona decida si le interesa el mismo tipo de vínculo.'] },
+      { heading: 'Los acuerdos se conversan', paragraphs: ['Si hay pareja, intercambio o una relación abierta, todas las personas involucradas deben conocer y aceptar el acuerdo. La transparencia evita convertir el encuentro en un problema para alguien.'] }
     ],
-    closing: 'No hay una meta que alcanzar. Conocerte también significa reconocer lo que no quieres.'
+    closing: 'Busca lo que quieres, dilo con claridad y deja que la otra persona elija.'
   }
 ];
