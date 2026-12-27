@@ -520,17 +520,21 @@ body{background:#171416!important;color:#F3E8E8}
 .tc-danger-button:disabled{opacity:.45;cursor:not-allowed}
 
 
-/* Living brand lockup: the globe is part of the wordmark, not a separate badge. */
+/* Living circular brand mark: a moving ring, not a globe or planet. */
 .tc-brand-lockup{display:inline-flex;align-items:center;gap:11px;color:#F7F0E8;text-decoration:none;white-space:nowrap}
 .tc-brand-lockup__type{display:flex;flex-direction:column;justify-content:center;gap:0;line-height:.82;letter-spacing:.17em}
 .tc-brand-lockup__type strong{font-size:.56rem;font-weight:600;letter-spacing:.32em;color:#E9C88E;margin-bottom:5px}
 .tc-brand-lockup__type b{font-family:var(--font-display,Georgia,serif);font-size:1.34rem;font-weight:500;letter-spacing:.105em;color:#FFF8F1}
-.tc-brand-globe{width:54px;height:54px;flex:none;overflow:visible;filter:drop-shadow(0 2px 9px rgba(217,104,40,.22))}
-.tc-brand-globe__continents{transform-origin:32px 32px;animation:tc-earth-turn var(--globe-duration,28s) linear infinite}
+.tc-brand-orbit{width:54px;height:54px;flex:none;overflow:visible;filter:drop-shadow(0 2px 9px rgba(217,104,40,.2))}
+.tc-brand-orbit__ring{transform-origin:32px 32px;animation:tc-circle-turn 18s linear infinite}
+.tc-brand-orbit__counter{transform-origin:32px 32px;animation:tc-circle-turn 26s linear infinite reverse}
+.tc-brand-orbit__halo{animation:tc-circle-breathe 4.8s ease-in-out infinite}
+.tc-brand-orbit__spark{transform-origin:32px 32px;animation:tc-circle-turn 18s linear infinite}
 .tc-brand-lockup--compact{gap:8px}
-.tc-brand-lockup--compact .tc-brand-globe{width:43px;height:43px}
+.tc-brand-lockup--compact .tc-brand-orbit{width:43px;height:43px}
 .tc-brand-lockup--compact .tc-brand-lockup__type strong{font-size:.48rem;margin-bottom:4px}
 .tc-brand-lockup--compact .tc-brand-lockup__type b{font-size:1.08rem}
-@keyframes tc-earth-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(max-width:680px){.tc-brand-lockup .tc-brand-globe{width:43px;height:43px}.tc-brand-lockup__type b{font-size:1.12rem}}
-@media(prefers-reduced-motion:reduce){.tc-brand-globe__continents{animation:none}}
+@keyframes tc-circle-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes tc-circle-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+@media(max-width:680px){.tc-brand-lockup .tc-brand-orbit{width:43px;height:43px}.tc-brand-lockup__type b{font-size:1.12rem}}
+@media(prefers-reduced-motion:reduce){.tc-brand-orbit__ring,.tc-brand-orbit__counter,.tc-brand-orbit__spark,.tc-brand-orbit__halo{animation:none}}
