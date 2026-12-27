@@ -1961,3 +1961,45 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - El widget utiliza las cuatro noticias definidas actualmente en frontend; el panel de administración/CMS editorial sigue sin implementarse.
 - La franja inferior es una ubicación visual preparada para partners; no está conectada a campañas, anunciantes ni analítica comercial.
 - La validación técnica del bundle no sustituye la revisión visual real en dispositivos autenticados.
+
+
+## Registro 028 — Continuidad del rediseño editorial e Image Studio en rama de pruebas
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama de trabajo:** `feat/image-generation-comfyui`.
+- **Commit de referencia previo:** `4cff5292de8b62eb76e56f58e3e9b1ad9c48bb2a`.
+- **PR:** #8, abierto en draft; no fusionado.
+- **Preview registrado:** https://the-circle-community-lt5yukby8.vercel.app
+- **Ruta de revisión editorial:** https://the-circle-community-lt5yukby8.vercel.app/miembros/comunidad
+
+### Trabajo ya presente en esta rama
+- Rediseño de Editorial con dirección de revista adulta «Después de la medianoche», sin una segunda cabecera dentro del shell global.
+- Seis relatos iniciales: encuentros, fantasías, swinging, voyeurismo, fetichismos y nudismo.
+- Estilos `.tc-live-*` con composición nocturna y responsive.
+- Image Studio privado conectado conceptualmente a ComfyUI/RunPod; no genera todavía sin credenciales, endpoint y workflow/modelo autorizados.
+- El preview READY existente corresponde al commit `4cff529`; no asumir que refleja commits posteriores.
+
+### Criterio de continuidad
+- Trabajar sobre esta rama y no sobre `ux/newsroom-fullbleed-2026-12-27` para continuar el rediseño editorial que está en el PR #8.
+- No fusionar el PR ni modificar `main` sin autorización expresa.
+- En esta fase priorizar la voz editorial adulta, directa y sexualmente franca; evitar lenguaje de biblioteca educativa, bienestar o institución.
+- No cambiar imágenes ni recursos visuales todavía. El usuario quiere revisar primero la nueva línea textual.
+- Mantener separados el rediseño editorial y el Image Studio: no declarar habilitada la generación real de imágenes.
+
+### Límites de evidencia
+- El despliegue READY citado es anterior a los cambios de texto de este ciclo.
+- No consta revisión visual completa en navegador real ni aceptación del propietario.
+
+
+## Registro 029 — Reescritura de textos editoriales para revisión
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Cambios:**
+  - `src/features/editorial/editorialContent.ts`: reescritos los seis relatos con voz adulta más directa, situaciones concretas y vocabulario de encuentros, fiestas swinger, tríos, fantasías, fetiches y nudismo.
+  - `src/features/editorial/EditorialPage.tsx`: ajustados el texto de portada, el encabezado de la grilla, el rótulo de la portada destacada y el pie para eliminar el tono institucional y acercar la página a una revista adulta.
+- **Commits:** `694ade9` (relatos) y `a8ffab4` (microcopy y portada editorial).
+- **Recursos visuales:** sin cambios; imágenes, estilos y layout se conservaron.
+- **Backend, autenticación, feed y almacenamiento:** sin cambios.
+- **Validación:** cambios confirmados en GitHub. Aún no se ha ejecutado build ni se ha generado un preview nuevo. El preview de `4cff529` es anterior y no debe utilizarse como validación de estos textos.
+- **Estado:** textos implementados; revisión visual pendiente. No fusionar ni desplegar a producción.
