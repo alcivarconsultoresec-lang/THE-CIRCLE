@@ -1932,3 +1932,32 @@ Neon está conectado y disponible para evaluación como base PostgreSQL, pero la
 - Los cuatro artículos iniciales están definidos en el frontend. **Todavía no existe un CMS ni un panel para crear, editar, programar o retirar noticias**; no afirmar que la redacción pueda administrarlas dinámicamente.
 - Los dos espacios comerciales son marcadores visuales. **No hay anunciantes conectados, sistema de campañas, segmentación, métricas ni inserción automática de publicidad**.
 - La validación confirma compilación y publicación del bundle, pero no sustituye una prueba visual completa dentro de una sesión autenticada en móvil y escritorio.
+
+
+## Registro 027 — Corrección de experiencia: widget animado de noticias y pie integrado
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `main`.
+- **Commit funcional:** `b238a6a492a9a58d2ebb5d24081aaa436fdcb993`.
+- **Despliegue de producción:** `dpl_6pyHARYdQyZTgx9jxgzw3tBUDwu2`, estado **READY**.
+- **Dominio:** https://the-circle-community.vercel.app
+
+### Corrección de concepto
+Se retiró el falso banner que era únicamente una caja con texto y botón. Se sustituyó por un widget editorial integrado en la portada de Comunidad.
+
+### Implementación
+- Widget visual de noticias a ancho completo, con fotografía de fondo, superposición editorial, titular, extracto y transición animada.
+- Rotación automática entre cuatro novedades, indicador de progreso y controles manuales anterior/siguiente.
+- La activación del widget abre la sección de noticias; no es solo un enlace de texto.
+- Se eliminó la composición del pie basada en tarjetas/cajas publicitarias. Se sustituyó por una franja de patrocinio sin contenedores, integrada mediante tipografía, separadores y espacio visual.
+- Se añadieron adaptaciones para móvil y escritorio y respeto por `prefers-reduced-motion`.
+
+### Validación
+- Despliegue de producción **READY**.
+- Dominio principal responde HTTP 200.
+- Bundle publicado inspeccionado: contiene el widget, textos editoriales y estructura del pie nuevo.
+
+### Alcance
+- El widget utiliza las cuatro noticias definidas actualmente en frontend; el panel de administración/CMS editorial sigue sin implementarse.
+- La franja inferior es una ubicación visual preparada para partners; no está conectada a campañas, anunciantes ni analítica comercial.
+- La validación técnica del bundle no sustituye la revisión visual real en dispositivos autenticados.
