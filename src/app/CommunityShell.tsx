@@ -179,11 +179,11 @@ export function CommunityShell({ member, onLogout }: Props) {
       </header>
       <div className="tc-layout">
         <aside className="tc-sidebar">
-          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">EL CÍRCULO, EN MOVIMIENTO</span><h2>Donde empieza<br /><em>la complicidad.</em></h2><p>Deseo, curiosidad y conexiones a tu manera.</p></div>
+          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">SEXO · FIESTAS · ENCUENTROS</span><h2>Donde se viene<br /><em>a culear y compartir.</em></h2><p>Gente adulta, ganas reales y encuentros sin caretas.</p></div>
           <nav aria-label="Navegación principal" className="tc-side-nav">
             {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => openSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
           </nav>
-          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>La libertad se disfruta mejor cuando cada sí es libre.</span></div>
+          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>Aquí nadie le debe sexo a nadie: las ganas tienen que ser mutuas.</span></div>
         </aside>
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
@@ -191,20 +191,20 @@ export function CommunityShell({ member, onLogout }: Props) {
               <NewsTickerWidget onOpen={() => openSection('noticias')}></NewsTickerWidget>
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias}></StoriesBar>
               <form className="tc-composer" onSubmit={publish}>
-                <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Una idea, una curiosidad, una experiencia… ¿qué te ronda hoy?</label></div>
-                <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="Abre un tema. Haz una pregunta. Enciende la conversación." />
+                <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">¿Qué andas buscando: un polvo, un trío, una fiesta, nudismo o conocer gente?</label></div>
+                <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="Di lo que te calienta, lo que buscas o el plan que te gustaría armar." />
                 {selectedImage && <div className="tc-composer__preview"><img src={selectedImage.previewUrl} alt="Vista previa de tu imagen" /><button type="button" onClick={() => setSelectedImage(null)} aria-label="Quitar imagen"><X size={17} /></button><span>Imagen optimizada para compartir</span></div>}
                 <div className="tc-composer__bottom">
                   <div className="tc-composer__tools">
                     <label className="tc-image-picker"><ImagePlus size={17} /><span>{preparingImage ? 'Preparando…' : 'Añadir imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={preparingImage || busy} /></label>
-                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option><option value="experiencias">Experiencias</option><option value="fantasias">Fantasías</option><option value="fetichismos">Fetichismos</option><option value="bdsm">BDSM</option><option value="swinging">Swinging</option><option value="nudismo">Nudismo</option></select>
+                    <select aria-label="Tema de publicación" value={category} onChange={event => setCategory(event.target.value)}><option value="conversacion">Hablar sin filtro</option><option value="preguntas">¿Quién se suma?</option><option value="deseo">Ganas y preferencias</option><option value="exploracion">Encuentros</option><option value="cultura">Panoramas y datos</option><option value="experiencias">Historias reales</option><option value="fantasias">Fantasías y morbo</option><option value="fetichismos">Fetichismos</option><option value="bdsm">BDSM</option><option value="swinging">Swinging</option><option value="nudismo">Nudismo</option></select>
                   </div>
                   <button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparingImage || (!draft.trim() && !selectedImage)}><Send size={16} /> {busy ? 'Publicando…' : 'Publicar'}</button>
                 </div>
               </form>
               {error && <p className="tc-form-error tc-inline-message" role="alert">{error}</p>}
               {notice && <p className="tc-success-message" role="status">{notice}</p>}
-              <div className="tc-feed-heading"><div><h2>{feedFilter === 'todas' ? 'Lo que se está compartiendo' : 'Conversaciones por tema'}</h2><button type="button" className="tc-feed-reset" onClick={() => setFeedFilter('todas')}>Ver todas</button></div><span>{posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length} publicaciones</span></div>
+              <div className="tc-feed-heading"><div><h2>{feedFilter === 'todas' ? 'Lo que se está moviendo' : 'Publicaciones por tema'}</h2><button type="button" className="tc-feed-reset" onClick={() => setFeedFilter('todas')}>Ver todas</button></div><span>{posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length} publicaciones</span></div>
               {feedLoading && posts.length > 0 && <div className="tc-feed-state" role="status">Actualizando publicaciones…</div>}
               <div className="tc-feed">
                 {feedLoading && posts.length === 0 ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'Hay una primera vez para cada conversación.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio toma forma con deseos, preguntas, historias y puntos de vista distintos. Atrévete a abrir el tema.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
@@ -220,10 +220,10 @@ export function CommunityShell({ member, onLogout }: Props) {
               </div>
             </div>
           ) : (
-            <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
+            <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio para<br /><em>encontrarnos de verdad.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
           )}
           <footer className="tc-commercial-footer">
-            <div className="tc-commercial-footer__sponsor"><span className="tc-commercial-footer__eyebrow">ENCUENTROS QUE HACEN CÍRCULO</span><span className="tc-commercial-footer__message">Marcas, espacios y experiencias <em>en sintonía.</em></span><span className="tc-commercial-footer__contact">ESPACIOS PARA PARTNERS Y ANUNCIANTES</span></div>
+            <div className="tc-commercial-footer__sponsor"><span className="tc-commercial-footer__eyebrow">GENTE CON GANAS DE CONOCERSE</span><span className="tc-commercial-footer__message">Marcas, espacios y experiencias <em>en sintonía.</em></span><span className="tc-commercial-footer__contact">ESPACIOS PARA PARTNERS Y ANUNCIANTES</span></div>
             <div className="tc-commercial-footer__bottom"><span>THE CIRCLE · SANTIAGO · +18</span><span>Privacidad <i>·</i> Convivencia <i>·</i> Consentimiento</span></div>
           </footer>
         </main>
