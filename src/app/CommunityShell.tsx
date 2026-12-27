@@ -225,7 +225,7 @@ export function CommunityShell({ member, onLogout }: Props) {
             <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
           )}
           <footer className="tc-commercial-footer">
-            <div className="tc-commercial-footer__sponsor"><span className="tc-commercial-footer__eyebrow">ENCUENTROS QUE HACEN CÍRCULO</span><span className="tc-commercial-footer__message">Marcas, espacios y experiencias <em>en sintonía.</em></span><a href="mailto:hola@thecircle.cl" className="tc-commercial-footer__contact">Colaborar con THE CIRCLE <span>↗</span></a></div>
+            <div className="tc-commercial-footer__sponsor"><span className="tc-commercial-footer__eyebrow">ENCUENTROS QUE HACEN CÍRCULO</span><span className="tc-commercial-footer__message">Marcas, espacios y experiencias <em>en sintonía.</em></span><span className="tc-commercial-footer__contact">ESPACIOS PARA PARTNERS Y ANUNCIANTES</span></div>
             <div className="tc-commercial-footer__bottom"><span>THE CIRCLE · SANTIAGO · +18</span><span>Privacidad <i>·</i> Convivencia <i>·</i> Consentimiento</span></div>
           </footer>
         </main>
