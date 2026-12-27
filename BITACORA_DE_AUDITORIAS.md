@@ -1904,3 +1904,31 @@ Neon está conectado y disponible para evaluación como base PostgreSQL, pero la
 - No se certificó una prueba de carga de 500 miembros ni el rendimiento de imágenes bajo concurrencia real.
 - Los archivos históricos que solo existan en Vercel Blob pueden seguir inaccesibles mientras el proveedor mantenga la suspensión; no se ha intentado migrarlos ni borrarlos.
 - La cuota de 512 MiB es compartida por fotografías, historias y avatares; cuando se alcance, nuevas cargas serán rechazadas con un mensaje explícito. Los registros de texto seguirán almacenándose en Neon.
+
+
+## Registro 026 — THE CIRCLE NEWS, banner de comunidad y espacios comerciales
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Repositorio/rama:** `alcivarconsultoresec-lang/THE-CIRCLE`, `main`.
+- **Proyecto Vercel:** `the-circle-community`.
+- **Commit de producción:** `5587c3e67fa811976cab787287bef4803f6b4b49`.
+- **Despliegue:** `dpl_5uspsH7kn1pUT4ahFUa1N8sK8XkV`, estado **READY**.
+- **URL de despliegue:** https://the-circle-community-hmtyjj8f4.vercel.app
+
+### Implementación
+- Se incorporó la sección **Noticias** a la navegación principal de miembros, separada de **Editorial**, que conserva su función educativa.
+- Se creó `src/features/news/NewsPage.tsx` con portada, noticia destacada, índice de novedades y lectura individual.
+- Se añadieron cuatro contenidos iniciales propios: presentación de la comunidad, convivencia, privacidad y participación.
+- Se añadió un banner independiente en la portada de Comunidad, enlazado a THE CIRCLE NEWS. El encabezado existente se conservó.
+- Se añadió un pie comercial con dos espacios identificados: espacio publicitario y partner destacado.
+- Se añadieron estilos responsive para móvil y escritorio en `src/app/rebuild.css`.
+
+### Validaciones
+- Vercel reportó el despliegue de producción como **READY** para el commit indicado.
+- La página de despliegue respondió HTTP 200.
+- Se descargó el bundle JavaScript publicado y se confirmó la presencia de las cadenas de THE CIRCLE NEWS, el banner y los espacios comerciales.
+
+### Alcance y límites
+- Los cuatro artículos iniciales están definidos en el frontend. **Todavía no existe un CMS ni un panel para crear, editar, programar o retirar noticias**; no afirmar que la redacción pueda administrarlas dinámicamente.
+- Los dos espacios comerciales son marcadores visuales. **No hay anunciantes conectados, sistema de campañas, segmentación, métricas ni inserción automática de publicidad**.
+- La validación confirma compilación y publicación del bundle, pero no sustituye una prueba visual completa dentro de una sesión autenticada en móvil y escritorio.
