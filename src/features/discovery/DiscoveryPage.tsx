@@ -105,7 +105,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
           </div>
           {profile.bio && <section className="tc-public-profile__section"><h2>Sobre mí</h2><p>{profile.bio}</p></section>}
           {profile.interests?.length ? <section className="tc-public-profile__section"><h2>Intereses</h2><div className="tc-interest-tags">{profile.interests.map(item => <span key={item}>{item}</span>)}</div></section> : null}
-          {profile.desires && <section className="tc-public-profile__section"><h2>Intereses personales</h2><p>{profile.desires}</p></section>}
+          {profile.desires && <section className="tc-public-profile__section"><h2>Lo que busca</h2><p>{profile.desires}</p></section>}
           {profile.boundaries && <section className="tc-public-profile__section"><h2>Límites y acuerdos</h2><p>{profile.boundaries}</p></section>}
           <div className="tc-public-profile__actions"><p><ShieldCheck size={17} /> Solo ves la información que esta persona decidió compartir.</p><div className="tc-public-profile__buttons"><button type="button" className="tc-primary-button tc-primary-button--small" onClick={() => onMessage?.({ id: profile.id, alias: profile.alias, city: profile.city, hasAvatar: profile.hasAvatar })}><MessageCircle size={16} /> Enviar mensaje</button><SafetyReportButton type="profile" id={profile.id} /><button type="button" className="tc-danger-button" disabled={actionBusy} onClick={() => void blockMember(profile.id)}><Ban size={16} /> Bloquear cuenta</button></div></div>
         </div>
@@ -115,7 +115,7 @@ export function DiscoveryPage({ initialProfileId, onProfileClose, onBlocked, onM
 
   return (
     <section className="tc-discovery">
-      <LivingSplash variant="discovery" eyebrow="PERSONAS · INTERESES · CURIOSIDAD" title="Descubre el" highlight="círculo." description="Descubre personas con intereses afines, miradas distintas y ganas de conversar. La conexión empieza con curiosidad; cada quien decide hasta dónde." />
+      <LivingSplash variant="discovery" eyebrow="SOLTEROS · PAREJAS · GENTE CON GANAS" title="Encuentra tu" highlight="próximo encuentro." description="Conoce solteros, parejas y grupos de Santiago. Mira quién busca un polvo, un trío, una fiesta, nudismo o una conexión con beneficios. Las ganas tienen que ser mutuas." />
       <div className="tc-discovery__tabs">
         <button type="button" className={view === 'directory' ? 'is-active' : ''} onClick={() => { setView('directory'); setSearch(''); setNotice(''); }}><Users size={17} /> Directorio <span>{members.length}</span></button>
         <button type="button" className={view === 'blocked' ? 'is-active' : ''} onClick={() => { setView('blocked'); setSearch(''); setNotice(''); }}><Ban size={16} /> Bloqueados <span>{blocked.length}</span></button>
