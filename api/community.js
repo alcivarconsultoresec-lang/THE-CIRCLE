@@ -1,4 +1,4 @@
-import { del, list, put } from '@vercel/blob';
+import { del, get, list, put } from '@vercel/blob';
 import { deleteMedia, readMedia, storeMedia } from './_media-storage.js';
 import { createCipheriv, createDecipheriv, createHmac, createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
@@ -25,9 +25,9 @@ function decrypt(value) {
   return JSON.parse(Buffer.concat([decipher.update(Buffer.from(item.data, 'hex')), decipher.final()]).toString('utf8'));
 }
 async function readBlob(blob) {
-  const response = await fetch(blob.url, { headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }, cache: 'no-store' });
-  if (!response.ok) throw new Error('Private storage read failed');
-  return decrypt(await response.text());
+  const stored = await get(blob.pathname, { access: 'private', useCache: false });
+  if (!stored || stored.statusCode !== 200) throw new Error('Private storage read failed');
+  return decrypt(await new Response(stored.stream).text());
 }
 async function listAll(prefix) {
   const blobs = [];
