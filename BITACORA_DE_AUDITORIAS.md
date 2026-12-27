@@ -1832,3 +1832,17 @@ La versión desplegada incorpora:
 ### Conclusión
 
 Neon está conectado y disponible para evaluación como base PostgreSQL, pero la rama inspeccionada solo contiene las tablas de autenticación de Neon y no los datos comunitarios de THE CIRCLE. Neon Object Storage no es compatible con la región actual. La ruta recomendada es Neon para datos relacionales y Cloudflare R2 para archivos, manteniendo intacto Vercel Blob histórico hasta validar la transición.
+
+
+## Registro 024 — Reconstrucción de persistencia comunitaria sobre Neon (en curso)
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Repositorio/rama:** `alcivarconsultoresec-lang/THE-CIRCLE`, `main`.
+- **Proyecto Vercel:** `the-circle-community`.
+- **Proyecto Neon:** `small-moon-93042186`, rama `production` (`br-raspy-king-b6dz93a2`).
+- **Diagnóstico confirmado:** `api/community.js` usaba Vercel Blob como almacenamiento central para autenticación y todas las colecciones comunitarias. Los errores de producción de las últimas 24 horas incluyen 24 lecturas privadas fallidas y 11 respuestas 403 de Blob.
+- **Cambios de infraestructura realizados sin borrar datos:** se creó el rol PostgreSQL de aplicación `circle_app` con permisos de lectura/escritura limitados al esquema `public`; se creó `public.community_records` con clave primaria por ruta y payload cifrado; se añadió la variable sensible `DATABASE_URL` al proyecto Vercel para producción, preview y desarrollo.
+- **Cambios de código preparados:** nuevo adaptador `api/_community-storage.js` para conservar el contrato de lectura/listado/escritura/borrado que usa la API; `api/community.js` se conecta al adaptador en vez de importar directamente las operaciones de registro desde Vercel Blob; se incorpora `@neondatabase/serverless` al manifiesto y lockfile.
+- **Alcance:** el adaptador conserva el cifrado AES-256-GCM existente y las rutas JSON comunitarias. El almacenamiento de imágenes/avatares continúa separado en `api/_media-storage.js` y todavía depende de Vercel Blob si no hay un proveedor S3 configurado.
+- **Estado de publicación:** esta fase no modifica el dominio ni crea un despliegue. Deben completarse build, revisión de SQL/adaptador y pruebas de API antes de publicar.
+- **Seguridad:** no se han borrado registros, no se han cambiado claves de cifrado/sesión, y no se han mostrado valores secretos en el repositorio.
