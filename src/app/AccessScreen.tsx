@@ -63,10 +63,10 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <div className="tc-access__visual-shade" />
         <div className="tc-access__visual-copy">
           <span>UN LUGAR PARA VENIR SIN CARETAS</span>
-          <p>La curiosidad abre la puerta.<br /><em>El deseo marca el pulso.</em></p>
+          <p>Aquí se viene a conocer gente.<br /><em>Y a ver qué pasa.</em></p>
           <ul className="tc-access__values">
-            <li><strong>Deseo</strong><span>Di qué te gusta y qué andas buscando.</span></li>
-            <li><strong>Complicidad</strong><span>Encuentra solteros, parejas y gente con tus mismas ganas.</span></li>
+            <li><strong>Ganas</strong><span>Di qué te gusta y qué andas buscando.</span></li>
+            <li><strong>Encuentros</strong><span>Encuentra solteros, parejas y gente con tus mismas ganas.</span></li>
             <li><strong>Libertad</strong><span>Tú decides qué mostrar, con quién juntarte y hasta dónde llegar.</span></li>
           </ul>
         </div>
@@ -79,10 +79,10 @@ export function AccessScreen({ onAuthenticated }: Props) {
           <span className="tc-eyebrow">SANTIAGO · COMUNIDAD +18</span>
           <h1>{heading}</h1>
           <p>{mode === 'register'
-            ? 'Un punto de encuentro para personas adultas con ganas de hablar de deseo, placer, fantasías, curiosidad y formas distintas de conectar. Sin tener que fingir ni encajar en moldes.'
+            ? 'Una comunidad +18 para conocer gente, culear, compartir fantasías, buscar tríos, armar fiestas, practicar nudismo y encontrar amigos con derecho. Entra, muestra quién eres y cuenta qué buscas.'
             : mode === 'forgot' ? 'Te enviaremos un enlace seguro al correo asociado a tu cuenta.'
             : mode === 'reset' ? 'Elige una contraseña nueva para volver a entrar al Círculo.'
-            : 'Vuelve a las conversaciones, personas e ideas que te interesan.'}</p>
+            : 'Vuelve a hablar con la gente que te tinca y descubre quién anda buscando lo mismo.'}</p>
         </div>
         {mode !== 'forgot' && mode !== 'reset' && <div className="tc-auth-switch" role="tablist" aria-label="Acceso">
           <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'is-active' : ''} onClick={() => { setMode('register'); setError(''); setSuccess(''); }}>Crear cuenta</button>
