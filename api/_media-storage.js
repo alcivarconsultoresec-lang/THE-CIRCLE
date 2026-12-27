@@ -93,12 +93,12 @@ export async function storeMedia(key, bytes, contentType, allowOverwrite = false
   const rows = allowOverwrite
     ? await db()`INSERT INTO public.community_media (pathname, payload, content_type, size_bytes, updated_at)
         SELECT ${key}, ${payload}, ${contentType}, ${bytes.length}, now()
-        WHERE (SELECT COALESCE(SUM(octet_length(payload)), 0) FROM public.community_media WHERE pathname <> ${key}) + octet_length(${payload}) <= ${MAX_MEDIA_STORAGE_BYTES}
+        WHERE (SELECT COALESCE(SUM(octet_length(payload)), 0) FROM public.community_media WHERE pathname <> ${key}) + octet_length(${payload}::text) <= ${MAX_MEDIA_STORAGE_BYTES}
         ON CONFLICT (pathname) DO UPDATE SET payload = EXCLUDED.payload, content_type = EXCLUDED.content_type, size_bytes = EXCLUDED.size_bytes, updated_at = now()
         RETURNING pathname`
     : await db()`INSERT INTO public.community_media (pathname, payload, content_type, size_bytes)
         SELECT ${key}, ${payload}, ${contentType}, ${bytes.length}
-        WHERE (SELECT COALESCE(SUM(octet_length(payload)), 0) FROM public.community_media) + octet_length(${payload}) <= ${MAX_MEDIA_STORAGE_BYTES}
+        WHERE (SELECT COALESCE(SUM(octet_length(payload)), 0) FROM public.community_media) + octet_length(${payload}::text) <= ${MAX_MEDIA_STORAGE_BYTES}
         ON CONFLICT (pathname) DO NOTHING
         RETURNING pathname`;
   if (!rows.length) throw new Error('El almacenamiento de imágenes alcanzó su límite disponible o el archivo ya existe. No se guardó la imagen.');
