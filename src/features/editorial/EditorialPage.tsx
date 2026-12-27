@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Clock3 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { editorialArticles, type EditorialArticle } from './editorialContent';
 
 export function EditorialPage() {
