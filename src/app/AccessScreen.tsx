@@ -52,7 +52,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
     }
   }
 
-  const heading = mode === 'register' ? 'Aquí puedes ser más tú.'
+  const heading = mode === 'register' ? 'Aquí puedes venir sin caretas.'
     : mode === 'forgot' ? 'Recupera tu acceso.'
     : mode === 'reset' ? 'Una nueva contraseña.' : 'Qué bueno verte.';
 
@@ -62,12 +62,12 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <img src="/assets/editorial/hero-santiago.webp" alt="" />
         <div className="tc-access__visual-shade" />
         <div className="tc-access__visual-copy">
-          <span>UN LUGAR PARA EXPLORAR SIN DISIMULAR</span>
+          <span>UN LUGAR PARA VENIR SIN CARETAS</span>
           <p>La curiosidad abre la puerta.<br /><em>El deseo marca el pulso.</em></p>
           <ul className="tc-access__values">
-            <li><strong>Deseo</strong><span>Dale espacio a lo que te despierta curiosidad.</span></li>
-            <li><strong>Complicidad</strong><span>Encuentra conversaciones que no aparecen en cualquier parte.</span></li>
-            <li><strong>Libertad</strong><span>Tú decides qué compartir, con quién y hasta dónde.</span></li>
+            <li><strong>Deseo</strong><span>Di qué te gusta y qué andas buscando.</span></li>
+            <li><strong>Complicidad</strong><span>Encuentra solteros, parejas y gente con tus mismas ganas.</span></li>
+            <li><strong>Libertad</strong><span>Tú decides qué mostrar, con quién juntarte y hasta dónde llegar.</span></li>
           </ul>
         </div>
       </div>
@@ -114,7 +114,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
             {!busy && <ArrowRight size={18} />}
           </button>
         </form>
-        <p className="tc-access__foot">Deseo sin presión. Curiosidad sin juicio. Libertad con acuerdos claros. +18.</p>
+        <p className="tc-access__foot">Sexo, ganas y libertad. Sin presión, sin acoso y con acuerdos claros. +18.</p>
       </section>
     </main>
   );
