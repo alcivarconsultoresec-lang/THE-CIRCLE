@@ -19,7 +19,7 @@ const sections = [
   { id: 'comunidad', label: 'Comunidad', icon: Home },
   { id: 'noticias', label: 'Noticias', icon: Newspaper },
   { id: 'explorar', label: 'Explorar', icon: Compass },
-  { id: 'aprender', label: 'Editorial', icon: Sparkles },
+  { id: 'aprender', label: 'Historias', icon: Sparkles },
   { id: 'conectar', label: 'Conectar', icon: Users },
   { id: 'mensajes', label: 'Mensajes', icon: MessageCircle }
 ];
