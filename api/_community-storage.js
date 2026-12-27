@@ -12,7 +12,7 @@ export async function list({ prefix = '', limit = 1000, cursor } = {}) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 1000, 1000));
   const rows = cursor
     ? await db()`SELECT pathname FROM public.community_records WHERE left(pathname, length(${prefix})) = ${prefix} AND pathname > ${cursor} ORDER BY pathname LIMIT ${safeLimit}`
-    : await db()`SELECT pathname FROM ${sqlTable()} WHERE left(pathname, length(${prefix})) = ${prefix} ORDER BY pathname LIMIT ${safeLimit}`;
+    : await db()`SELECT pathname FROM public.community_records WHERE left(pathname, length(${prefix})) = ${prefix} ORDER BY pathname LIMIT ${safeLimit}`;
   const blobs = rows.map(row => ({ pathname: row.pathname, url: row.pathname }));
   return {
     blobs,
