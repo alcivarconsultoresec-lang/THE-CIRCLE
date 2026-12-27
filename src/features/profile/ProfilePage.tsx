@@ -128,7 +128,7 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
 
   return (
     <section className="tc-profile">
-      <LivingSplash variant="profile" eyebrow="TU ESPACIO PERSONAL" title="Tu perfil," highlight="tu manera de estar." description="Comparte solo aquello que quieras hacer visible. Tu privacidad también forma parte de la experiencia." compact />
+      <LivingSplash variant="profile" eyebrow="TU PERFIL EN EL CÍRCULO" title="Tu perfil," highlight="tus ganas y tus reglas." description="Cuenta quién eres, qué te gusta y qué andas buscando. Tú eliges qué mostrar y a quién." compact />
       <div className="tc-profile__identity">
         <div className="tc-profile__avatar">
           {member.hasAvatar && !avatarFailed
@@ -139,7 +139,7 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={uploading} />
           </label>
         </div>
-        <div><strong>{member.alias}</strong><span>{member.city || 'Ubicación no compartida'}</span><small>Foto privada para miembros con acceso a tu perfil.</small></div>
+        <div><strong>{member.alias}</strong><span>{member.city || 'Ubicación no compartida'}</span><small>Tu foto de perfil para miembros de THE CIRCLE.</small></div>
       </div>
       <div className="tc-profile-progress" aria-label={`Perfil completado al ${completion}%`}>
         <div className="tc-profile-progress__heading"><div><span className="tc-eyebrow">TU PERFIL</span><strong>{completion}% completo</strong></div><span>Comparte a tu ritmo</span></div>
@@ -147,16 +147,16 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
         <ul>{completionItems.map(item => <li key={item.label}>{item.done ? <CircleCheck size={16} /> : <Circle size={16} />}<span>{item.label}</span></li>)}</ul>
       </div>
       <form className="tc-profile__form" onSubmit={save}>
-        <div className="tc-profile__section-title"><h2>Presentación</h2><span>Lo esencial para reconocerte</span></div>
+        <div className="tc-profile__section-title"><h2>Presentación</h2><span>Que sepan quién eres</span></div>
         <label className="tc-profile__field">Alias público<input value={alias} onChange={e => setAlias(e.target.value)} minLength={2} maxLength={48} required /></label>
         <label className="tc-profile__field">Ciudad<input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Santiago" /></label>
-        <label className="tc-profile__field">Sobre mí<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Una breve presentación, a tu ritmo." /></label>
-        <label className="tc-profile__field">Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Conversación, cultura, exploración…" /></label>
-        <div className="tc-profile__section-title"><h2>Privacidad y preferencias</h2><span>Tú decides qué mostrar</span></div>
-        <label className="tc-profile__field">Lo que me interesa<textarea value={desires} onChange={e => setDesires(e.target.value)} maxLength={500} rows={3} placeholder="Puedes describir intereses o curiosidades sin obligación de compartirlos." /></label>
-        <label className="tc-profile__toggle"><input type="checkbox" checked={showDesires} onChange={e => setShowDesires(e.target.checked)} /><span><strong>Mostrar mis intereses personales</strong><small>Solo se mostrarán en tu perfil si activas esta opción.</small></span></label>
-        <label className="tc-profile__field">Mis límites y acuerdos<textarea value={boundaries} onChange={e => setBoundaries(e.target.value)} maxLength={500} rows={3} placeholder="Límites, acuerdos o formas de relacionarte que consideras importantes." /></label>
-        <label className="tc-profile__toggle"><input type="checkbox" checked={showBoundaries} onChange={e => setShowBoundaries(e.target.checked)} /><span><strong>Mostrar mis límites y acuerdos</strong><small>Desactivado por defecto. Tú eliges si hacerlos visibles.</small></span></label>
+        <label className="tc-profile__field">Sobre mí<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Cuéntanos quién eres y qué te gusta." /></label>
+        <label className="tc-profile__field">Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Culear, tríos, fiestas, nudismo, intercambio…" /></label>
+        <div className="tc-profile__section-title"><h2>Qué buscas y qué prefieres</h2><span>Tú decides qué mostrar</span></div>
+        <label className="tc-profile__field">Lo que me interesa<textarea value={desires} onChange={e => setDesires(e.target.value)} maxLength={500} rows={3} placeholder="¿Buscas culear, un amigo con derecho, tríos, fiestas, intercambio o conocer gente?" /></label>
+        <label className="tc-profile__toggle"><input type="checkbox" checked={showDesires} onChange={e => setShowDesires(e.target.checked)} /><span><strong>Mostrar lo que busco</strong><small>Solo se mostrarán en tu perfil si activas esta opción.</small></span></label>
+        <label className="tc-profile__field">Mis límites y acuerdos<textarea value={boundaries} onChange={e => setBoundaries(e.target.value)} maxLength={500} rows={3} placeholder="Qué no te gusta, qué no quieres y qué acuerdos necesitas." /></label>
+        <label className="tc-profile__toggle"><input type="checkbox" checked={showBoundaries} onChange={e => setShowBoundaries(e.target.checked)} /><span><strong>Mostrar mis límites y acuerdos</strong><small>Tú decides si otras personas pueden verlos.</small></span></label>
         <div className="tc-profile__privacy-note"><ShieldCheck size={19} /><p>Los campos personales permanecen ocultos en otros perfiles mientras no actives su visibilidad. No incluyas datos de contacto privados en tu presentación.</p></div>
         {error && <p className="tc-form-error" role="alert">{error}</p>}
         {notice && <p className="tc-success-message" role="status"><Check size={16} /> {notice}</p>}
