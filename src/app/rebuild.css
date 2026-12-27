@@ -723,6 +723,7 @@
 
 
 /* NEWSROOM / FULL-BLEED EXPERIENCE — 27.12.2026 */
+.tc-layout:has(.tc-news-widget){max-width:none}
 .tc-main:has(.tc-news-widget){width:100%;max-width:none;padding:0 0 100px}
 .tc-news-widget{position:relative;width:100%;margin:0 0 clamp(30px,4vw,52px);isolation:isolate;overflow:hidden;background:#160f14}
 .tc-news-widget__stage{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:clamp(420px,58vh,680px);padding:clamp(28px,5vw,76px) clamp(24px,7vw,110px) clamp(48px,6vw,76px);overflow:hidden;border:0;border-radius:0;color:#fff;text-align:left;background-color:#24171d;background-position:center 44%;background-size:cover;cursor:pointer;transition:background-position 1.2s ease}
