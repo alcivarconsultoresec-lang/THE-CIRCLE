@@ -1997,3 +1997,46 @@ Los textos preparados en la rama temporal `editorial-adulto-2026-12-27` se trasl
 - Producción permanece intacta.
 - La transferencia de textos y la validación del preview quedan registradas como trabajo de esta fase, no como cambios publicados a miembros.
 - No se han modificado fotografías en esta fase.
+
+
+## Registro 029 — Transferencia de textos a la rama de trabajo recuperada
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama activa:** `ux/newsroom-fullbleed-2026-12-27`.
+- **Rama de producción:** `main`, sin cambios en esta fase.
+- **Registro de decisión previo:** 028.
+
+### Archivos actualizados
+- `src/features/editorial/editorialContent.ts`: se sustituyeron los artículos educativos por historias de fiestas, fantasías, nudismo y vínculos con beneficios.
+- `src/app/CommunityShell.tsx`: se actualizó el mensaje principal, los textos de publicación, categorías visibles y microcopy de comunidad, conservando el widget animado THE CIRCLE NEWS y la composición existente.
+- `src/features/connections/ConnectionPage.tsx`: se reescribieron categorías, descripciones y prompts para encuentros, fiestas, tríos, orgías, nudismo, fetiches e intercambio.
+- `src/features/discovery/DiscoveryPage.tsx`: el hero ya presenta solteros, parejas y personas con ganas de encuentros.
+- `src/features/stories/StoriesBar.tsx`: historias con lenguaje de fotos, planes y búsquedas.
+- `src/features/messaging/MessagingPage.tsx`: mensajería con lenguaje de coqueteo y propuestas de encuentro.
+- `src/features/profile/ProfilePage.tsx`: perfil orientado a gustos, búsquedas y acuerdos.
+- `src/app/AccessScreen.tsx`: bienvenida y registro con posicionamiento adulto directo.
+- `src/features/editorial/EditorialPage.tsx`: la sección pasa a presentarse como historias, fantasías, planes y experiencias, no como archivo o biblioteca de ideas.
+- `src/features/news/NewsPage.tsx`: noticias y comunicados con lenguaje coherente con la comunidad.
+
+### Commits de implementación
+- `a4c0bd9` — contenido editorial.
+- `65c5914` — portada y microcopy comunitario.
+- `500665c` — registro y bienvenida.
+- `e570081` — presentación de Historias/Editorial.
+- `011546c` — THE CIRCLE NEWS.
+- `2734dff` — categorías y descripciones de conexiones.
+- `4e1b243` — etiquetas de navegación y pie.
+- `f3eac0b` — pulido de textos de noticias.
+
+### Criterios preservados
+- No se modificaron fotografías, ilustraciones, fondos, iconos ni recursos visuales.
+- No se modificaron backend, autenticación, almacenamiento, esquema de datos ni persistencia.
+- No se modificó la estructura funcional del feed ni se resolvió todavía el problema de doble feed; esta fase fue exclusivamente editorial.
+- Se conservó el widget animado de noticias y la franja inferior integrada, según el Registro 027.
+- Se mantuvo la rama de producción intacta.
+
+### Validación y estado
+- Los archivos fueron modificados en la rama de trabajo recuperada.
+- **Pendiente al momento de este registro:** build del preview de la rama, inspección visual de las pantallas y revisión de coherencia de todos los textos renderizados.
+- No declarar la fase editorial terminada hasta completar esas comprobaciones.
+- No desplegar a producción ni fusionar con `main` sin autorización expresa del propietario.
