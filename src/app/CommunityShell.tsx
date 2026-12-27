@@ -11,6 +11,7 @@ import { prepareCommunityImage, type PreparedCommunityImage } from '../features/
 import { LivingSplash } from '../features/community/LivingSplash';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
+import { BrandLogo } from './BrandLogo';
 
 type Props = { member: Member; onLogout: () => void };
 const sections = [
@@ -172,7 +173,7 @@ export function CommunityShell({ member, onLogout }: Props) {
   return (
     <div className="tc-community">
       <header className="tc-topbar">
-        <a className="tc-brand tc-brand--compact" href="/miembros/comunidad"><img src="/assets/brand/lockup-principal.webp" alt="THE CIRCLE" /></a>
+        <a className="tc-brand tc-brand--compact" href="/miembros/comunidad"><BrandLogo compact /></a>
         <div className="tc-topbar__right"><InstallAppButton /><button className="tc-profile-shortcut" type="button" onClick={() => openSection('perfil')} aria-label="Abrir mi perfil"><span className="tc-profile-shortcut__avatar">{currentMember.hasAvatar ? <img src="/api/community?action=avatar" alt="" /> : currentMember.alias.slice(0,1).toUpperCase() || <UserRound size={17} />}</span><span>Mi perfil</span></button><span className="tc-member-greeting">Hola, {currentMember.alias}</span><button className="tc-icon-button" type="button" onClick={logout} disabled={busy} aria-label="Cerrar sesión"><LogOut size={19} /></button></div>
       </header>
       <div className="tc-layout">
