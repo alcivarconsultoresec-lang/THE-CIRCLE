@@ -1785,3 +1785,50 @@ La versión desplegada incorpora:
 
 ### Conclusión
 **El paquete de privacidad está publicado en el dominio de producción.** El bloqueo de cuota de Vercel quedó superado para este despliegue. La publicación no equivale a autorización para abrir el registro al público ni a certificación de capacidad para 500 miembros. Mantener la apertura pública controlada hasta completar pruebas operativas de consentimiento, medios, eliminación y abuso.
+
+
+
+## Registro 023 — Evaluación de Neon y selección de almacenamiento externo
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Proyecto Neon:** `my-neon-project` (`small-moon-93042186`).
+- **Organización:** `org-odd-dawn-38082876`.
+- **Región:** `aws-sa-east-1`.
+- **Rama examinada:** `production` (`br-raspy-king-b6dz93a2`).
+- **Estado de la rama:** `ready`.
+- **Base de datos:** `neondb`, PostgreSQL 18.
+- **Método:** inspección de solo lectura mediante el conector Neon. No se ejecutaron escrituras, DDL, migraciones ni borrados.
+
+### 1. Resultado de la inspección
+
+- El proyecto y la rama solicitados existen y están accesibles.
+- La base de datos contiene nueve tablas, todas en el esquema `neon_auth`: `account`, `invitation`, `jwks`, `member`, `organization`, `project_config`, `session`, `user` y `verification`.
+- No se encontraron tablas propias de THE CIRCLE en la base examinada.
+- Los contadores de uso reportados para la rama recién creada estaban en cero en el momento de la inspección.
+- **Interpretación:** esta instancia no contiene todavía la persistencia comunitaria de THE CIRCLE; no se debe conectar la aplicación de producción ni asumir que aquí están sus cuentas, perfiles o publicaciones.
+
+### 2. Compatibilidad de Neon Object Storage
+
+- Se comprobó la disponibilidad de Neon Object Storage para este proyecto.
+- **Resultado:** no está disponible en la región `aws-sa-east-1`. La plataforma informa que Object Storage está habilitado en `aws-us-east-2`, `aws-us-east-1`, `aws-eu-central-1` y `aws-ap-southeast-1`.
+- No se creó ningún bucket ni se cambió la región o configuración del proyecto.
+- La región actual de Neon se mantiene para PostgreSQL; no se recomienda recrear o migrar el proyecto solo para habilitar el almacenamiento de objetos.
+
+### 3. Decisión arquitectónica
+
+- Mantener Vercel como hosting de la aplicación.
+- Mantener Neon PostgreSQL como candidato para persistencia relacional, sujeto a diseñar y probar el esquema de THE CIRCLE antes de conectar producción.
+- Utilizar **Cloudflare R2** como proveedor externo de objetos para nuevas fotografías, avatares y archivos.
+- Conservar el almacenamiento histórico de Vercel Blob sin borrar ni alterar objetos; la lectura de medios históricos debe seguir siendo compatible durante una transición gradual.
+- No migrar datos ni modificar variables de entorno hasta disponer de bucket, credenciales, esquema validado y pruebas de lectura/escritura/borrado en entorno controlado.
+
+### 4. Estado y límites
+
+- **Confirmado:** acceso a Neon, proyecto/región/rama, estructura actual de tablas y restricción regional de Neon Object Storage.
+- **No realizado:** creación de bucket R2, generación/configuración de credenciales S3, configuración de variables en Vercel, migración de datos, integración de la aplicación y pruebas E2E.
+- **No certificado:** recuperación del inicio de sesión de producción, capacidad para 500 miembros, cuotas de almacenamiento por usuario ni funcionamiento de medios en proveedor externo.
+- **Seguridad:** no se copiaron ni expusieron secretos, contraseñas o cadenas de conexión.
+
+### Conclusión
+
+Neon está conectado y disponible para evaluación como base PostgreSQL, pero la rama inspeccionada solo contiene las tablas de autenticación de Neon y no los datos comunitarios de THE CIRCLE. Neon Object Storage no es compatible con la región actual. La ruta recomendada es Neon para datos relacionales y Cloudflare R2 para archivos, manteniendo intacto Vercel Blob histórico hasta validar la transición.
