@@ -797,3 +797,5 @@
  .tc-news__update img{grid-column:2;width:100%;height:150px}
 }
 @media(prefers-reduced-motion:reduce){.tc-news-widget__live i,.tc-news-widget__content{animation:none}.tc-news-widget__controls button{transition:none}}
+
+.tc-community-feed-content { min-width: 0; width: 100%; }
