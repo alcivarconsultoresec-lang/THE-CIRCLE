@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { messageOf, request } from './api';
 import type { Member } from './types';
+import { BrandLogo } from './BrandLogo';
 
 type Mode = 'register' | 'login' | 'forgot' | 'reset';
 type Props = { onAuthenticated: (member: Member) => void };
@@ -72,7 +73,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
       </div>
       <section className="tc-access__panel">
         <a className="tc-brand" href="/" aria-label="THE CIRCLE, inicio">
-          <img src="/assets/brand/lockup-principal.webp" alt="THE CIRCLE" />
+          <BrandLogo />
         </a>
         <div className="tc-access__intro">
           <span className="tc-eyebrow">SANTIAGO · COMUNIDAD +18</span>
