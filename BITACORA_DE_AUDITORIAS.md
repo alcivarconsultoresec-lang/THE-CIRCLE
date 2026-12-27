@@ -2040,3 +2040,27 @@ Los textos preparados en la rama temporal `editorial-adulto-2026-12-27` se trasl
 - **Pendiente al momento de este registro:** build del preview de la rama, inspección visual de las pantallas y revisión de coherencia de todos los textos renderizados.
 - No declarar la fase editorial terminada hasta completar esas comprobaciones.
 - No desplegar a producción ni fusionar con `main` sin autorización expresa del propietario.
+
+
+## Registro 030 — Bloqueo de preview por cuota diaria de Vercel
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama activa:** `ux/newsroom-fullbleed-2026-12-27`.
+- **HEAD de la rama:** `60c894e42f11872567b32ee95fc5b66e01a3c899`.
+- **Producción:** `main`, sin modificaciones.
+- **Registro relacionado:** 029.
+
+### Resultado de despliegue
+- Vercel mantiene un preview READY anterior de esta rama: `dpl_5we7WM5ykwP54oQGExepxT8U9UnV`, commit `31f1243ed5742a5e81c9a3009fb962e5d60cd0a3`, URL https://the-circle-community-lu8v19eyg.vercel.app.
+- Ese preview **no corresponde al HEAD actual** `60c894e`; no debe presentarse como la versión final de los textos.
+- Se intentó crear un preview nuevo desde Git para el HEAD actual. Vercel rechazó la operación con HTTP 402: límite diario `api-deployments-free-per-day`, más de 100 despliegues en el período y recuperación indicada en 24 horas.
+- No se intentó publicar en producción ni cambiar el plan o la configuración de facturación.
+
+### Estado de validación
+- **Confirmado:** cambios de texto guardados en GitHub en la rama de trabajo; HEAD verificado.
+- **No confirmado:** build del HEAD actual, preview actualizado, revisión visual en navegador y pruebas funcionales.
+- El preview anterior puede servir como referencia de la rama, pero no para comprobar los últimos commits.
+- La fase editorial permanece **implementada en código, pendiente de validación visual y de build del HEAD actual**.
+
+### Instrucción para la siguiente sesión
+Antes de continuar, leer los registros 028, 029 y 030. No repetir solicitudes de despliegue Vercel mientras siga vigente la cuota; no usar el preview anterior como evidencia de los cambios finales. Mantener el trabajo en esta rama y producción intacta.
