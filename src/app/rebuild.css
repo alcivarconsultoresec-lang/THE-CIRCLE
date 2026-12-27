@@ -334,6 +334,9 @@
 .tc-editorial__footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 0;border-top:1px solid #dfd4c6;color:#897b6d}
 .tc-editorial__footer>span{font-size:.58rem;letter-spacing:.16em}
 .tc-editorial__footer p{margin:0;font:italic 1.1rem var(--font-display)}
+.tc-editorial__reference{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #a85640;color:#a85640;font-size:.72rem;letter-spacing:.04em;text-decoration:none;transition:background .2s,color .2s}
+.tc-editorial__reference:hover{background:#a85640;color:#fff8ee}
+@media(max-width:680px){.tc-editorial__footer{align-items:flex-start;flex-direction:column}.tc-editorial__reference{width:100%;justify-content:center}}
 .tc-editorial-back{display:inline-flex;align-items:center;gap:8px;margin:2px 0 26px;color:#a6533e;font-size:.77rem}
 .tc-article{max-width:760px;margin:0 auto;padding:clamp(22px,5vw,55px);background:#fffdf8;border:1px solid #e8dfd3}
 .tc-article__eyebrow{display:flex;align-items:center;gap:12px;color:#a6533e;font-size:.63rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
