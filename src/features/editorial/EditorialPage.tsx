@@ -46,7 +46,7 @@ export function EditorialPage() {
       <div className="tc-live-stream-head"><div><span className="tc-live-kicker">SIN DISIMULOS</span><h2>Lo que pasa <em>puertas adentro.</em></h2></div><span className="tc-live-stream-head__note">HISTORIAS PARA ADULTOS</span></div>
       <nav className="tc-live-categories" aria-label="Temas">{categories.map(category => <button type="button" key={category} className={filter===category?'is-active':''} onClick={() => setFilter(category)}>{category}</button>)}</nav>
       <div className="tc-live-grid">
-        {visible.filter(article => article.id !== featured.id).map((article,index) => <article className="tc-live-card" key={article.id}>
+        {visible.filter(article => filter === 'Todo' ? article.id !== featured.id : true).map((article,index) => <article className="tc-live-card" key={article.id}>
           <button type="button" className="tc-live-card__image" onClick={() => setSelected(article)}><img src={article.image} alt="" loading="lazy"/><span>{String(index+1).padStart(2,'0')}</span><b>{article.category}</b></button>
           <div className="tc-live-card__body"><span>{article.dateLabel}</span><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => {setSelected(article);window.scrollTo({top:0,behavior:'smooth'});}}>Leer relato <ArrowUpRight size={16}/></button></div>
         </article>)}
