@@ -68,3 +68,15 @@ La interfaz no incluye un workflow ni pesos de FinePorn por defecto. Esto es del
 - RunPod Serverless factura el tiempo de GPU; el modo async evita mantener abierta una función Vercel mientras el modelo genera.
 - La licencia del modelo debe estar validada antes de publicar outputs comercialmente.
 - La salida se guarda en almacenamiento multimedia, pero no se publica en feed/editorial automáticamente.
+
+
+## Verificación del paquete (27-12-2026)
+
+- Build de Vercel: **READY**.
+- Preview: https://the-circle-community-kbaq4t2kt.vercel.app
+- Image Studio: `/studio.html` respondió HTTP 200.
+- Endpoint sin credencial: respondió HTTP 401 con mensaje de acceso restringido, confirmando que no queda abierto al público.
+- No se creó endpoint GPU, no se envió ningún trabajo de generación y no se incurrió en consumo de RunPod.
+- Pull request de revisión: https://github.com/alcivarconsultoresec-lang/THE-CIRCLE/pull/8 (draft; no integrado en producción).
+
+La prueba funcional de generación queda pendiente de las credenciales del endpoint y de un workflow/modelo cuya licencia permita el uso comercial. La rama y el preview no modifican `main` ni el dominio de producción.
