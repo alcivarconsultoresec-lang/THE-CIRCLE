@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AccessScreen } from './app/AccessScreen';
+import { EditorialPage } from './features/editorial/EditorialPage';
 import { CommunityShell } from './app/CommunityShell';
 import { request } from './app/api';
 import type { Member } from './app/types';
@@ -33,6 +34,10 @@ function RebuiltExperience() {
 }
 
 export function App() {
+  const preview = new URLSearchParams(window.location.search).get('preview');
+  if (preview === 'editorial') {
+    return <div className="tc-community"><main className="tc-main"><EditorialPage /></main></div>;
+  }
   return <RebuiltExperience />;
 }
 
