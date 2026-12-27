@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Newspaper, Sparkles } from 'lucide-react';
 
 type NewsItem = {
@@ -56,6 +56,30 @@ const newsItems: NewsItem[] = [
     ]
   }
 ];
+
+
+export function NewsTickerWidget({ onOpen }: { onOpen: () => void }) {
+  const [active, setActive] = useState(0);
+  const slides = newsItems;
+  useEffect(() => {
+    const timer = window.setInterval(() => setActive(current => (current + 1) % slides.length), 5600);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
+  const item = slides[active];
+  return (
+    <section className="tc-news-widget" aria-label="Noticias destacadas de THE CIRCLE">
+      <button type="button" className="tc-news-widget__stage" onClick={onOpen} style={{ backgroundImage: `linear-gradient(90deg,rgba(20,13,18,.92) 0%,rgba(25,15,21,.78) 48%,rgba(25,15,21,.18) 100%),url("${item.image}")` }}>
+        <span className="tc-news-widget__top"><span className="tc-news-widget__live"><i /> THE CIRCLE NEWS</span><span className="tc-news-widget__count">0{active + 1} / 0{slides.length}</span></span>
+        <span className="tc-news-widget__content" key={item.id}><span className="tc-news-widget__category">{item.category} · {item.date}</span><strong>{item.title}</strong><span className="tc-news-widget__excerpt">{item.excerpt}</span><span className="tc-news-widget__cta">Descubrir la noticia <ArrowRight size={16} /></span></span>
+        <span className="tc-news-widget__bottom"><span className="tc-news-widget__progress">{slides.map((slide, index) => <i key={slide.id} className={index === active ? 'is-active' : ''} />)}</span><span className="tc-news-widget__hint">ACTUALIDAD DE NUESTRA COMUNIDAD</span></span>
+      </button>
+      <div className="tc-news-widget__controls" aria-label="Controles de noticias">
+        <button type="button" aria-label="Noticia anterior" onClick={() => setActive(current => (current - 1 + slides.length) % slides.length)}><ArrowLeft size={15} /></button>
+        <button type="button" aria-label="Siguiente noticia" onClick={() => setActive(current => (current + 1) % slides.length)}><ArrowRight size={15} /></button>
+      </div>
+    </section>
+  );
+}
 
 export function NewsPage() {
   const [selected, setSelected] = useState<NewsItem | null>(null);
