@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --check api/community.js && node --check api/_community-storage.js && node --check api/_media-storage.js && tsc -b && vite build",
+    "build": "node --check server.js && node --check api/community.js && node --check api/_community-storage.js && node --check api/_media-storage.js && tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node server.js"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",
