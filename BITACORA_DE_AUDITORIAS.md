@@ -2003,3 +2003,16 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Backend, autenticación, feed y almacenamiento:** sin cambios.
 - **Validación:** cambios confirmados en GitHub. Aún no se ha ejecutado build ni se ha generado un preview nuevo. El preview de `4cff529` es anterior y no debe utilizarse como validación de estos textos.
 - **Estado:** textos implementados; revisión visual pendiente. No fusionar ni desplegar a producción.
+
+
+## Registro 030 — Reorientación de la línea editorial adulta
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Base de trabajo:** HEAD previo de la rama, sin integrar ni modificar `main`.
+- **Archivos modificados:**
+  - `src/features/editorial/editorialContent.ts`: reescritos los seis contenidos como relatos/confesiones de ficción adulta, con situaciones concretas sobre fiestas liberales, tríos, swinging, voyeurismo, fetiches y nudismo. Se eliminaron explicaciones de tipo educativo y cierres genéricos; ahora cada pieza termina con una invitación a participar o contar una experiencia.
+  - `src/features/editorial/EditorialPage.tsx`: portada y microcopy reorientados a sexo, fiestas, orgías, fantasías, encuentros y conversación directa. Se eliminó el tono de archivo/biblioteca y se incorporó el rótulo editorial «Lo que se está hablando» como señal de actualidad, sin afirmar que exista un stream en tiempo real.
+- **Criterio respetado:** etapa de texto/contenido; imágenes, estilos, backend, autenticación, feed, almacenamiento y datos de miembros permanecen intactos.
+- **Validación:** cambios escritos en GitHub sobre la rama indicada. No se ejecutó build local ni se generó despliegue; por tanto, compilación, renderizado y revisión visual quedan sin certificar.
+- **Estado:** copy actualizado; preview anterior no representa estos cambios. No fusionar PR #8 ni modificar producción.
