@@ -64,8 +64,14 @@ function responseAdapter(res) {
 }
 
 async function serveStatic(req, res, pathname) {
-  let requested = pathname === '/' ? '/index.html' : pathname;
-  let file = path.resolve(dist, '.' + decodeURIComponent(requested));
+  let requested;
+  try {
+    requested = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad request');
+    return;
+  }
+  let file = path.resolve(dist, '.' + requested);
   if (!file.startsWith(dist + path.sep) && file !== path.join(dist, 'index.html')) {
     res.writeHead(403).end('Forbidden');
     return;
@@ -76,7 +82,11 @@ async function serveStatic(req, res, pathname) {
     const bytes = await readFile(file);
     res.writeHead(200, {
       'Content-Type': mime[path.extname(file).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': path.basename(file) === 'index.html' ? 'no-cache' : 'public, max-age=31536000, immutable'
+      'Cache-Control': path.basename(file) === 'index.html'
+        ? 'no-cache'
+        : (/^\/assets\/.*[.-][A-Za-z0-9_-]{8,}\.[^/]+$/.test(requested)
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=0, must-revalidate')
     });
     res.end(req.method === 'HEAD' ? undefined : bytes);
   } catch {
