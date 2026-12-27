@@ -9,7 +9,6 @@ import { NewsPage, NewsTickerWidget } from '../features/news/NewsPage';
 import { ConnectionPage } from '../features/connections/ConnectionPage';
 import { InstallAppButton } from '../features/pwa/InstallAppButton';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
-import { LivingSplash } from '../features/community/LivingSplash';
 import { messageOf, request } from './api';
 import type { Member, Post } from './types';
 import { BrandLogo } from './BrandLogo';
@@ -188,10 +187,9 @@ export function CommunityShell({ member, onLogout }: Props) {
         </aside>
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
-            <>
-              <NewsTickerWidget onOpen={() => openSection('noticias')} />
-              <LivingSplash variant="community" eyebrow="THE CIRCLE · SANTIAGO · +18" title="Lo interesante" highlight="empieza aquí." description="Un espacio para explorar ideas, deseo y conexiones reales. A tu ritmo, con curiosidad y complicidad." action={<button type="button" onClick={() => document.getElementById('tc-post-draft')?.focus()}>Abrir una conversación <Send size={16} /></button>} />
-              <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
+            <div className="tc-community-feed-content">
+              <NewsTickerWidget onOpen={() => openSection('noticias')}></NewsTickerWidget>
+              <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias}></StoriesBar>
               <form className="tc-composer" onSubmit={publish}>
                 <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Una idea, una curiosidad, una experiencia… ¿qué te ronda hoy?</label></div>
                 <textarea id="tc-post-draft" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2400} placeholder="Abre un tema. Haz una pregunta. Enciende la conversación." />
@@ -220,7 +218,7 @@ export function CommunityShell({ member, onLogout }: Props) {
                   </article>
                 ))}
               </div>
-            </>
+            </div>
           ) : (
             <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
           )}
