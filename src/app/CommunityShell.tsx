@@ -187,7 +187,7 @@ export function CommunityShell({ member, onLogout }: Props) {
         </aside>
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
-            <>
+            <div className="tc-community-feed-content">
               <NewsTickerWidget onOpen={() => openSection('noticias')} />
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
               <form className="tc-composer" onSubmit={publish}>
@@ -218,7 +218,7 @@ export function CommunityShell({ member, onLogout }: Props) {
                   </article>
                 ))}
               </div>
-            </>
+            </div>
           ) : (
             <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
           )}
