@@ -189,7 +189,6 @@ export function CommunityShell({ member, onLogout }: Props) {
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
             <>
               <NewsTickerWidget onOpen={() => openSection('noticias')} />
-              </button>} />
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
               <form className="tc-composer" onSubmit={publish}>
                 <div className="tc-composer__top"><div className="tc-avatar">{currentMember.alias.slice(0,1).toUpperCase()}</div><label htmlFor="tc-post-draft">Una idea, una curiosidad, una experiencia… ¿qué te ronda hoy?</label></div>
