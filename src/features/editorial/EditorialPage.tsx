@@ -28,7 +28,7 @@ export function EditorialPage() {
           <div className="tc-article__hero"><img src={selected.image} alt="" /></div>
           <h1>{selected.title}</h1>
           <p className="tc-article__dek">{selected.excerpt}</p>
-          <div className="tc-article__byline"><span>{selected.author}</span><span><Clock3 size={14} /> {selected.readMinutes} min de lectura</span></div>
+          <div className="tc-article__byline"><span>{selected.author}</span><span><Clock3 size={14} /> {selected.readMinutes} min</span></div>
           <div className="tc-article__rule" />
           <p className="tc-article__intro">{selected.introduction}</p>
           {selected.sections.map((section, index) => (
@@ -59,8 +59,8 @@ export function EditorialPage() {
       </div>
 
       <div className="tc-editorial__library">
-        <div className="tc-editorial__library-heading"><div><span className="tc-eyebrow">HISTORIAS DEL CÍRCULO</span><h2>Planes, fantasías y experiencias</h2></div><span>{visible.length} {visible.length === 1 ? 'artículo' : 'artículos'}</span></div>
-        <div className="tc-editorial__tools"><div className="tc-editorial__filters" aria-label="Filtrar artículos">{editorialCategories.map(category => <button type="button" key={category} className={filter === category ? 'is-active' : ''} onClick={() => setFilter(category)}>{category}</button>)}</div><label className="tc-editorial__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="¿Qué andas buscando?" aria-label="Buscar artículos" /></label></div>
+        <div className="tc-editorial__library-heading"><div><span className="tc-eyebrow">HISTORIAS DEL CÍRCULO</span><h2>Planes, fantasías y experiencias</h2></div><span>{visible.length} {visible.length === 1 ? 'historia' : 'historias'}</span></div>
+        <div className="tc-editorial__tools"><div className="tc-editorial__filters" aria-label="Filtrar historias">{editorialCategories.map(category => <button type="button" key={category} className={filter === category ? 'is-active' : ''} onClick={() => setFilter(category)}>{category}</button>)}</div><label className="tc-editorial__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="¿Qué andas buscando?" aria-label="Buscar historias" /></label></div>
         {visible.length ? <div className="tc-editorial__grid">{visible.map((article, index) => <article className="tc-editorial-card" key={article.id}><div className="tc-editorial-card__art"><img src={article.image} alt="" loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span><small>{article.category.toUpperCase()}</small></div><div className="tc-editorial-card__body"><div className="tc-editorial-card__meta"><span>{article.category}</span><span><Clock3 size={13} /> {article.readMinutes} min</span></div><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Leer historia <ArrowRight size={16} /></button></div></article>)}</div> : <div className="tc-editorial__empty"><Search size={22} /><h3>No encontramos esa historia</h3><p>Prueba otra palabra o mira las demás historias.</p><button type="button" onClick={() => { setFilter('Todas'); setSearch(''); }}>Ver todas las historias</button></div>}
       </div>
       <footer className="tc-editorial__footer"><span>THE CIRCLE / EDITORIAL</span><p>Una buena conversación puede terminar en un gran encuentro.</p></footer>
