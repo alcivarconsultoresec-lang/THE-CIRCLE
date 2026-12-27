@@ -2016,3 +2016,15 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Criterio respetado:** etapa de texto/contenido; imágenes, estilos, backend, autenticación, feed, almacenamiento y datos de miembros permanecen intactos.
 - **Validación:** cambios escritos en GitHub sobre la rama indicada. No se ejecutó build local ni se generó despliegue; por tanto, compilación, renderizado y revisión visual quedan sin certificar.
 - **Estado:** copy actualizado; preview anterior no representa estos cambios. No fusionar PR #8 ni modificar producción.
+
+
+## Registro 031 — Preview estático de Editorial fuera de Vercel
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Base:** `300a86a83fb75f90a32d5bdf4d3b1460862ef513`.
+- **Motivo:** permitir revisar visualmente Editorial desde móvil sin depender de Vercel ni de GitHub Actions.
+- **Implementación:** se añade un modo de preview de solo lectura activado por `?preview=editorial`, que monta el componente real `EditorialPage` con los estilos de la aplicación y evita el requisito de sesión/API para esta vista. El modo normal de THE CIRCLE no cambia.
+- **Publicación prevista:** Render Static Site conectado exclusivamente a `feat/image-generation-comfyui`; build `npm ci && npm run build`; artefacto `dist`. No se modifica `main`, no se fusiona el PR y no se toca ningún dato ni backend.
+- **Límite funcional:** este enlace es una vista de revisión de la Editorial real; registro, autenticación, feed y operaciones que dependen de `/api/community` no se ejecutan en un hosting estático. El sitio de aplicación normal conserva su flujo original.
+- **Verificación:** la compilación y la respuesta HTTP del sitio se registrarán después de que Render termine el build. No se declara todavía un resultado de build ni una validación visual.
