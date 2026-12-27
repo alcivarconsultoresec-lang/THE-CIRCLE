@@ -1,4 +1,4 @@
-export type EditorialCategory = 'Consentimiento' | 'Bienestar' | 'Cultura' | 'Exploración';
+export type EditorialCategory = 'Relatos' | 'Fantasías' | 'Swinging' | 'Deseo';
 
 export type EditorialArticle = {
   id: string;
@@ -15,76 +15,76 @@ export type EditorialArticle = {
   closing: string;
 };
 
-export const editorialCategories = ['Todas', 'Consentimiento', 'Bienestar', 'Cultura', 'Exploración'] as const;
+export const editorialCategories = ['Todas', 'Relatos', 'Fantasías', 'Swinging', 'Deseo'] as const;
 
 export const editorialArticles: EditorialArticle[] = [
   {
-    id: 'consentimiento-conversacion',
-    image: '/assets/editorial/convivencia-respeto.webp',
-    category: 'Consentimiento',
-    title: 'El deseo se disfruta mejor cuando se habla',
-    excerpt: 'El consentimiento no enfría el deseo: crea el espacio para que cada persona pueda elegir, proponer, cambiar de idea y disfrutar sin presión.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Guía esencial',
-    readMinutes: 5,
-    featured: true,
-    introduction: 'Hablar de consentimiento no le quita espontaneidad a un encuentro. Le da a cada persona la libertad real de participar, cambiar de opinión y expresar lo que necesita.',
-    sections: [
-      { heading: 'Un sí debe ser libre', paragraphs: ['El consentimiento solo existe cuando cada persona puede decidir sin miedo, insistencia, manipulación ni consecuencias por decir que no. El silencio, la duda o la falta de respuesta no equivalen a un sí.', 'Tampoco se presume por la ropa, el coqueteo, una conversación anterior, una relación o una experiencia compartida en el pasado.'] },
-      { heading: 'Es específico y puede cambiar', paragraphs: ['Aceptar una actividad no significa aceptar todas las demás. Cada límite merece ser escuchado y cualquier persona puede detenerse o cambiar de opinión en cualquier momento.', 'Preguntar, escuchar y comprobar cómo se siente la otra persona no interrumpe la conexión: permite que sea genuina.'] },
-      { heading: 'Cómo llevarlo a la práctica', paragraphs: ['No hace falta convertirlo en un interrogatorio. Una pregunta sencilla y una escucha atenta pueden abrir un diálogo honesto. Lo importante es que la respuesta pueda ser negativa sin presión.'], bullets: ['Pregunta sin dar por hecho la respuesta.', 'Escucha también las pausas y las señales de incomodidad.', 'Respeta un no sin pedir explicaciones.', 'Si hay dudas, detente y conversa.', 'Acuerda límites y cuidados antes de avanzar.'] }
-    ],
-    closing: 'La confianza no se exige: se construye cuando todas las personas pueden elegir con libertad.'
-  },
-  {
-    id: 'limites-sin-culpa',
+    id: 'la-puerta-entornada',
     image: '/assets/editorial/comunidad-movimiento.webp',
-    category: 'Bienestar',
-    title: 'Saber lo que quieres también es parte del deseo',
-    excerpt: 'Explorar no significa decir que sí a todo. Reconocer tus ganas, tus dudas y tus noes te permite vivir cada experiencia desde una decisión propia.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Bienestar y vínculos',
+    category: 'Relatos',
+    title: 'La puerta quedó entornada',
+    excerpt: 'Una invitación inesperada, una mirada que dura más de la cuenta y esa electricidad que aparece cuando la noche todavía tiene secretos.',
+    author: 'Voces de THE CIRCLE',
+    dateLabel: 'Relato de ficción',
     readMinutes: 4,
-    introduction: 'Un límite no es un castigo ni una negociación pendiente. Es información sobre lo que necesitas para sentirte tranquilo, respetado y en control de tus decisiones.',
+    featured: true,
+    introduction: 'La invitación había llegado sin demasiadas explicaciones: una copa, música baja y gente que no tenía ganas de fingir ser convencional. Al llegar, entendió que aquella noche iba a ser distinta.',
     sections: [
-      { heading: 'Tus límites pueden evolucionar', paragraphs: ['Lo que hoy te acomoda puede cambiar con el tiempo, con la persona o con el contexto. No tienes que mantener una decisión solo para parecer coherente.', 'Reconocer un cambio y comunicarlo con claridad es más honesto que continuar por compromiso.'] },
-      { heading: 'Comunicar no significa justificar', paragraphs: ['Puedes explicar lo que quieras compartir, pero no estás obligado a entregar detalles íntimos para que tu límite sea válido. Un “prefiero que no” es una respuesta completa.', 'La otra persona puede tener una preferencia distinta. La compatibilidad se descubre conversando, no intentando convencer.'] },
-      { heading: 'Una práctica sencilla', paragraphs: ['Antes de una situación nueva, piensa qué te entusiasma, qué te genera dudas y qué definitivamente no quieres. No necesitas tener todas las respuestas; basta con darte permiso para pausar.'], bullets: ['Identifica cómo te sientes antes, durante y después.', 'Expresa tus límites en primera persona.', 'Evita prometer algo que todavía no sabes si quieres.', 'Respeta los límites ajenos con la misma claridad.'] }
+      { heading: 'La primera mirada', paragraphs: ['El departamento tenía las luces cálidas, una playlist lenta y conversaciones que fluían con una naturalidad poco habitual. Nadie parecía apurado. Nadie necesitaba explicar por qué estaba ahí.', 'Ella cruzó la sala con una copa en la mano. Se encontraron los ojos, sonrieron y el resto de la conversación empezó casi sin palabras.'] },
+      { heading: 'Una tensión deliciosa', paragraphs: ['Hablaron de viajes, de música y de esas fantasías que suelen quedarse guardadas para el momento adecuado. La complicidad creció entre bromas, silencios cómodos y miradas que regresaban una y otra vez.', 'La noche no prometía nada. Precisamente por eso, todo parecía posible.'] },
+      { heading: 'Lo que quedó después', paragraphs: ['Al despedirse, intercambiaron una sonrisa cómplice. No hubo grandes declaraciones: solo la certeza de que algunas noches despiertan preguntas que vale la pena seguir explorando.'] }
     ],
-    closing: 'Cuidar tus límites no te aleja de los demás. Te permite acercarte sin dejarte de lado.'
+    closing: 'Hay encuentros que empiezan mucho antes del primer beso.'
   },
   {
-    id: 'privacidad-digital',
+    id: 'fantasia-en-voz-alta',
     image: '/assets/editorial/cultura-manos.webp',
-    category: 'Cultura',
-    title: 'La intimidad también necesita un espacio seguro',
-    excerpt: 'Compartir una parte de ti no significa renunciar al control sobre tus imágenes, conversaciones o datos.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Cultura digital',
-    readMinutes: 6,
-    introduction: 'Las comunidades digitales pueden abrir espacios de encuentro, pero también requieren decisiones conscientes sobre qué compartimos, con quién y bajo qué condiciones.',
+    category: 'Fantasías',
+    title: 'La fantasía que por fin se dijo en voz alta',
+    excerpt: 'A veces lo más intenso no es cumplir una fantasía, sino descubrir qué ocurre cuando deja de ser un secreto entre dos.',
+    author: 'Voces de THE CIRCLE',
+    dateLabel: 'Deseo y complicidad',
+    readMinutes: 5,
+    introduction: 'Durante meses había sido una idea recurrente. No era una exigencia ni un plan: era una fantasía que aparecía en conversaciones a media luz y luego volvía a guardarse.',
     sections: [
-      { heading: 'Piensa antes de publicar', paragraphs: ['Una fotografía o un mensaje pueden circular fuera del contexto original. Antes de compartir, considera si la imagen revela datos personales, ubicaciones, rostros de terceros o detalles que no quieres hacer públicos.', 'Evita publicar información de otras personas sin su autorización. La confianza de una comunidad también depende de cómo cuidamos lo que recibimos.'] },
-      { heading: 'Tu consentimiento no se transfiere', paragraphs: ['Aceptar que alguien vea una imagen no significa aceptar que la guarde, capture, reenvíe o publique. Cada uso adicional requiere permiso.', 'Si alguien comparte contenido íntimo sin autorización, la responsabilidad es de quien vulnera la privacidad, no de quien confió.'] },
-      { heading: 'Hábitos que ayudan', paragraphs: ['La seguridad digital no depende de una única configuración. Es una combinación de criterio, controles y respeto mutuo.'], bullets: ['Usa contraseñas únicas y activa la autenticación adicional cuando esté disponible.', 'Revisa la audiencia y la visibilidad antes de publicar.', 'No compartas capturas ni datos privados de otras personas.', 'Desconfía de solicitudes de dinero, códigos o material bajo presión.', 'Reporta conductas que vulneren la privacidad.'] }
+      { heading: 'El momento de contarlo', paragraphs: ['Una noche decidió decirlo sin adornos. Esperaba sorpresa, quizá una broma. Recibió algo mejor: atención, curiosidad y una pregunta que abrió la conversación.', 'Descubrieron que imaginar juntos podía ser tan estimulante como cualquier posibilidad futura.'] },
+      { heading: 'El juego de imaginar', paragraphs: ['La conversación tomó su propio ritmo. Aparecieron detalles, dudas, risas y nuevas ideas. No necesitaban resolverlo todo esa noche; bastaba con disfrutar la confianza de poder hablar sin máscaras.'] },
+      { heading: 'Una complicidad distinta', paragraphs: ['Al final, la fantasía ya no pertenecía a una sola persona. Se había convertido en un territorio compartido, abierto a seguir descubriéndose.'] }
     ],
-    closing: 'La intimidad merece cuidado dentro y fuera de la pantalla. La privacidad también es una responsabilidad colectiva.'
+    closing: '¿Qué fantasía cambiaría si pudieras hablarla sin filtros?'
   },
   {
-    id: 'curiosidad-exploracion',
+    id: 'una-noche-swinger',
     image: '/assets/editorial/costa-cobalto.webp',
-    category: 'Exploración',
-    title: 'La curiosidad es el comienzo, no una promesa',
-    excerpt: 'Preguntar, imaginar y descubrir abre posibilidades. No te obliga a llevarlas a la práctica ni a demostrarle nada a nadie.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Ideas para conversar',
-    readMinutes: 4,
-    introduction: 'La curiosidad puede abrir conversaciones y ayudarte a conocerte mejor. No es una promesa, una deuda ni una obligación de llevar cada idea a la práctica.',
+    category: 'Swinging',
+    title: 'Nuestra primera noche en ambiente swinger',
+    excerpt: 'Nervios, curiosidad y una pareja que decidió salir de la rutina para descubrir el ambiente desde dentro.',
+    author: 'Voces de THE CIRCLE',
+    dateLabel: 'Experiencia compartida',
+    readMinutes: 5,
+    introduction: 'Habían conversado el tema muchas veces. La curiosidad estaba ahí, pero también las preguntas. Cuando finalmente decidieron conocer una fiesta liberal, lo hicieron sin expectativas rígidas.',
     sections: [
-      { heading: 'Distingue imaginar de decidir', paragraphs: ['Puedes sentir interés por un tema y preferir mantenerlo en el terreno de la conversación o la fantasía. No tienes que demostrar nada ni convertir cada inquietud en una experiencia.', 'Date tiempo para descubrir qué te atrae, qué no entiendes todavía y qué prefieres dejar de lado.'] },
-      { heading: 'Conversar sin presionar', paragraphs: ['Compartir una pregunta requiere un entorno donde la otra persona también pueda responder con libertad. La curiosidad es mutua cuando nadie intenta dirigir la respuesta.', 'Evita convertir las preferencias ajenas en etiquetas o expectativas. Cada persona tiene su propio ritmo.'] },
-      { heading: 'Un punto de partida', paragraphs: ['Puedes empezar por preguntas abiertas y escuchar sin buscar una conclusión inmediata.'], bullets: ['¿Qué tema te gustaría entender mejor?', '¿Qué te hace sentir cómodo al conversar?', '¿Hay algo que prefieres no abordar?', '¿Qué necesitarías para sentirte respetado?'] }
+      { heading: 'Entrar en otro ambiente', paragraphs: ['La música, las conversaciones y la naturalidad de las personas les quitaron parte de los nervios. Descubrieron que no existía una sola manera de vivir el ambiente: cada pareja tenía su propio estilo.', 'Observar, conversar y dejarse llevar por la noche fue suficiente para empezar.'] },
+      { heading: 'Descubrir a su propio ritmo', paragraphs: ['Conocieron personas, escucharon experiencias y encontraron afinidades inesperadas. Lo interesante no fue cumplir un guion, sino comprobar que podían decidir juntos qué les atraía y qué preferían dejar pasar.'] },
+      { heading: 'El regreso', paragraphs: ['Volvieron a casa con nuevas conversaciones pendientes y una sensación de complicidad renovada. La experiencia había sido suya, sin comparaciones ni expectativas ajenas.'] }
     ],
-    closing: 'No hay una meta que alcanzar. Conocerte también significa reconocer lo que no quieres.'
+    closing: 'El ambiente es diverso. Cada pareja escribe su propia experiencia.'
+  },
+  {
+    id: 'deseo-sin-rutina',
+    image: '/assets/editorial/convivencia-respeto.webp',
+    category: 'Deseo',
+    title: 'Cuando la rutina deja espacio para el deseo',
+    excerpt: 'Una mirada distinta, un plan improvisado y el placer de volver a sorprenderse juntos.',
+    author: 'Redacción THE CIRCLE',
+    dateLabel: 'Vida íntima',
+    readMinutes: 3,
+    introduction: 'No siempre hace falta una gran aventura para cambiar el tono de una noche. A veces basta con romper el piloto automático y recuperar la curiosidad.',
+    sections: [
+      { heading: 'Cambiar el escenario', paragraphs: ['Una cena fuera, una habitación distinta o una invitación inesperada pueden transformar una noche común. El deseo también se alimenta de anticipación y novedad.', 'La clave está en dejar espacio para lo espontáneo, sin convertirlo en una obligación.'] },
+      { heading: 'Volver a mirarse', paragraphs: ['Cuando la conversación sale de la lista de pendientes, aparecen otros temas: lo que atrae, lo que provoca curiosidad y aquello que ambos quieren descubrir.'] },
+      { heading: 'La noche es de ustedes', paragraphs: ['No hay fórmulas universales. Cada pareja encuentra su propio lenguaje, sus códigos y sus maneras de mantener viva la complicidad.'] }
+    ],
+    closing: 'La rutina no tiene por qué escribir siempre el mismo final.'
   }
 ];
