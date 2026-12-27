@@ -13,16 +13,16 @@ type Topic = {
 };
 
 const topics: Topic[] = [
-  { id: 'conversacion', title: 'Conversación libre', description: 'Ideas, preguntas y experiencias cotidianas para conocernos sin etiquetas.', prompt: '¿Qué tema te gustaría poner sobre la mesa?', icon: MessageCircle, image: '/assets/editorial/comunidad-encuentro.webp' },
-  { id: 'preguntas', title: 'Preguntas sin tabú', description: 'Un lugar para preguntar con curiosidad y responder sin juzgar.', prompt: 'Pregunta con respeto; nadie está obligado a responder.', icon: Sparkles, image: '/assets/editorial/manifiesto-editorial.webp' },
+  { id: 'conversacion', title: 'Hablar sin filtro', description: 'Cuenta qué te gusta, qué te calienta y qué tipo de encuentro tienes en mente.', prompt: '¿Qué andas buscando hoy?', icon: MessageCircle, image: '/assets/editorial/comunidad-encuentro.webp' },
+  { id: 'preguntas', title: '¿Quién se suma?', description: 'Dudas, propuestas y búsquedas directas. Pregunta claro y responde si te interesa.', prompt: 'Si te tinca, responde. Si no, sigue de largo.', icon: Sparkles, image: '/assets/editorial/manifiesto-editorial.webp' },
   { id: 'deseo', title: 'Deseo y preferencias', description: 'Hablar de lo que nos atrae, nos interesa y nos hace sentir bien.', prompt: 'Comparte desde tu experiencia, sin asumir la de otras personas.', icon: Heart, image: '/assets/editorial/hedonismo-mesa.webp' },
-  { id: 'exploracion', title: 'Exploración', description: 'Ideas nuevas, curiosidad y experiencias que cada persona decide cómo vivir.', prompt: 'La curiosidad no es una obligación.', icon: Compass, image: '/assets/subgroups/exploracion.webp' },
+  { id: 'exploracion', title: 'Encuentros y planes', description: 'Tríos, fiestas, nudismo, intercambio de parejas y planes que pueden pasar de la pantalla a la vida real.', prompt: 'Publica tu plan y encuentra gente que quiera sumarse.', icon: Compass, image: '/assets/subgroups/exploracion.webp' },
   { id: 'cultura', title: 'Cultura y conocimiento', description: 'Lecturas, referencias y conversaciones para ampliar perspectivas.', prompt: 'Una idea interesante puede abrir muchas conversaciones.', icon: BookOpen, image: '/assets/editorial/cultura-manos.webp' },
-  { id: 'experiencias', title: 'Experiencias', description: 'Relatos y aprendizajes compartidos con cuidado de la privacidad.', prompt: 'No publiques información ni imágenes de terceros sin permiso.', icon: Users, image: '/assets/editorial/comunidad-movimiento.webp' },
-  { id: 'fantasias', title: 'Fantasías', description: 'Imaginación y conversación; compartir una fantasía no implica querer realizarla.', prompt: 'Respeta el contexto y los límites de cada conversación.', icon: Flame, image: '/assets/editorial/cultura-seda.webp' },
-  { id: 'fetichismos', title: 'Fetichismos', description: 'Intereses y prácticas desde la información, el respeto y el consentimiento.', prompt: 'Evita etiquetas, burlas o presiones.', icon: Eye, image: '/assets/subgroups/fetichismos.webp' },
-  { id: 'bdsm', title: 'BDSM', description: 'Conocimiento, comunicación, acuerdos y prácticas responsables.', prompt: 'El consentimiento informado y los límites son indispensables.', icon: ShieldCheck, image: '/assets/editorial/fetichismos-editorial.webp' },
-  { id: 'swinging', title: 'Swinging', description: 'Perspectivas y conversaciones sobre acuerdos, vínculos y experiencias compartidas.', prompt: 'Cada relación define sus propios acuerdos.', icon: Users, image: '/assets/editorial/swingers-editorial.webp' },
+  { id: 'experiencias', title: 'Historias y encuentros', description: 'Cuenta cómo te fue, comparte una anécdota o recomienda un panorama adulto.', prompt: 'Comparte solo historias e imágenes propias o autorizadas.', icon: Users, image: '/assets/editorial/comunidad-movimiento.webp' },
+  { id: 'fantasias', title: 'Fantasías y morbo', description: 'Habla de eso que te prende: roles, juegos, tríos, orgías y deseos sin filtro.', prompt: 'Una fantasía se comparte; un encuentro se acuerda entre quienes quieren.', icon: Flame, image: '/assets/editorial/cultura-seda.webp' },
+  { id: 'fetichismos', title: 'Fetiches y gustos', description: 'Cuero, pies, lencería, exhibicionismo y otros gustos: encuentra gente que comparta los tuyos.', prompt: 'Sin burlas ni presión: cada quien tiene sus gustos.', icon: Eye, image: '/assets/subgroups/fetichismos.webp' },
+  { id: 'bdsm', title: 'BDSM y juegos', description: 'BDSM, dominación, sumisión y juegos de poder entre adultos que saben lo que quieren.', prompt: 'Hablen de límites y acuerdos antes de jugar.', icon: ShieldCheck, image: '/assets/editorial/fetichismos-editorial.webp' },
+  { id: 'swinging', title: 'Intercambio de parejas', description: 'Parejas abiertas al intercambio y personas interesadas en conocerlas.', prompt: 'Cada pareja pone sus reglas; nadie las decide por ustedes.', icon: Users, image: '/assets/editorial/swingers-editorial.webp' },
   { id: 'nudismo', title: 'Nudismo', description: 'Naturaleza, cuerpo y libertad desde el respeto y la convivencia.', prompt: 'La comodidad y el consentimiento de cada persona van primero.', icon: Leaf, image: '/assets/subgroups/nudismo.webp' }
 ];
 
@@ -46,7 +46,7 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
 
   return (
     <section className="tc-connections">
-      <LivingSplash variant="partners" eyebrow="THE CIRCLE · TEMAS QUE NOS MUEVEN" title="Descubre tu" highlight="próxima conversación." description="Deseo, cultura, experiencias y preguntas que merecen una buena conversación. Explora los temas y entra donde algo despierte tu curiosidad." />
+      <LivingSplash variant="partners" eyebrow="THE CIRCLE · LO QUE BUSCAS" title="Encuentra tu" highlight="próximo plan." description="Fiestas, tríos, orgías, nudismo, fetiches, intercambio y encuentros. Entra al tema que te caliente y encuentra gente con las mismas ganas." />
       <header className="tc-connections__header">
         <label className="tc-connections__search"><Compass size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar un tema…" aria-label="Buscar temas" /></label>
       </header>
@@ -62,13 +62,13 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
             <img className="tc-topic-card__image" src={topic.image} alt="" loading="lazy" />
             <h2 style={{color:"#F7EFF0"}}>{topic.title}</h2>
             <p style={{color:"#D8C9CD"}}>{topic.description}</p>
-            {recent.length > 0 ? <div className="tc-topic-card__latest" style={{background:"#171416",border:"1px solid rgba(177,138,73,.2)"}}><span style={{color:"#F2D39A"}}>CONVERSACIÓN RECIENTE</span><p style={{color:"#F3E8E8"}}>{recent[0].body || 'Publicación con imagen'}</p></div> : <div className="tc-topic-card__latest tc-topic-card__latest--empty" style={{background:"#171416",border:"1px solid rgba(177,138,73,.2)"}}><span style={{color:"#F2D39A"}}>PRIMERA CONVERSACIÓN</span><p style={{color:"#CDBDC1"}}>{topic.prompt}</p></div>}
+            {recent.length > 0 ? <div className="tc-topic-card__latest" style={{background:"#171416",border:"1px solid rgba(177,138,73,.2)"}}><span style={{color:"#F2D39A"}}>ÚLTIMO MOVIMIENTO</span><p style={{color:"#F3E8E8"}}>{recent[0].body || 'Publicación con imagen'}</p></div> : <div className="tc-topic-card__latest tc-topic-card__latest--empty" style={{background:"#171416",border:"1px solid rgba(177,138,73,.2)"}}><span style={{color:"#F2D39A"}}>PRIMERA PROPUESTA</span><p style={{color:"#CDBDC1"}}>{topic.prompt}</p></div>}
             <button type="button" style={{color:"#FFB2BB",borderColor:"#62414C"}} onClick={() => onOpenTopic(topic.id)}>Ver conversaciones <ArrowRight size={16} /></button>
           </article>
         );
       })}</div> : <div className="tc-connections__empty"><h2>No encontramos ese tema</h2><p>Prueba con otra palabra.</p><button type="button" onClick={() => setSearch('')}>Ver todos los temas</button></div>}
 
-      <footer className="tc-connections__note"><ShieldCheck size={18} /><p>Una conversación solo funciona cuando hay respeto. No publiques datos, imágenes ni experiencias identificables de otras personas sin su autorización.</p></footer>
+      <footer className="tc-connections__note"><ShieldCheck size={18} /><p>La libertad es de todos: nada de acoso, difusión de fotos ajenas ni presión. Publica contenido propio y respeta los acuerdos.</p></footer>
     </section>
   );
 }
