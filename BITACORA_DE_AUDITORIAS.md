@@ -1961,3 +1961,39 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - El widget utiliza las cuatro noticias definidas actualmente en frontend; el panel de administración/CMS editorial sigue sin implementarse.
 - La franja inferior es una ubicación visual preparada para partners; no está conectada a campañas, anunciantes ni analítica comercial.
 - La validación técnica del bundle no sustituye la revisión visual real en dispositivos autenticados.
+
+
+## Registro 028 — Recuperación de rama de trabajo y cambio de línea editorial
+
+- **Fecha:** 27 de diciembre de 2026.
+- **Rama de trabajo recuperada:** `ux/newsroom-fullbleed-2026-12-27`.
+- **Rama de producción protegida:** `main` (sin modificaciones en este registro).
+- **Rama temporal descartada como destino de trabajo:** `editorial-adulto-2026-12-27`. Sus cambios editoriales se consideran material de transferencia, no la rama oficial del proyecto.
+- **Contexto consultado antes de decidir:** esta bitácora, en particular los registros 026 y 027, y el historial reciente de ramas. La rama recuperada contiene el trabajo de newsroom/full-bleed y el widget de noticias; corresponde a la línea de trabajo visual que se venía desarrollando fuera de producción.
+
+### Decisión de continuidad
+- Continuar el trabajo en `ux/newsroom-fullbleed-2026-12-27`; no crear una nueva rama para la misma línea de trabajo.
+- Mantener `main` intacta. Ningún cambio editorial de este ciclo se considera aprobado para producción por el hecho de compilar o desplegar un preview.
+- La rama de trabajo conserva el concepto de widget animado de noticias y pie integrado descrito en el Registro 027. No sustituirlos por cajas, banners estáticos ni redirecciones editoriales simplificadas.
+- La dirección editorial se corrige: THE CIRCLE es una comunidad adulta orientada a conocer personas, sexo consensuado, fiestas, encuentros, nudismo, fantasías y vínculos con beneficios. No debe presentarse como biblioteca de educación sexual.
+- El lenguaje debe ser directo, coloquial y regionalmente natural para Chile y Latinoamérica (por ejemplo: culear, coger, garchar, tirar, pololo/a, amigo/a con derecho, tríos, orgías, pene, culo, panocha), evitando que todo el producto suene como un texto institucional uniforme.
+- En esta fase se modifican únicamente textos, titulares, descripciones, categorías, navegación y llamadas a la acción. **No cambiar fotografías, imágenes, ilustraciones ni recursos visuales** hasta que el propietario revise y apruebe el resultado textual.
+- Mantener las funciones existentes, la estructura de navegación y los recorridos comunitarios. No aprovechar el cambio editorial para reestructurar backend, autenticación, almacenamiento o feed.
+
+### Transferencia editorial prevista
+Los textos preparados en la rama temporal `editorial-adulto-2026-12-27` se trasladan a la rama recuperada solo después de comprobar compatibilidad por archivo. La rama temporal no se fusiona completa ni se convierte en base del proyecto.
+
+### Protocolo obligatorio para todos los agentes y modelos
+1. **Antes de cada decisión técnica, editorial, visual o de producto:** leer `BITACORA_DE_AUDITORIAS.md` desde la rama activa de trabajo y revisar los registros más recientes y las restricciones vigentes.
+2. Confirmar cuál es la rama activa y no asumir que `main` es destino de implementación.
+3. No repetir auditorías o estrategias ya descartadas sin evidencia nueva que justifique reabrirlas.
+4. Después de cada cambio material, registrar en esta bitácora qué se cambió, archivos afectados, commit, rama, validaciones ejecutadas, resultado observado y límites no comprobados.
+5. Distinguir siempre entre código modificado, build aprobado, preview disponible, validación visual/funcional y despliegue de producción. No declarar una fase terminada basándose únicamente en compilación.
+6. Si una decisión contradice un registro anterior, explicar la evidencia nueva y documentar explícitamente la revisión de criterio antes de implementarla.
+7. Esta bitácora es el contexto operativo compartido para cualquier modelo o colaborador que continúe THE CIRCLE. Debe consultarse antes de actuar y actualizarse al cerrar cada bloque de trabajo.
+
+### Estado al registrar la decisión
+- Rama recuperada identificada; no se ha fusionado con `main`.
+- Producción permanece intacta.
+- La transferencia de textos y la validación del preview quedan registradas como trabajo de esta fase, no como cambios publicados a miembros.
+- No se han modificado fotografías en esta fase.
