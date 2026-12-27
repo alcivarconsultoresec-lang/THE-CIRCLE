@@ -1834,15 +1834,35 @@ La versión desplegada incorpora:
 Neon está conectado y disponible para evaluación como base PostgreSQL, pero la rama inspeccionada solo contiene las tablas de autenticación de Neon y no los datos comunitarios de THE CIRCLE. Neon Object Storage no es compatible con la región actual. La ruta recomendada es Neon para datos relacionales y Cloudflare R2 para archivos, manteniendo intacto Vercel Blob histórico hasta validar la transición.
 
 
-## Registro 024 — Reconstrucción de persistencia comunitaria sobre Neon (en curso)
+## Registro 024 — Sustitución del almacenamiento comunitario por Neon
 
 - **Fecha:** 27 de diciembre de 2026.
 - **Repositorio/rama:** `alcivarconsultoresec-lang/THE-CIRCLE`, `main`.
 - **Proyecto Vercel:** `the-circle-community`.
 - **Proyecto Neon:** `small-moon-93042186`, rama `production` (`br-raspy-king-b6dz93a2`).
-- **Diagnóstico confirmado:** `api/community.js` usaba Vercel Blob como almacenamiento central para autenticación y todas las colecciones comunitarias. Los errores de producción de las últimas 24 horas incluyen 24 lecturas privadas fallidas y 11 respuestas 403 de Blob.
-- **Cambios de infraestructura realizados sin borrar datos:** se creó el rol PostgreSQL de aplicación `circle_app` con permisos de lectura/escritura limitados al esquema `public`; se creó `public.community_records` con clave primaria por ruta y payload cifrado; se añadió la variable sensible `DATABASE_URL` al proyecto Vercel para producción, preview y desarrollo.
-- **Cambios de código preparados:** nuevo adaptador `api/_community-storage.js` para conservar el contrato de lectura/listado/escritura/borrado que usa la API; `api/community.js` se conecta al adaptador en vez de importar directamente las operaciones de registro desde Vercel Blob; se incorpora `@neondatabase/serverless` al manifiesto y lockfile.
-- **Alcance:** el adaptador conserva el cifrado AES-256-GCM existente y las rutas JSON comunitarias. El almacenamiento de imágenes/avatares continúa separado en `api/_media-storage.js` y todavía depende de Vercel Blob si no hay un proveedor S3 configurado.
-- **Estado de publicación:** esta fase no modifica el dominio ni crea un despliegue. Deben completarse build, revisión de SQL/adaptador y pruebas de API antes de publicar.
-- **Seguridad:** no se han borrado registros, no se han cambiado claves de cifrado/sesión, y no se han mostrado valores secretos en el repositorio.
+
+### Diagnóstico
+- `api/community.js` dependía de Vercel Blob para credenciales, índices de correo, perfiles, publicaciones, comentarios, reacciones, mensajes, historias, denuncias y demás registros comunitarios.
+- Los errores observados en 24 horas incluían lecturas privadas fallidas y respuestas 403 de Blob. Por tanto, el fallo no era un problema aislado de contraseña.
+- La cuenta anterior y los registros de prueba no se migraron. La nueva base comunitaria comienza vacía, de acuerdo con la indicación de que los registros eran de ensayo.
+
+### Implementación
+- Se creó el rol PostgreSQL `circle_app` con acceso de lectura/escritura limitado al esquema `public`.
+- Se creó `public.community_records`, con `pathname` como clave primaria y `payload` como texto cifrado.
+- Se configuró la variable sensible `DATABASE_URL` en Vercel para producción, preview y desarrollo. El valor no se guardó en GitHub ni en la bitácora.
+- Se añadió `api/_community-storage.js`, un adaptador basado en `@neondatabase/serverless` que implementa lectura, listado paginado, escritura con y sin sobrescritura y borrado.
+- `api/community.js` utiliza ahora ese adaptador en lugar de importar operaciones de registros directamente desde `@vercel/blob`.
+- Se mantiene el cifrado AES-256-GCM de los registros y las rutas JSON existentes; el frontend no se modificó.
+
+### Validaciones realizadas
+- La cuenta PostgreSQL de aplicación ejecutó correctamente una prueba SQL de INSERT, SELECT y DELETE sobre `community_records`; el registro temporal de prueba quedó eliminado.
+- Vercel instaló la nueva dependencia y completó `node --check` de la API y del adaptador, TypeScript y `vite build`.
+- **Despliegue de producción READY:** [`dpl_2dvNV8FYYeAVy8B3WnyUijKxRvbU`](https://vercel.com/alcivarconsultoresec-1425s-projects/the-circle-community/2dvNV8FYYeAVy8B3WnyUijKxRvbU), commit `d60df2dc3fe175b0e6e46e4d53a02fb8a8e39032`. El dominio `https://the-circle-community.vercel.app` quedó asignado al despliegue.
+- Una petición GET sin sesión a `/api/community?action=me` devolvió el 401 esperado con el mensaje de inicio de sesión; esto confirma que la función responde, pero no equivale a una prueba de registro/login.
+- Se cancelaron cuatro despliegues intermedios redundantes; el despliegue final quedó READY.
+
+### Límites y estado real
+- **Autenticación:** el código ya lee y escribe registros comunitarios en Neon. Falta una prueba de extremo a extremo de registro, inicio de sesión y persistencia de cookie con una cuenta nueva. Como no se migraron las cuentas de prueba de Blob, el usuario debe crear una cuenta nueva en el sitio; la contraseña antigua no estará en Neon.
+- **Imágenes y avatares:** siguen usando el adaptador separado `api/_media-storage.js`. Sin un proveedor S3 configurado, continúa dependiendo de Vercel Blob. La migración de registros no resuelve todavía la suspensión de operaciones multimedia de Blob.
+- **Apertura pública:** no certificar todavía. Antes hay que probar registro/login y resolver el almacenamiento multimedia.
+- **Integridad:** no se borraron tablas, registros históricos ni objetos Blob; no se rotaron las claves existentes de cifrado o sesión.
