@@ -128,7 +128,7 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
 
   return (
     <section className="tc-profile">
-      <LivingSplash variant="profile" eyebrow="TU ESPACIO PERSONAL" title="Tu perfil," highlight="tu manera de estar." description="Comparte solo aquello que quieras hacer visible. Tu privacidad también forma parte de la experiencia." compact />
+      <LivingSplash variant="profile" eyebrow="TU ESPACIO PERSONAL" title="Tu perfil," highlight="tu lado más personal." description="Cuéntales quién eres, qué te atrae y qué buscas compartir en THE CIRCLE. Tú eliges cuánto mostrar." compact />
       <div className="tc-profile__identity">
         <div className="tc-profile__avatar">
           {member.hasAvatar && !avatarFailed
@@ -150,10 +150,10 @@ export function ProfilePage({ member, onUpdated, onDeleted }: Props) {
         <div className="tc-profile__section-title"><h2>Presentación</h2><span>Lo esencial para reconocerte</span></div>
         <label className="tc-profile__field">Alias público<input value={alias} onChange={e => setAlias(e.target.value)} minLength={2} maxLength={48} required /></label>
         <label className="tc-profile__field">Ciudad<input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Santiago" /></label>
-        <label className="tc-profile__field">Sobre mí<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Una breve presentación, a tu ritmo." /></label>
-        <label className="tc-profile__field">Intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Conversación, cultura, exploración…" /></label>
+        <label className="tc-profile__field">Sobre mí<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="Preséntate. ¿Qué te trae por aquí y qué te gustaría encontrar?" /></label>
+        <label className="tc-profile__field">Mis intereses separados por comas<input value={interests} onChange={e => setInterests(e.target.value)} placeholder="Swinging, encuentros, fantasías, parejas, curiosidad…" /></label>
         <div className="tc-profile__section-title"><h2>Privacidad y preferencias</h2><span>Tú decides qué mostrar</span></div>
-        <label className="tc-profile__field">Lo que me interesa<textarea value={desires} onChange={e => setDesires(e.target.value)} maxLength={500} rows={3} placeholder="Puedes describir intereses o curiosidades sin obligación de compartirlos." /></label>
+        <label className="tc-profile__field">Lo que busco<textarea value={desires} onChange={e => setDesires(e.target.value)} maxLength={500} rows={3} placeholder="¿Qué te atrae? ¿Qué ambiente, experiencias o dinámicas te interesan?" /></label>
         <label className="tc-profile__toggle"><input type="checkbox" checked={showDesires} onChange={e => setShowDesires(e.target.checked)} /><span><strong>Mostrar mis intereses personales</strong><small>Solo se mostrarán en tu perfil si activas esta opción.</small></span></label>
         <label className="tc-profile__field">Mis límites y acuerdos<textarea value={boundaries} onChange={e => setBoundaries(e.target.value)} maxLength={500} rows={3} placeholder="Límites, acuerdos o formas de relacionarte que consideras importantes." /></label>
         <label className="tc-profile__toggle"><input type="checkbox" checked={showBoundaries} onChange={e => setShowBoundaries(e.target.checked)} /><span><strong>Mostrar mis límites y acuerdos</strong><small>Desactivado por defecto. Tú eliges si hacerlos visibles.</small></span></label>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>THE CIRCLE · Image Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#171514;--panel:#211e1c;--line:#3a332e;--ink:#f6eee3;--muted:#b4a89b;--accent:#e86348;--gold:#e5c18a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#38251f 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(100% - 32px,920px);margin:0 auto;padding:42px 0 80px}.eyebrow{color:var(--gold);letter-spacing:.18em;font-size:11px;font-weight:700}.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:30px}.head h1{font:400 clamp(38px,7vw,64px)/.95 Georgia,serif;margin:12px 0}.head p{max-width:510px;color:var(--muted);margin:0}.panel{border:1px solid var(--line);background:rgba(33,30,28,.92);padding:clamp(18px,4vw,30px);border-radius:8px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:grid;gap:7px;color:var(--muted);font-size:13px;margin:12px 0}input,textarea,select{width:100%;border:1px solid #4a4038;border-radius:4px;background:#171514;color:var(--ink);padding:12px;font:inherit}textarea{min-height:132px;resize:vertical}input[type=file]{padding:9px}button,.download{border:0;background:var(--accent);color:#fff;padding:13px 18px;border-radius:4px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted);font-size:12px}.status{padding:12px 14px;border-left:3px solid var(--gold);background:#2a2521;color:var(--muted);margin:18px 0}.error{border-color:#d96d5c;color:#ffd4c9}.result{display:none;margin-top:20px}.result img{display:block;max-width:100%;max-height:720px;object-fit:contain;background:#111;border:1px solid var(--line)}.result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.result small{display:block;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid var(--line);padding:4px 9px;border-radius:20px;color:var(--muted);font-size:11px}@media(max-width:620px){.head{display:block}.grid{grid-template-columns:1fr}.wrap{padding-top:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head"><div><span class="eyebrow">THE CIRCLE / CREATIVE TOOLS</span><h1>Image Studio</h1><p>Generación editorial privada. Las imágenes terminadas se guardan en el almacenamiento multimedia de THE CIRCLE; no se publican automáticamente en el feed.</p></div><span class="pill">ADMIN · 18+</span></header>
+<section class="panel">
+<label>Clave administrativa<input id="adminKey" type="password" autocomplete="off" placeholder="Se mantiene solo en esta sesión"></label>
+<label>Workflow pack compatible con ComfyUI (JSON)<input id="packFile" type="file" accept="application/json,.json"></label>
+<p class="muted">El pack debe usar formato pack/1 e incluir el workflow y los mapeos prompt, seed, width y height. No hay un modelo precargado: carga únicamente un workflow cuyo modelo y licencia permitan uso comercial.</p>
+<label>Descripción de la imagen<textarea id="prompt" maxlength="1800" placeholder="Describe la escena, composición, ambiente, iluminación y estilo fotográfico. Personas ficticias adultas y consensuantes."></textarea></label>
+<div class="grid"><label>Ancho<select id="width"><option>1024</option><option>1152</option><option>960</option><option>896</option><option>832</option></select></label><label>Alto<select id="height"><option>1024</option><option>960</option><option>1536</option><option>896</option><option>1152</option></select></label></div>
+<p class="muted">El tamaño elegido debe coincidir con una de las resoluciones que admite el workflow. La generación utiliza GPU remota y puede generar cargos en el proveedor.</p>
+<button id="generate" type="button">Generar imagen</button>
+<div id="status" class="status" role="status">Motor no comprobado. La conexión se verifica al enviar el primer trabajo.</div>
+<div id="result" class="result"><img id="preview" alt="Imagen generada"><div class="result-actions"><a id="download" class="download" download="the-circle-generated.png">Guardar imagen</a><button id="copyId" type="button">Copiar ID de archivo</button></div><small id="mediaId"></small></div>
+</section>
+<p class="muted">Acceso restringido por clave de administración. No compartas esta dirección ni la clave. No se almacena la clave en el navegador.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let pack=null,adminKey='',polling=false;
+$('packFile').addEventListener('change',async e=>{const f=e.target.files?.[0];pack=null;if(!f)return;try{pack=JSON.parse(await f.text());if(pack.format!=='pack/1'||pack.engine!=='comfyui')throw new Error('El archivo no es un pack/1 de ComfyUI.');$('status').textContent='Workflow cargado: '+(pack.label||pack.id||f.name);}catch(err){$('status').textContent=err.message;$('status').classList.add('error');}});
+function headers(){return {'Content-Type':'application/json','x-admin-key':adminKey};}
+async function poll(id){for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,4000));const res=await fetch('/api/image-generation?action=status&id='+encodeURIComponent(id),{headers:{'x-admin-key':adminKey},cache:'no-store'});const data=await res.json();if(!res.ok)throw new Error(data.error||'No se pudo consultar el trabajo.');$('status').textContent='Estado: '+data.status+' · '+(i+1)*4+' s';if(data.status==='COMPLETED'){const url='data:'+(data.mime||'image/png')+';base64,'+data.image;$('preview').src=url;$('download').href=url;$('mediaId').textContent='Archivo guardado en THE CIRCLE · ID: '+data.mediaId;$('result').style.display='block';return;}if(data.status==='FAILED'||data.status==='CANCELLED')throw new Error(data.error||'La generación no se completó.');}throw new Error('El trabajo sigue en cola o procesamiento. Puedes volver a consultar su estado con el ID '+id+'.');}
+$('generate').addEventListener('click',async()=>{if(polling)return;adminKey=$('adminKey').value.trim();if(!adminKey){$('status').textContent='Introduce la clave administrativa.';return;}if(!pack){$('status').textContent='Carga un workflow pack/1 autorizado para uso comercial.';return;}if(!$('prompt').value.trim()){ $('status').textContent='Escribe la descripción de la imagen.';return;}polling=true;$('generate').disabled=true;$('result').style.display='none';$('status').classList.remove('error');try{const res=await fetch('/api/image-generation?action=start',{method:'POST',headers:headers(),body:JSON.stringify({pack,prompt:$('prompt').value,width:Number($('width').value),height:Number($('height').value)})});const data=await res.json();if(!res.ok)throw new Error(data.error||'No se pudo iniciar la generación.');$('status').textContent='Trabajo enviado: '+data.id+' · '+data.status;await poll(data.id);}catch(err){$('status').textContent=err.message;$('status').classList.add('error');}finally{polling=false;$('generate').disabled=false;adminKey='';$('adminKey').value='';}});
+$('copyId').addEventListener('click',async()=>{const id=$('mediaId').textContent.split('ID: ').pop();try{await navigator.clipboard.writeText(id);$('copyId').textContent='Copiado';}catch{$('copyId').textContent=id;}});
+</script>
+</body>
+</html>
