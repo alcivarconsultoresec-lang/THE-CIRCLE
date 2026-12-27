@@ -40,9 +40,9 @@ export function EditorialPage() {
             </section>
           ))}
           <div className="tc-article__closing"><Sparkles size={18} /><p>{selected.closing}</p></div>
-          <div className="tc-article__end"><span>THE CIRCLE</span><span>Ideas para una comunidad más consciente.</span></div>
+          <div className="tc-article__end"><span>THE CIRCLE</span><span>Historias, fantasías, planes y gente sin caretas.</span></div>
         </article>
-        <div className="tc-editorial-related"><div><span className="tc-eyebrow">SIGUE EXPLORANDO</span><h2>Otras lecturas</h2></div>
+        <div className="tc-editorial-related"><div><span className="tc-eyebrow">SIGUE MIRANDO</span><h2>Más historias</h2></div>
           <div className="tc-editorial-related__grid">{editorialArticles.filter(article => article.id !== selected.id).slice(0, 2).map(article => <button type="button" key={article.id} onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><span>{article.category} · {article.readMinutes} min</span><strong>{article.title}</strong><ArrowRight size={17} /></button>)}</div>
         </div>
       </section>
@@ -51,19 +51,19 @@ export function EditorialPage() {
 
   return (
     <section className="tc-editorial">
-      <LivingSplash variant="editorial" eyebrow="THE CIRCLE · DESEO, CULTURA Y CURIOSIDAD" title="Ideas que despiertan" highlight="algo más." description="Deseo, cultura, vínculos y exploración. Lecturas para ampliar la mirada, poner ideas en común y descubrir qué te mueve." />
+      <LivingSplash variant="editorial" eyebrow="THE CIRCLE · SEXO, FIESTAS Y ENCUENTROS" title="Historias que" highlight="prenden." description="Planes, fantasías, nudismo, fetiches y encuentros. Historias para inspirarte, decir qué buscas y encontrar gente con las mismas ganas." />
 
       <div className="tc-editorial__featured">
-        <div className="tc-editorial__featured-copy"><span className="tc-editorial-kicker">PARA ABRIR EL JUEGO · {featured.category.toUpperCase()}</span><h2>{featured.title}</h2><p>{featured.excerpt}</p><div className="tc-editorial__meta"><span>{featured.author}</span><span><Clock3 size={14} /> {featured.readMinutes} min</span></div><button type="button" onClick={() => setSelected(featured)}>Leer artículo <ArrowRight size={17} /></button></div>
-        <div className="tc-editorial__featured-art"><img src={featured.image} alt="" /><span>01</span><small>CURIOSIDAD · DESEO · LIBERTAD</small></div>
+        <div className="tc-editorial__featured-copy"><span className="tc-editorial-kicker">PARA ENTRAR EN CALOR · {featured.category.toUpperCase()}</span><h2>{featured.title}</h2><p>{featured.excerpt}</p><div className="tc-editorial__meta"><span>{featured.author}</span><span><Clock3 size={14} /> {featured.readMinutes} min</span></div><button type="button" onClick={() => setSelected(featured)}>Leer historia <ArrowRight size={17} /></button></div>
+        <div className="tc-editorial__featured-art"><img src={featured.image} alt="" /><span>01</span><small>FANTASÍAS · ENCUENTROS · DESNUDEZ</small></div>
       </div>
 
       <div className="tc-editorial__library">
-        <div className="tc-editorial__library-heading"><div><span className="tc-eyebrow">EL ARCHIVO DE IDEAS</span><h2>Temas para ir más allá</h2></div><span>{visible.length} {visible.length === 1 ? 'artículo' : 'artículos'}</span></div>
-        <div className="tc-editorial__tools"><div className="tc-editorial__filters" aria-label="Filtrar artículos">{editorialCategories.map(category => <button type="button" key={category} className={filter === category ? 'is-active' : ''} onClick={() => setFilter(category)}>{category}</button>)}</div><label className="tc-editorial__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="¿Qué te da curiosidad?" aria-label="Buscar artículos" /></label></div>
-        {visible.length ? <div className="tc-editorial__grid">{visible.map((article, index) => <article className="tc-editorial-card" key={article.id}><div className="tc-editorial-card__art"><img src={article.image} alt="" loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span><small>{article.category.toUpperCase()}</small></div><div className="tc-editorial-card__body"><div className="tc-editorial-card__meta"><span>{article.category}</span><span><Clock3 size={13} /> {article.readMinutes} min</span></div><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Leer artículo <ArrowRight size={16} /></button></div></article>)}</div> : <div className="tc-editorial__empty"><Search size={22} /><h3>No encontramos esa lectura</h3><p>Prueba con otra palabra o cambia la categoría.</p><button type="button" onClick={() => { setFilter('Todas'); setSearch(''); }}>Ver todos los artículos</button></div>}
+        <div className="tc-editorial__library-heading"><div><span className="tc-eyebrow">HISTORIAS DEL CÍRCULO</span><h2>Planes, fantasías y experiencias</h2></div><span>{visible.length} {visible.length === 1 ? 'historia' : 'historias'}</span></div>
+        <div className="tc-editorial__tools"><div className="tc-editorial__filters" aria-label="Filtrar artículos">{editorialCategories.map(category => <button type="button" key={category} className={filter === category ? 'is-active' : ''} onClick={() => setFilter(category)}>{category}</button>)}</div><label className="tc-editorial__search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="¿Qué andas buscando?" aria-label="Buscar historias" /></label></div>
+        {visible.length ? <div className="tc-editorial__grid">{visible.map((article, index) => <article className="tc-editorial-card" key={article.id}><div className="tc-editorial-card__art"><img src={article.image} alt="" loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span><small>{article.category.toUpperCase()}</small></div><div className="tc-editorial-card__body"><div className="tc-editorial-card__meta"><span>{article.category}</span><span><Clock3 size={13} /> {article.readMinutes} min</span></div><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => { setSelected(article); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Leer historia <ArrowRight size={16} /></button></div></article>)}</div> : <div className="tc-editorial__empty"><Search size={22} /><h3>No encontramos esa historia</h3><p>Prueba otra palabra o mira las demás historias.</p><button type="button" onClick={() => { setFilter('Todas'); setSearch(''); }}>Ver todas las historias</button></div>}
       </div>
-      <footer className="tc-editorial__footer"><div><span>THE CIRCLE / EDITORIAL</span><p>Una buena conversación puede cambiar lo que creías saber.</p></div><a className="tc-editorial__reference" href="https://www.pornpics.com/es/swingers/" target="_blank" rel="noopener noreferrer">Abrir referencia visual externa · +18 <ArrowRight size={16} /></a></footer>
+      <footer className="tc-editorial__footer"><div><span>THE CIRCLE / EDITORIAL</span><p>Una buena conversación puede terminar en un gran encuentro.</p></div><a className="tc-editorial__reference" href="https://www.pornpics.com/es/swingers/" target="_blank" rel="noopener noreferrer">Abrir referencia visual externa · +18 <ArrowRight size={16} /></a></footer>
     </section>
   );
 }
