@@ -20,99 +20,98 @@ export const editorialArticles: EditorialArticle[] = [
     id: 'la-puerta-entornada',
     image: '/assets/editorial/swingers-editorial.webp',
     category: 'Relatos',
-    title: 'La puerta quedó entornada',
-    excerpt: 'Fueron a una fiesta de parejas sin saber con quién terminarían conversando. Volvieron a casa con una historia que no esperaban.',
+    title: 'No vinimos a mirar el reloj',
+    excerpt: 'Una pareja, una fiesta liberal y esa conversación que empieza con una mirada y termina con una invitación para seguir la noche.',
     author: 'Voces de THE CIRCLE',
-    dateLabel: 'Relato de ficción',
-    readMinutes: 4,
+    dateLabel: 'Ficción adulta',
+    readMinutes: 3,
     featured: true,
-    introduction: 'Llegaron juntos, arreglados para salir y con una idea bastante clara: conocer gente, mirar el ambiente y dejar que la noche sorprendiera. En el salón había parejas, personas solteras, música fuerte y conversaciones que no se quedaban precisamente en el clima.',
+    introduction: 'Llegamos juntos. Ella llevaba ese vestido que sabe que me desarma y yo ya había entendido, desde que bajamos del auto, que no íbamos a pasar inadvertidos. No fuimos a buscar una charla sobre relaciones: queríamos música, gente atractiva y la posibilidad de que apareciera alguien con quien compartir la noche.',
     sections: [
-      { heading: 'La mirada que se repite', paragraphs: ['Ella cruzó miradas con un hombre junto a la barra. Después conoció a su pareja. La conversación fue directa, con humor y sin fingir que estaban ahí por casualidad.', 'Su compañero se sumó. Hablaron de fiestas, fantasías y de lo que cada uno estaba dispuesto a vivir. La atracción estaba sobre la mesa; nadie necesitaba disfrazarla de otra cosa.'] },
-      { heading: 'Una invitación sin vueltas', paragraphs: ['La música cambió y el grupo se acercó a una zona más tranquila. Hubo besos, risas y una propuesta para seguir la noche en privado. Antes de moverse, dejaron claras sus ganas y aquello que no estaba sobre la mesa.', 'La puerta quedó entornada. Afuera seguía la fiesta; adentro empezaba otra historia.'] },
-      { heading: 'La conversación del día siguiente', paragraphs: ['Al volver a casa repasaron cada detalle. No todo salió como lo habían imaginado, pero sí hubo química, complicidad y una anécdota que todavía les hacía sonreír.', 'A veces una buena noche no necesita prometer nada más que ganas de repetir el plan.'] }
+      { heading: 'La conversación empezó sin rodeos', paragraphs: ['En la barra conocimos a una pareja. Primero fueron las bromas, después las miradas y finalmente esa pregunta que todos entendimos: «¿Ustedes vienen a jugar o solo a conocer el ambiente?».', 'Nos reímos. Hablamos de lo que nos calentaba la idea de probar, de lo que no nos interesaba y de las ganas de dejar que la química hiciera su parte.'] },
+      { heading: 'Una invitación concreta', paragraphs: ['Más tarde nos propusieron continuar la noche en un espacio privado. Nos miramos, nos dimos un segundo y decidimos juntos. Hubo besos, cercanía y una complicidad que no estaba en nuestros planes cuando salimos de casa.', 'No necesitábamos convertirlo en una promesa. Era una noche, cuatro adultos y ganas compartidas.'] },
+      { heading: 'El mensaje que llegó al día siguiente', paragraphs: ['Al despertar apareció un mensaje: «¿Cuándo repetimos?». Ella sonrió antes de contestar. La noche ya tenía segunda parte, al menos en nuestra imaginación.'] }
     ],
-    closing: 'Si te atraen las fiestas de parejas, quizás tu próxima historia empiece con una invitación.'
+    closing: '¿Te ha pasado? En THE CIRCLE queremos leer historias, confesiones y planes que no se cuentan en cualquier parte.'
   },
   {
     id: 'fantasia-compartida',
     image: '/assets/editorial/cultura-seda.webp',
     category: 'Fantasías',
-    title: 'Esa fantasía ya no es un secreto',
-    excerpt: 'Llevaba meses imaginando un encuentro distinto. Una noche decidió contarlo sin eufemismos y recibió la respuesta que esperaba.',
+    title: 'El trío dejó de ser una conversación pendiente',
+    excerpt: 'Llevaban meses fantaseando con sumar a alguien. Esta vez dejaron de insinuarlo y se atrevieron a hablar claro.',
     author: 'Voces de THE CIRCLE',
-    dateLabel: 'Fantasías',
-    readMinutes: 4,
-    introduction: 'No era una idea nueva. La había pensado muchas veces, pero siempre encontraba una excusa para dejarla para después. Esa noche, entre mensajes y una copa de vino, decidió hablar claro: quería probar algo diferente y quería saber si a su pareja también le calentaba la idea.',
+    dateLabel: 'Fantasía compartida',
+    readMinutes: 3,
+    introduction: 'La fantasía aparecía cada vez que salían, cada vez que veían a alguien que les atraía y cada vez que la conversación se ponía un poco más atrevida. Querían un trío. No como una idea abstracta: querían conocer a una tercera persona, sentir química y ver si el deseo era mutuo.',
     sections: [
-      { heading: 'Decirlo de frente', paragraphs: ['La confesión llegó sin discurso preparado. Habló de curiosidad, de sumar a alguien más y de la fantasía de compartir una noche con otra pareja.', 'La respuesta fue una sonrisa y una pregunta concreta: «¿Y cómo te gustaría que fuera?». Por primera vez, la fantasía dejó de ser un secreto individual.'] },
-      { heading: 'Ponerle nombres y posibilidades', paragraphs: ['Buscaron perfiles, conversaron sobre qué les atraía y empezaron a imaginar el encuentro. No estaban buscando una escena perfecta: querían personas reales, química y ganas compatibles.', 'La conversación se alargó bastante más de lo previsto. El plan todavía no tenía fecha, pero ya tenía protagonistas posibles.'] }
+      { heading: 'Esta vez lo dijimos', paragraphs: ['«Me gustaría que fuéramos tres», dijo ella. Él no respondió con una broma ni cambió de tema. Le contó que también lo había imaginado y que le excitaba encontrar a alguien que quisiera lo mismo.', 'La conversación pasó de la fantasía a los perfiles, los mensajes y las posibilidades reales.'] },
+      { heading: 'De los mensajes al encuentro', paragraphs: ['Apareció alguien con quien la conversación fluyó desde el primer minuto. Hubo coqueteo, preguntas directas y una invitación a conocerse sin vender una noche perfecta antes de tiempo.', 'Todavía no sabían qué iba a pasar. Y precisamente eso era parte de la expectativa.'] }
     ],
-    closing: 'Hay fantasías que cambian de intensidad cuando por fin se dicen en voz alta.'
+    closing: '¿Trío, alguien nuevo, una fantasía que ya quieres sacar del chat? Cuéntalo sin disfrazarlo.'
   },
   {
     id: 'codigo-swinger',
     image: '/assets/editorial/swingers-editorial.webp',
     category: 'Swinging',
-    title: 'Código de una noche swinger',
-    excerpt: 'Una pareja llega a su primera fiesta liberal: curiosidad, miradas, otras parejas y la posibilidad de cruzar una nueva frontera.',
+    title: 'La fiesta no terminó cuando se apagó la música',
+    excerpt: 'Una casa llena de parejas, miradas cómplices y una invitación que cambió el rumbo de la noche.',
     author: 'Voces de THE CIRCLE',
-    dateLabel: 'Ambiente swinger',
-    readMinutes: 5,
-    introduction: 'Se prepararon juntos. Habían hablado de la fiesta durante semanas y tenían ganas de conocer el ambiente swinger de primera mano. No iban a quedarse en casa leyendo experiencias ajenas: querían salir, conversar y ver con quién aparecía la química.',
+    dateLabel: 'Fiesta liberal',
+    readMinutes: 3,
+    introduction: 'La invitación era clara: fiesta liberal, adultos, música y ganas de conocer gente. Llegamos en pareja, sin expectativas de que todo ocurriera, pero con la disposición de conversar y dejarnos sorprender.',
     sections: [
-      { heading: 'Entrar y reconocer el ambiente', paragraphs: ['La casa tenía música, luces bajas y grupos que conversaban con naturalidad. Había parejas de distintas edades, personas solteras y gente que ya se conocía de otras fiestas.', 'Una conversación en la barra terminó en risas y una invitación a conocer el resto de la casa. La noche empezó a tomar temperatura.'] },
-      { heading: 'Cuando aparece la química', paragraphs: ['Conocieron a otra pareja que también buscaba compartir una experiencia. Hablaron sin rodeos de sus gustos, de lo que les atraía y de hasta dónde querían llegar esa noche.', 'Hubo besos y caricias; también pausas para conversar y decidir juntos cómo seguir. La experiencia fue de los cuatro, no una expectativa impuesta por nadie.'] },
-      { heading: 'Salir con ganas de otra fiesta', paragraphs: ['Al despedirse intercambiaron contactos. En el camino de vuelta hablaron de lo que más les gustó y de las personas que les gustaría volver a ver.', 'Ya tenían un nuevo plan en mente.'] }
+      { heading: 'El ambiente se encargó del resto', paragraphs: ['Había parejas que ya se conocían, otras que llegaban por primera vez y personas solteras que no estaban ahí para quedarse mirando el teléfono. La conversación saltaba de una mesa a otra.', 'Conocimos a otra pareja. Nos gustamos, lo dijimos y dejamos de fingir que solo hablábamos de música.'] },
+      { heading: 'Cuatro personas, una misma intención', paragraphs: ['La noche siguió entre besos, risas y pausas para hablar. Nadie tenía que adivinar lo que quería el resto: lo conversamos de frente y decidimos sobre la marcha.', 'Nos fuimos tarde, con nuevos contactos y una invitación abierta para la próxima reunión.'] }
     ],
-    closing: 'El ambiente swinger se descubre mejor cuando hay química y ganas de participar.'
+    closing: '¿Eres de fiestas swinger, estás buscando tu primera experiencia o quieres encontrar otra pareja? Este espacio también es para eso.'
   },
   {
     id: 'mirar-tambien-es-jugar',
     image: '/assets/editorial/voyeurismo-editorial.webp',
     category: 'Voyeurismo',
-    title: 'Mirar también es parte del juego',
-    excerpt: 'No todo el mundo quiere ser protagonista. A veces la fantasía está en observar, dejarse llevar por el ambiente y compartir esa tensión.',
-    author: 'Redacción THE CIRCLE',
-    dateLabel: 'Voyeurismo',
-    readMinutes: 3,
-    introduction: 'A ella le gustaba mirar. No buscaba convertirse en el centro de la fiesta ni participar en cada encuentro. Le atraía la energía de un ambiente liberal, las miradas cómplices y la posibilidad de disfrutar a su manera.',
+    title: 'A ella le gusta mirar. Y no piensa disculparse',
+    excerpt: 'No quiere ser el centro de todas las miradas. Le excita observar, elegir su lugar y disfrutar el ambiente a su manera.',
+    author: 'Voces de THE CIRCLE',
+    dateLabel: 'Confesión',
+    readMinutes: 2,
+    introduction: '«Me gusta mirar». Lo dijo sin bajar la voz y sin buscar una explicación elegante. Le atraen las fiestas donde pasan cosas, las miradas que se cruzan y la tensión de estar cerca sin tener que convertirse en protagonista.',
     sections: [
-      { heading: 'Elegir dónde estar', paragraphs: ['En la fiesta encontró un espacio desde donde podía observar sin sentirse expuesta. Su pareja sabía que esa era parte de su fantasía y no intentó convertirla en algo distinto.', 'La noche avanzó entre conversaciones, escenas sugerentes y esa mezcla de curiosidad y excitación que la había llevado hasta ahí.'] },
-      { heading: 'Compartir la fantasía', paragraphs: ['Más tarde conversaron con otra pareja que entendía perfectamente ese gusto. Hablaron de lo que les atraía y de cómo disfrutar el ambiente sin presiones.', 'Para ella, poder mirar, elegir y cambiar de opinión era justamente lo que hacía interesante la experiencia.'] }
+      { heading: 'Su fantasía, sus reglas', paragraphs: ['A veces va con su pareja; otras, prefiere conversar y observar. No necesita que cada encuentro termine en algo más. Le basta con elegir dónde estar y disfrutar lo que le provoca el ambiente.', 'Su pareja conoce ese gusto y no intenta decidir por ella. Esa libertad es parte de lo que la hace volver.'] },
+      { heading: 'No hay una sola forma de jugar', paragraphs: ['En una fiesta conocieron a otras personas que entendían perfectamente esa dinámica. Hubo coqueteo, complicidad y una conversación que siguió durante días.', 'Ella volvió a casa con la sensación de no tener que justificar lo que le gusta.'] }
     ],
-    closing: 'Hay muchas maneras de vivir una fantasía. La tuya no tiene que parecerse a la de nadie.'
+    closing: '¿Te gusta mirar, dejarte mirar o alternar? Las confesiones también tienen lugar aquí.'
   },
   {
     id: 'texturas-y-rituales',
     image: '/assets/editorial/fetichismos-editorial.webp',
     category: 'Fetichismos',
-    title: 'Tacones, cuero y una debilidad confesada',
-    excerpt: 'Un detalle bastó para encender la conversación: tacones altos, cuero negro y un gusto que por fin se atrevió a contar.',
+    title: 'Tacones, cuero y ese gusto que enciende todo',
+    excerpt: 'Un par de tacones bastó para abrir una conversación sobre fetiches, juegos de roles y deseos muy concretos.',
     author: 'Voces de THE CIRCLE',
-    dateLabel: 'Fetichismos',
-    readMinutes: 4,
-    introduction: 'A él le encantaban los tacones. También el cuero, ciertos sonidos y los pequeños rituales antes de salir. Nunca lo había escondido del todo, pero tampoco encontraba el momento para hablarlo con alguien nuevo.',
+    dateLabel: 'Gustos y fetiches',
+    readMinutes: 2,
+    introduction: 'A él le vuelven loco los tacones altos, el cuero negro y ciertos detalles que para otros pasarían inadvertidos. No buscaba una charla clínica sobre fetichismos. Quería encontrar a alguien que entendiera por qué esos detalles le encienden tanto.',
     sections: [
-      { heading: 'Un gusto muy suyo', paragraphs: ['La conversación empezó con una foto de un look y terminó hablando de fetiches. Ella contó los suyos; él dejó de medir cada palabra y explicó qué detalles le atraían.', 'No buscaban impresionar ni justificar sus preferencias. Querían encontrar a alguien con quien compartirlas sin convertir la conversación en un interrogatorio.'] },
-      { heading: 'La complicidad está en los detalles', paragraphs: ['Entre bromas y mensajes fueron descubriendo coincidencias. Una invitación a salir quedó dando vueltas, junto con la promesa de elegir juntos el próximo panorama.', 'A veces el primer paso no es una gran confesión: es encontrar a alguien que entienda ese pequeño detalle que a ti te vuelve loco.'] }
+      { heading: 'Decir lo que realmente te gusta', paragraphs: ['La conversación empezó con una foto de un look y pronto pasó a los gustos que cada uno suele guardar para la intimidad. Él habló de tacones y cuero; ella, de juegos de roles y de tomar la iniciativa.', 'Por primera vez en mucho tiempo, ninguno tuvo que traducir sus deseos para sonar más convencional.'] },
+      { heading: 'La curiosidad tuvo respuesta', paragraphs: ['Intercambiaron ideas, bromas y una invitación para conocerse. No todo tenía que ocurrir esa noche: bastaba con encontrar a alguien que compartiera el código.'] }
     ],
-    closing: 'Tacones, cuero, lencería, pies, juegos de roles: cada quien tiene sus gustos. ¿Cuál es el tuyo?'
+    closing: 'Lencería, pies, cuero, tacones, disfraces, roles: ¿qué detalle te vuelve loco?'
   },
   {
     id: 'piel-y-libertad',
     image: '/assets/editorial/nudismo-editorial.webp',
     category: 'Nudismo',
-    title: 'Piel, libertad y una noche sin etiquetas',
-    excerpt: 'Una invitación a una junta nudista terminó en una noche de cuerpos al natural, conversaciones atrevidas y nuevas amistades.',
+    title: 'Una noche sin ropa y sin ganas de fingir',
+    excerpt: 'Una junta nudista reunió a desconocidos que querían conversar, conocer gente y disfrutar de estar al natural.',
     author: 'Redacción THE CIRCLE',
-    dateLabel: 'Nudismo',
-    readMinutes: 3,
-    introduction: 'La invitación decía «ven como eres». La casa reunía a personas que disfrutaban del nudismo y querían compartir una noche distinta. Algunos llegaron en pareja, otros por su cuenta; todos sabían qué tipo de panorama habían aceptado.',
+    dateLabel: 'Nudismo y encuentros',
+    readMinutes: 2,
+    introduction: 'La invitación decía lo necesario: una reunión nudista para adultos. Llegaron parejas, personas solteras y gente que simplemente quería pasar una noche distinta, sin convertir la desnudez en una actuación.',
     sections: [
-      { heading: 'Dejar la ropa en segundo plano', paragraphs: ['Al principio hubo saludos y alguna risa nerviosa. Después, la ropa dejó de ser tema y la conversación tomó el protagonismo: viajes, fantasías, fiestas y próximos encuentros.', 'La desnudez era parte del ambiente, no una obligación ni una promesa de acceso al cuerpo de nadie. Cada persona vivía la noche a su ritmo.'] },
-      { heading: 'Una noche que abre otros planes', paragraphs: ['Conocieron gente con intereses parecidos y terminaron hablando de organizar otra junta. Algunos buscaban amistades; otros querían explorar el ambiente liberal con nuevas personas.', 'Se fueron con contactos, invitaciones y ganas de repetir.'] }
+      { heading: 'La ropa dejó de ser el tema', paragraphs: ['Después de los primeros saludos, la conversación se soltó. Hablaron de fiestas, viajes, sexo, fantasías y próximos panoramas. La desnudez era parte del ambiente; cada quien decidía cómo vivirlo.', 'Entre risas aparecieron nuevas afinidades y más de una invitación para volver a encontrarse.'] },
+      { heading: 'La próxima reunión ya se conversa', paragraphs: ['Al despedirse, varios intercambiaron contactos. Algunos buscaban nuevas amistades; otros querían conocer más gente del ambiente liberal.', 'La noche terminó, pero el chat siguió activo.'] }
     ],
-    closing: 'Nudismo, libertad y gente sin prejuicios: así también se puede empezar una buena historia.'
+    closing: '¿Te interesa el nudismo, las juntas al natural o conocer gente que viva el cuerpo sin tanto protocolo? Participa.'
   }
 ];
