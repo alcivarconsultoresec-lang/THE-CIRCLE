@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: the-circle-render-preview
+    runtime: node
+    plan: free
+    region: ohio
+    branch: deploy/render-preview-2026-12-27
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: THE_CIRCLE_DATA_KEY
+        sync: false
+      - key: THE_CIRCLE_SESSION_SECRET
+        sync: false
+      - key: THE_CIRCLE_ADMIN_KEY
+        sync: false
+      - key: THE_CIRCLE_OWNER_LINK_KEY
+        sync: false
+      - key: THE_CIRCLE_PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: THE_CIRCLE_EMAIL_FROM
+        sync: false
+      - key: BLOB_READ_WRITE_TOKEN
+        sync: false
