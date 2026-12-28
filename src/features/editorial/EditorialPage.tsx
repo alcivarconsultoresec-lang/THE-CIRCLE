@@ -14,9 +14,9 @@ export function EditorialPage() {
     <section className="tc-live-editorial tc-live-editorial--reading">
       <button type="button" className="tc-live-back" onClick={() => setSelected(null)}><ArrowLeft size={17}/> Volver a la noche</button>
       <article className="tc-live-story">
-        <div className="tc-live-story__cover"><img src={selected.image} alt="" /><span>{selected.category}</span><a className="tc-live-photo-credit" href="https://www.pexels.com/" target="_blank" rel="noreferrer">Fotografía de banco · Pexels</a></div>
+        <div className="tc-live-story__cover"><img src={selected.image} alt="" /><span>{selected.category}</span><a className="tc-live-photo-credit" href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Fotografía artística · Wikimedia Commons</a></div>
         <div className="tc-live-story__body">
-          <span className="tc-live-kicker">THE CIRCLE / RELATOS Y EXPLORACIÓN</span>
+          <span className="tc-live-kicker">THE CIRCLE / EDITORIAL PROPIA</span>
           <h1>{selected.title}</h1>
           <p className="tc-live-story__lead">{selected.excerpt}</p>
           <div className="tc-live-byline">{selected.author} <i/> {selected.readMinutes} min</div>
@@ -38,15 +38,15 @@ export function EditorialPage() {
         <span className="tc-live-feature__veil"/>
         <span className="tc-live-feature__copy">
           <small>THE CIRCLE · SANTIAGO · +18 / {featured.category.toUpperCase()}</small>
-          <strong>Sexo, morbo y ganas de conocer gente sin caretas.</strong>
-          <em>Fiestas liberales, orgías, tríos, swinging, nudismo, fetiches y encuentros. Si eso te trajo hasta aquí, estás en tu sitio.</em>
-          <b>Entra. Mira lo que se mueve. Conoce a quienes buscan lo mismo <ArrowUpRight size={18}/></b>
+          <strong>Relatos, fantasías y cultura del deseo.</strong>
+          <em>Textos originales de THE CIRCLE: ficción adulta, experiencias, opiniones y exploración de la sexualidad. No es una agenda de eventos.</em>
+          <b>Lee, imagina, comparte tu propia historia <ArrowUpRight size={18}/></b>
         </span>
       </button>
 
       <div className="tc-live-stream-head">
-        <div><span className="tc-live-kicker">RELATOS · MIRADAS · EXPERIENCIAS</span><h2>Deseo, cuerpo y libertad. <em>Historias para explorar.</em></h2></div>
-        <span className="tc-live-stream-head__note">RELATOS · CULTURA SEXUAL · EXPLORACIÓN</span>
+        <div><span className="tc-live-kicker">OPINIÓN · FANTASÍAS · CULTURA DEL DESEO</span><h2>Historias propias. <em>Deseo sin disfraz.</em></h2></div>
+        <span className="tc-live-stream-head__note">FICCIÓN · EXPERIENCIAS · CULTURA SEXUAL</span>
       </div>
       <nav className="tc-live-categories" aria-label="Temas">{categories.map(category => <button type="button" key={category} className={filter===category?'is-active':''} onClick={() => setFilter(category)}>{category}</button>)}</nav>
       <div className="tc-live-grid">

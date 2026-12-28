@@ -18,7 +18,7 @@ export type EditorialArticle = {
 export const editorialArticles: EditorialArticle[] = [
   {
     id: 'la-puerta-entornada',
-    image: 'https://images.pexels.com/photos/4290084/pexels-photo-4290084.jpeg?cs=srgb&dl=pexels-dihandrea-4290084.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_01.jpg',
     category: 'Relatos',
     title: 'No vinimos a mirar el reloj',
     excerpt: 'Una pareja, una fiesta liberal y esa conversación que empieza con una mirada y termina con una invitación para seguir la noche.',
@@ -36,7 +36,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'fantasia-compartida',
-    image: 'https://images.pexels.com/photos/29474750/pexels-photo-29474750.jpeg?cs=srgb&dl=pexels-luxo-filler-126284417-29474750.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_02.jpg',
     category: 'Fantasías',
     title: 'El trío dejó de ser una conversación pendiente',
     excerpt: 'Llevaban meses fantaseando con sumar a alguien. Esta vez dejaron de insinuarlo y se atrevieron a hablar claro.',
@@ -52,7 +52,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'codigo-swinger',
-    image: 'https://images.pexels.com/photos/4290084/pexels-photo-4290084.jpeg?cs=srgb&dl=pexels-dihandrea-4290084.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_01.jpg',
     category: 'Swinging',
     title: 'La fiesta no terminó cuando se apagó la música',
     excerpt: 'Una casa llena de parejas, miradas cómplices y una invitación que cambió el rumbo de la noche.',
@@ -68,7 +68,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'mirar-tambien-es-jugar',
-    image: 'https://images.pexels.com/photos/8080278/pexels-photo-8080278.jpeg?cs=srgb&dl=pexels-anna-alexes-18139455-8080278.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_03.jpg',
     category: 'Voyeurismo',
     title: 'A ella le gusta mirar. Y no piensa disculparse',
     excerpt: 'No quiere ser el centro de todas las miradas. Le excita observar, elegir su lugar y disfrutar el ambiente a su manera.',
@@ -84,7 +84,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'texturas-y-rituales',
-    image: 'https://images.pexels.com/photos/25663/pexels-photo.jpg?cs=srgb&dl=pexels-reneterp-25663.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_04.jpg',
     category: 'Fetichismos',
     title: 'Tacones, cuero y ese gusto que enciende todo',
     excerpt: 'Un par de tacones bastó para abrir una conversación sobre fetiches, juegos de roles y deseos muy concretos.',
@@ -100,7 +100,7 @@ export const editorialArticles: EditorialArticle[] = [
   },
   {
     id: 'piel-y-libertad',
-    image: 'https://images.pexels.com/photos/7693777/pexels-photo-7693777.jpeg?cs=srgb&dl=pexels-koolshooters-7693777.jpg&fm=jpg',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nude_art_photography_05.jpg',
     category: 'Nudismo',
     title: 'Una noche sin ropa y sin ganas de fingir',
     excerpt: 'Una junta nudista reunió a desconocidos que querían conversar, conocer gente y disfrutar de estar al natural.',
