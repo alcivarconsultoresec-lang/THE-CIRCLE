@@ -334,12 +334,15 @@ export default async function handler(req, res) {
     const readGroup = async id => /^[0-9a-f-]{36}$/i.test(id) ? readPath(groupPath(id)) : null;
     const readGroupMembership = async (groupId, memberId = member.id) => readPath(groupMemberPath(groupId, memberId));
     const canManageGroup = (group, membership) => Boolean(group && membership && ['owner', 'moderator'].includes(membership.value.role));
+    const canViewPost = async post => {
+      if (!post?.groupId) return true;
+      const [group, membership] = await Promise.all([readGroup(post.groupId), readGroupMembership(post.groupId)]);
+      return Boolean(group && group.value.status === 'active' && membership && membership.value.status === 'active');
+    };
     
     if (action === 'groups' && req.method === 'GET') {
       const [groupBlobs, memberships, pending] = await Promise.all([
-        list({ prefix: 'community/groups/', limit: 500 }),
-        list({ prefix: 'community/group-members/', limit: 1000 }),
-        list({ prefix: 'community/group-requests/', limit: 1000 })
+        listAll('community/groups/'), listAll('community/group-members/'), listAll('community/group-requests/')
       ]);
       const [groupRecords, membershipRecords, requestRecords] = await Promise.all([
         Promise.all(groupBlobs.blobs.map(async blob => { try { return { blob, value: await readBlob(blob) }; } catch { return null; } })),
@@ -365,7 +368,7 @@ export default async function handler(req, res) {
       if (name.length < 3 || description.length < 30 || rules.length < 20) {
         return json(res, 400, { error: 'El nombre debe tener al menos 3 caracteres, la descripción 30 y las reglas 20.' });
       }
-      const owned = await list({ prefix: 'community/groups/', limit: 500 });
+      const owned = await listAll('community/groups/');
       const ownedGroups = await Promise.all(owned.blobs.map(async blob => { try { return await readBlob(blob); } catch { return null; } }));
       if (ownedGroups.filter(group => group && group.createdBy === member.id && group.status === 'active').length >= 5) {
         return json(res, 409, { error: 'Puedes crear hasta 5 comunidades durante esta primera etapa.' });
@@ -721,7 +724,7 @@ export default async function handler(req, res) {
       const postId = cleanText(req.body?.postId, 64);
       if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
       const post = await readPath('community/posts/' + postId + '.json');
-      if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      if (!post || post.value.hidden || !(await canViewPost(post.value))) return json(res, 404, { error: 'Publicación no encontrada.' });
       const author = await readPath('community/members/' + post.value.authorId + '.json');
       const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
       const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
@@ -801,7 +804,7 @@ export default async function handler(req, res) {
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       if (postId) {
         const post = await readPath('community/posts/'+postId+'.json');
-        if (post && !post.value.hidden && post.value.mediaId===mediaId) {
+        if (post && !post.value.hidden && post.value.mediaId===mediaId && await canViewPost(post.value)) {
           const author = await readPath('community/members/'+post.value.authorId+'.json');
           allowed = Boolean(author && author.value.status==='active' && !hiddenIds.has(post.value.authorId) && !(Array.isArray(author.value.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id)));
         }
@@ -1030,7 +1033,7 @@ export default async function handler(req, res) {
       const body = cleanText(req.body?.body, 600);
       if (!postId || body.length < 2) return json(res, 400, { error: 'Escribe un comentario válido.' });
       const post = await readPath('community/posts/' + postId + '.json');
-      if (!post || post.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      if (!post || post.value.hidden || !(await canViewPost(post.value))) return json(res, 404, { error: 'Publicación no encontrada.' });
       const author = await readPath('community/members/' + post.value.authorId + '.json');
       const blocked = Array.isArray(member.blockedMemberIds) && member.blockedMemberIds.includes(post.value.authorId);
       const blockedByAuthor = Array.isArray(author?.value?.blockedMemberIds) && author.value.blockedMemberIds.includes(member.id);
