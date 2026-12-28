@@ -101,7 +101,7 @@ export function NewsTickerWidget({ onOpen }: { onOpen: () => void }) {
   return (
     <section className="tc-news-widget" aria-label="Agenda destacada de THE CIRCLE">
       <button type="button" className="tc-news-widget__stage" onClick={onOpen} style={{ backgroundImage: `linear-gradient(90deg,rgba(20,13,18,.92) 0%,rgba(25,15,21,.78) 48%,rgba(25,15,21,.18) 100%),url("${item.image}")` }}>
-        <span className="tc-news-widget__top"><span className="tc-news-widget__live"><i /> CIRCLE / AGENDA</span><span className="tc-news-widget__count">0{active + 1} / 0{slides.length}</span></span>
+        <span className="tc-news-widget__top"><span className="tc-news-widget__live"><i /> THE CIRCLE NEWS</span><span className="tc-news-widget__count">0{active + 1} / 0{slides.length}</span></span>
         <span className="tc-news-widget__content" key={item.id}><span className="tc-news-widget__category">{item.category} · {item.date}</span><strong>{item.title}</strong><span className="tc-news-widget__excerpt">{item.excerpt}</span><span className="tc-news-widget__cta">Ver detalles y fuente <ArrowRight size={16} /></span></span>
         <span className="tc-news-widget__bottom"><span className="tc-news-widget__progress">{slides.map((slide, index) => <i key={slide.id} className={index === active ? 'is-active' : ''} />)}</span><span className="tc-news-widget__hint">EVENTOS ADULTOS · AGENDA INTERNACIONAL</span></span>
       </button>
@@ -127,7 +127,7 @@ export function NewsPage() {
         <p className="tc-news-article__lead">{selected.excerpt}</p>
         <div className="tc-news-article__body">{selected.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
         <a className="tc-news-article__source" href={selected.sourceUrl} target="_blank" rel="noreferrer"><span>{selected.sourceLabel}</span><ExternalLink size={16}/></a>
-        <div className="tc-news-article__signature"><span>AGENDA INTERNACIONAL</span><span>Actualidad externa · Fuente original</span></div>
+        <div className="tc-news-article__signature"><span>THE CIRCLE NEWS</span><span>Agenda y actualidad · Fuente enlazada</span></div>
       </article>
       <div className="tc-news__more"><span className="tc-eyebrow">SIGUE AL DÍA</span><h2>Más encuentros por descubrir</h2><button type="button" onClick={() => setSelected(null)}>Volver a la agenda <ArrowRight size={16} /></button></div>
     </section>
@@ -137,12 +137,12 @@ export function NewsPage() {
   return (
     <section className="tc-news">
       <header className="tc-news__header">
-        <div><span className="tc-eyebrow">FIESTAS · ENCUENTROS · NATURISMO · SWINGING</span><h1>AGENDA <em>INTERNACIONAL</em></h1><p>Noticias verificables del circuito adulto: festivales, fiestas, encuentros y novedades de la industria. Información externa con fecha y fuente.</p></div>
+        <div><span className="tc-eyebrow">FIESTAS · ENCUENTROS · NATURISMO · SWINGING</span><h1>THE CIRCLE <em>AGENDA</em></h1><p>Eventos adultos anunciados por sus organizadores. Fechas, lugares y enlaces para consultar la información original.</p></div>
         <span className="tc-news__mark"><Newspaper size={34} /></span>
       </header>
       <div className="tc-news__section-label"><span><Sparkles size={15} /> PRÓXIMOS ENCUENTROS</span><span>5 eventos anunciados para 2027</span></div>
       <button type="button" className="tc-news-featured" onClick={() => { setSelected(featured); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-        <span className="tc-news-featured__image"><img src={featured.image} alt="" /><span>AGENDA INTERNACIONAL / FUENTE</span></span>
+        <span className="tc-news-featured__image"><img src={featured.image} alt="" /><span>THE CIRCLE / AGENDA</span></span>
         <span className="tc-news-featured__copy"><span className="tc-news-kicker">{featured.category} · {featured.date}</span><strong>{featured.title}</strong><span>{featured.excerpt}</span><b>Ver evento <ArrowRight size={16} /></b></span>
       </button>
       <div className="tc-news__list-heading"><div><span className="tc-eyebrow">FUENTES OFICIALES ENLAZADAS</span><h2>Más fechas para guardar</h2></div><span>{newsItems.length - 1} eventos</span></div>
@@ -156,7 +156,7 @@ export function NewsPage() {
           </article>
         ))}
       </div>
-      <p className="tc-news__note">AGENDA: información de terceros, no relatos de THE CIRCLE. Las fotografías son ilustrativas; fechas y condiciones deben confirmarse con cada organizador.</p>
+      <p className="tc-news__note">Las fotografías son editoriales y no representan los eventos. Fechas y condiciones enlazan a la fuente de cada organizador; confirma disponibilidad antes de viajar o reservar.</p>
     </section>
   );
 }

@@ -866,28 +866,3 @@
 .tc-news-card__date{position:absolute;left:12px;bottom:12px;padding:6px 9px;background:rgba(24,18,19,.78);color:#fff;font-size:.64rem;letter-spacing:.08em}
 .tc-live-story__cover{position:relative}
 .tc-live-photo-credit{position:absolute;right:12px;bottom:12px;padding:6px 9px;background:rgba(24,18,19,.72);color:#fff;font-size:.62rem;text-decoration:none}
-
-/* Footer palette integration: aubergine, warm ivory and restrained copper */
-.tc-footer{
-  background:linear-gradient(110deg,#241b22 0%,#30232b 54%,#241b22 100%);
-  color:#e9dfd8;
-  border-top:1px solid rgba(190,145,116,.38);
-  box-shadow:0 -14px 36px rgba(28,19,25,.055);
-}
-.tc-footer__brand{color:#f4e9e1}
-.tc-footer__brand span{border-color:#8c6b60;color:#d3b7a7}
-.tc-footer__nav button{color:#c9b9b1}
-.tc-footer__nav button:hover{color:#d69a79}
-.tc-footer__bottom{border-top-color:rgba(222,197,179,.18);color:#a99791}
-.tc-footer__nav button:focus-visible,.tc-footer__brand:focus-visible{outline:2px solid #d69a79;outline-offset:4px}
-@media(max-width:700px){.tc-footer{background:linear-gradient(145deg,#241b22,#30232b)}}
-/* Editorial and News are deliberately different editorial products */
-.tc-news__header{border-bottom:1px solid rgba(153,112,88,.32)}
-.tc-news__header h1{letter-spacing:.045em}
-.tc-news__header p{max-width:640px}
-.tc-live-stream-head{border-top:1px solid rgba(153,112,88,.34);padding-top:28px}
-.tc-live-stream-head h2{max-width:760px}
-.tc-live-kicker{letter-spacing:.16em}
-.tc-live-editorial .tc-live-feature__copy small{letter-spacing:.16em}
-.tc-live-editorial .tc-live-feature__copy strong{max-width:650px}
-.tc-live-editorial .tc-live-footer{border-top:1px solid rgba(153,112,88,.3)}
