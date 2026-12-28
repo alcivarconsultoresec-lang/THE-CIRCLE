@@ -866,3 +866,22 @@
 .tc-news-card__date{position:absolute;left:12px;bottom:12px;padding:6px 9px;background:rgba(24,18,19,.78);color:#fff;font-size:.64rem;letter-spacing:.08em}
 .tc-live-story__cover{position:relative}
 .tc-live-photo-credit{position:absolute;right:12px;bottom:12px;padding:6px 9px;background:rgba(24,18,19,.72);color:#fff;font-size:.62rem;text-decoration:none}
+
+/* Footer: blend into the existing warm page surface, no separate panel */
+.tc-footer{
+  background:transparent !important;
+  color:#24211f !important;
+  border-top:1px solid rgba(36,33,31,.10) !important;
+  box-shadow:none !important;
+}
+.tc-footer__brand{color:#24211f !important}
+.tc-footer__brand span{
+  border-color:rgba(36,33,31,.22) !important;
+  color:#7a7066 !important;
+}
+.tc-footer__nav button{color:#7a7066 !important}
+.tc-footer__nav button:hover{color:#b64d36 !important}
+.tc-footer__bottom{
+  border-top-color:rgba(36,33,31,.09) !important;
+  color:#7a7066 !important;
+}
