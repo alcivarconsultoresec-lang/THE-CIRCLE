@@ -839,6 +839,52 @@ export default async function handler(req, res) {
       return json(res, 201, { ok: true, post });
     }
 
+    if (action === 'post-update' && req.method === 'PATCH') {
+      const postId = cleanText(req.body?.postId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
+      const record = await readPath('community/posts/' + postId + '.json');
+      if (!record || record.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      if (record.value.authorId !== member.id) return json(res, 403, { error: 'Solo quien publicó este contenido puede editarlo.' });
+
+      const body = cleanText(req.body?.body, MAX_POST);
+      const category = cleanText(req.body?.category, 32);
+      if (!CATEGORIES.has(category)) return json(res, 400, { error: 'Selecciona una categoría válida.' });
+      const removeMedia = req.body?.removeMedia === true;
+      if (!body && (!record.value.mediaId || removeMedia)) return json(res, 400, { error: 'La publicación debe conservar texto o una imagen.' });
+
+      const previousMediaId = record.value.mediaId || null;
+      const updated = {
+        ...record.value,
+        body,
+        category,
+        mediaId: removeMedia ? null : previousMediaId,
+        editedAt: new Date().toISOString()
+      };
+      await write(record.blob.pathname, updated);
+      if (removeMedia && previousMediaId) await deleteMedia('community/media/' + previousMediaId).catch(() => {});
+      return json(res, 200, { ok: true, post: { ...updated } });
+    }
+
+    if (action === 'post-delete' && req.method === 'DELETE') {
+      const postId = cleanText(req.body?.postId, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
+      const record = await readPath('community/posts/' + postId + '.json');
+      if (!record || record.value.hidden) return json(res, 404, { error: 'Publicación no encontrada.' });
+      if (record.value.authorId !== member.id) return json(res, 403, { error: 'Solo quien publicó este contenido puede eliminarlo.' });
+
+      const [comments, reactions] = await Promise.all([
+        listAll('community/comments/' + postId + '/'),
+        listAll('community/reactions/' + postId + '/')
+      ]);
+      await Promise.all([
+        ...comments.map(blob => del(blob.url)),
+        ...reactions.map(blob => del(blob.url)),
+        del(record.blob.url)
+      ]);
+      if (record.value.mediaId) await deleteMedia('community/media/' + record.value.mediaId).catch(() => {});
+      return json(res, 200, { ok: true, deleted: postId, removedComments: comments.length, removedReactions: reactions.length });
+    }
+
     if (action === 'comment' && req.method === 'POST') {
       const postId = cleanText(req.body?.postId, 64);
       const body = cleanText(req.body?.body, 600);
