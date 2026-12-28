@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users, Camera, Mail, X } from 'lucide-react';
+import { ArrowRight, Compass, Heart, Home, ImagePlus, LogOut, MessageCircle, Search, Send, ShieldCheck, UserRound, Users, Camera, Mail, X, Pencil, Trash2, Check, Ban } from 'lucide-react';
 
 type Member = { id: string; alias: string; bio: string; city: string; interests: string[]; desires?:string; boundaries?:string; showDesires?:boolean; showBoundaries?:boolean; hasAvatar: boolean };
 type Comment = { id: string; authorAlias: string; body: string; createdAt: string };
@@ -73,6 +73,10 @@ export function MembersPage() {
   const [feedFilter, setFeedFilter] = useState('todas');
   const visiblePosts = feedFilter === 'todas' ? posts : posts.filter(post => post.category === feedFilter);
   const [draft, setDraft] = useState('');
+  const [editingPostId, setEditingPostId] = useState('');
+  const [editingDraft, setEditingDraft] = useState('');
+  const [editingCategory, setEditingCategory] = useState('deseo');
+  const [removeEditingImage, setRemoveEditingImage] = useState(false);
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [avatarVersion, setAvatarVersion] = useState(0);
   const [avatarDraft, setAvatarDraft] = useState<File | null>(null);
@@ -216,6 +220,33 @@ export function MembersPage() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo publicar.'); }
     finally { setBusy(false); }
   }
+  async function savePostEdit(post: Post) {
+    const body = editingDraft.trim();
+    if (!body && !post.mediaId) { setError('La publicación debe conservar texto o una imagen.'); return; }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api('post-update', 'PATCH', { postId: post.id, body, category: editingCategory, removeMedia: removeEditingImage });
+      setEditingPostId(''); setEditingDraft(''); setRemoveEditingImage(false);
+      const feed = await api('feed'); setPosts(feed.posts || []);
+      setNotice('Publicación actualizada.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo actualizar la publicación.'); }
+    finally { setBusy(false); }
+  }
+  async function deletePost(post: Post) {
+    if (!window.confirm('¿Eliminar esta publicación? También se eliminarán sus comentarios y reacciones. Esta acción no se puede deshacer.')) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api('post-delete', 'DELETE', { postId: post.id });
+      setPosts(current => current.filter(item => item.id !== post.id));
+      if (editingPostId === post.id) setEditingPostId('');
+      setNotice('Publicación eliminada.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo eliminar la publicación.'); }
+    finally { setBusy(false); }
+  }
+  function beginPostEdit(post: Post) {
+    setEditingPostId(post.id); setEditingDraft(post.body || ''); setEditingCategory(post.category); setRemoveEditingImage(false);
+    setError(''); setNotice('');
+  }
   async function react(postId: string) {
     setBusy(true); setError('');
     try { await api('react', 'POST', { postId }); const feed = await api('feed'); setPosts(feed.posts || []); }
@@ -289,9 +320,23 @@ export function MembersPage() {
   const postCards = (items: Post[]) => items.map(post => (
     <article key={post.id} className="circle-post-card">
       <div className="circle-post-meta"><button type="button" className="circle-author-link" onClick={() => post.authorId && navigate('/miembros/persona/' + post.authorId)} disabled={!post.authorId}><strong>{post.authorAlias}</strong></button><span>{dateLabel(post.createdAt)}</span></div>
-      <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
-      {post.body && <p className="circle-post-body">{post.body}</p>}{post.mediaId && <img className="circle-post-image" src={'/api/community?action=media&id='+post.mediaId+'&postId='+post.id} alt="Imagen compartida en la publicación" loading="lazy"/>}
-      <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" className={post.reactedByMe ? 'is-reacted' : ''} aria-pressed={Boolean(post.reactedByMe)} disabled={busy} onClick={() => react(post.id)}><Heart size={15} fill={post.reactedByMe ? 'currentColor' : 'none'}/> {post.reactionCount || 0}</button><button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button></div>
+      {editingPostId === post.id ? (
+        <form className="circle-form circle-post-edit-form" onSubmit={event => { event.preventDefault(); void savePostEdit(post); }}>
+          <label>Texto de la publicación<textarea value={editingDraft} onChange={event => setEditingDraft(event.target.value)} maxLength={2400} rows={4} placeholder="Escribe tu publicación…"/></label>
+          <label>Espacio temático<select value={editingCategory} onChange={event => setEditingCategory(event.target.value)}>{categories.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          {post.mediaId && <label className="circle-check-label"><input type="checkbox" checked={removeEditingImage} onChange={event => setRemoveEditingImage(event.target.checked)}/> Quitar la imagen de esta publicación</label>}
+          <div className="circle-post-actions">
+            <button type="submit" disabled={busy || (!editingDraft.trim() && (!post.mediaId || removeEditingImage))}><Check size={15}/> Guardar cambios</button>
+            <button type="button" disabled={busy} onClick={() => { setEditingPostId(''); setEditingDraft(''); setRemoveEditingImage(false); }}><Ban size={15}/> Cancelar</button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <button type="button" className="circle-topic-pill" onClick={() => { setFeedFilter(post.category); navigate('/miembros/comunidad'); }}>{categories.find(x => x[0] === post.category)?.[1] || post.category}</button>
+          {post.body && <p className="circle-post-body">{post.body}</p>}{post.mediaId && <img className="circle-post-image" src={'/api/community?action=media&id='+post.mediaId+'&postId='+post.id} alt="Imagen compartida en la publicación" loading="lazy"/>}
+        </>
+      )}
+      <div className="circle-post-actions"><span>{post.comments.length} respuestas</span><button type="button" className={post.reactedByMe ? 'is-reacted' : ''} aria-pressed={Boolean(post.reactedByMe)} disabled={busy || editingPostId === post.id} onClick={() => react(post.id)}><Heart size={15} fill={post.reactedByMe ? 'currentColor' : 'none'}/> {post.reactionCount || 0}</button>{post.authorId === member?.id ? <><button type="button" disabled={busy} onClick={() => beginPostEdit(post)}><Pencil size={15}/> Editar</button><button type="button" disabled={busy} onClick={() => deletePost(post)}><Trash2 size={15}/> Eliminar</button></> : <button type="button" onClick={() => reportContent('post', post.id)}>Denunciar</button>}</div>
       <div className="circle-comments">
         {post.comments.map(item => <div className="circle-comment" key={item.id}><span><strong>{item.authorAlias}</strong> · {item.body}</span><button type="button" onClick={() => reportContent('comment', item.id, post.id)}>Denunciar</button></div>)}
         <div className="circle-comment-compose"><input value={commentDrafts[post.id] || ''} onChange={e => setCommentDrafts(old => ({ ...old, [post.id]: e.target.value }))} maxLength={600} placeholder="Responder a la conversación…"/><button type="button" onClick={() => comment(post.id)} disabled={busy || !(commentDrafts[post.id] || '').trim()} aria-label="Enviar respuesta"><Send size={16}/></button></div>
