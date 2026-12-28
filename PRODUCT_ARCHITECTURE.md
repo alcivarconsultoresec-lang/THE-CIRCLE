@@ -474,3 +474,40 @@ Límite: no se ha ejecutado build ni navegador. El paquete está escrito en `ux/
 - La navegación inferior móvil utiliza ahora el mismo controlador que la navegación lateral: al volver a Comunidad restablece el filtro general y al cambiar de sección limpia el perfil público contextual cuando corresponde. Esto evita conservar estados de navegación obsoletos entre secciones.
 
 - El feed no se sustituye por una pantalla de carga al actualizarse si ya existen publicaciones: mantiene el contenido disponible y muestra el estado de actualización por separado. La navegación móvil también expone `aria-current="page"` para identificar la sección activa a tecnologías de asistencia.
+
+
+## Paquete 14 — Gestión de publicaciones y madurez comunitaria
+
+### Gestión de publicaciones (implementado en rama)
+- El autor puede abrir una edición inline desde su propia publicación.
+- Puede modificar el texto y la categoría, conservar la imagen, quitarla o sustituirla por otra imagen optimizada.
+- La edición se valida en la API contra `authorId`; el servidor no permite modificar publicaciones ajenas aunque se invoque el endpoint directamente.
+- El autor puede eliminar su publicación tras confirmación. La operación limpia comentarios y reacciones vinculados antes de retirar el registro principal, para que un fallo parcial pueda reintentarse sin perder el registro padre.
+- Se registra la marca temporal `editedAt` y la interfaz confirma el resultado solo tras la respuesta de servidor.
+- No se implementa todavía edición/eliminación individual de comentarios ni herramientas administrativas adicionales en esta entrega.
+
+### Benchmark de plataformas adultas y comunidades maduras
+Fuentes oficiales:
+- FetLife: pestañas Following / For You / Events y feeds independientes para comunidades. https://fetlife.com/help/what-are-the-tabs-in-my-activity-feed
+- FetLife: ordenación Popular / Hot / Newest, filtros de contenido y salida de comunidades. https://fetlife.com/help/how-do-communities-work
+- FetLife: grupos abiertos/cerrados, aprobación de miembros y privacidad de discusiones. https://fetlife.com/help/what-are-the-main-differences-between-a-closed-group-and-a-public-group
+- FetLife: silenciar como filtro personal, distinto del bloqueo recíproco. https://fetlife.com/help/what-s-the-difference-between-muting-and-blocking
+- AdultFriendFinder: blogs editables, ocultables y eliminables. https://help.adultfriendfinder.com/knowledgebase/creating-a-blog/
+- AdultFriendFinder: grupos con anfitriones, moderadores, reglas y permisos para publicar. https://adultfriendfinder.com/community/help
+
+### Brechas de THE CIRCLE frente a esos referentes
+- La taxonomía de categorías de publicaciones y la sección Temas ayudan a descubrir conversaciones, pero aún no constituyen grupos con identidad, membresía, privacidad, responsables, reglas y feed independiente.
+- El feed actual es principalmente cronológico/general; faltan vistas Following y For You, filtros de formato y ordenación por popularidad/actividad.
+- Bloquear ya existe; silenciar es una acción distinta que debería ocultar publicaciones de una persona, tema o etiqueta sin romper una conexión ni notificar al otro miembro.
+- Falta control granular de audiencia por publicación y por medio adjunto.
+- Falta gestión de grupos: crear/solicitar ingreso, grupo abierto/cerrado, anfitrión/moderadores, permisos de publicación, reportes y transferencia/retiro de grupos inactivos.
+- Mantener separados el feed social, Noticias (actualidad externa) y Editorial (contenido propio de THE CIRCLE).
+
+### Secuencia de producto recomendada
+1. Verificar edición/eliminación en navegador con una cuenta autora y una cuenta distinta, incluidos los intentos de editar/borrar contenido ajeno.
+2. Diseñar el modelo de grupos reales y sus permisos antes de sumar más categorías.
+3. Implementar privacidad granular y silenciamiento separado del bloqueo.
+4. Añadir Following / For You / filtros y ordenación, una vez que existan relaciones y membresías fiables.
+5. Incorporar eventos únicamente con ubicación/privacidad y moderación apropiadas.
+
+**Límite de evidencia:** el benchmark se basa en documentación pública oficial; no equivale a una auditoría interna de las plataformas. La compilación del paquete de publicaciones debe validarse en el despliegue que contenga el commit final. No se ha ejecutado una prueba destructiva de edición/eliminación sobre cuentas de producción.
