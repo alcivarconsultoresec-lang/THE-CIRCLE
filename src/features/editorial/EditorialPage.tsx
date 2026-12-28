@@ -14,7 +14,7 @@ export function EditorialPage() {
     <section className="tc-live-editorial tc-live-editorial--reading">
       <button type="button" className="tc-live-back" onClick={() => setSelected(null)}><ArrowLeft size={17}/> Volver a la noche</button>
       <article className="tc-live-story">
-        <div className="tc-live-story__cover"><img src={selected.image} alt="" /><span>{selected.category}</span></div>
+        <div className="tc-live-story__cover"><img src={selected.image} alt="" /><span>{selected.category}</span><a className="tc-live-photo-credit" href="https://www.pexels.com/" target="_blank" rel="noreferrer">Fotografía de banco · Pexels</a></div>
         <div className="tc-live-story__body">
           <span className="tc-live-kicker">THE CIRCLE / RELATOS Y EXPLORACIÓN</span>
           <h1>{selected.title}</h1>
