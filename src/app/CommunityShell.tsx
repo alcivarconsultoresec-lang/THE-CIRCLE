@@ -222,21 +222,22 @@ export function CommunityShell({ member, onLogout }: Props) {
           ) : (
             <section className="tc-coming-soon"><span className="tc-eyebrow">THE CIRCLE · {section.toUpperCase()}</span><h1>Un espacio que<br /><em>estamos construyendo.</em></h1><p>Esta área se incorporará al recorrido comunitario con el mismo criterio: utilidad real, privacidad y una experiencia clara.</p><button type="button" className="tc-text-button" onClick={() => setSection('comunidad')}>Volver a Comunidad <Plus size={17} /></button></section>
           )}
-          <footer className="tc-commercial-footer">
-            <div className="tc-commercial-footer__masthead">
-              <div className="tc-commercial-footer__identity">
-                <span className="tc-commercial-footer__eyebrow">THE CIRCLE · SANTIAGO · +18</span>
-                <strong>El deseo no necesita <em>disfraz.</em></strong>
-                <p>Una comunidad adulta para encontrarnos, compartir fantasías, descubrir la escena liberal y explorar sin tener que fingir.</p>
-              </div>
-              <div className="tc-commercial-footer__manifesto"><span>CUERPO</span><span>LIBERTAD</span><span>PLACER</span><span>COMUNIDAD</span></div>
+          <footer className="tc-footer">
+            <div className="tc-footer__top">
+              <a className="tc-footer__brand" href="/miembros/comunidad" onClick={event => { event.preventDefault(); openSection('comunidad'); }}>THE CIRCLE <span>+18</span></a>
+              <nav className="tc-footer__nav" aria-label="Accesos del pie de página">
+                <button type="button" onClick={() => openSection('comunidad')}>Comunidad</button>
+                <button type="button" onClick={() => openSection('noticias')}>Noticias</button>
+                <button type="button" onClick={() => openSection('explorar')}>Explorar</button>
+                <button type="button" onClick={() => openSection('aprender')}>Editorial</button>
+                <button type="button" onClick={() => openSection('conectar')}>Conectar</button>
+                <button type="button" onClick={() => openSection('mensajes')}>Mensajes</button>
+              </nav>
             </div>
-            <div className="tc-commercial-footer__network">
-              <div><span className="tc-commercial-footer__eyebrow">AGENDA &amp; INDUSTRIA</span><strong>Fiestas, espacios y novedades</strong><small>Actualidad de la escena adulta, dentro y fuera de Chile.</small></div>
-              <div><span className="tc-commercial-footer__eyebrow">PARTNERS</span><strong>Marcas y experiencias</strong><small>Colaboraciones comerciales identificadas y propuestas relevantes.</small></div>
-              <div><span className="tc-commercial-footer__eyebrow">EDITORIAL</span><strong>Historias para explorar</strong><small>Relatos, cultura sexual y miradas sobre el deseo.</small></div>
+            <div className="tc-footer__bottom">
+              <span>Una comunidad adulta para explorar y conectar.</span>
+              <span>THE CIRCLE © 2026 · SANTIAGO</span>
             </div>
-            <div className="tc-commercial-footer__bottom"><span>THE CIRCLE © 2026 · COMUNIDAD ADULTA +18</span><span>Privacidad <i>·</i> Convivencia <i>·</i> Consentimiento</span><span>UNA COMUNIDAD, MUCHAS FORMAS DE DISFRUTAR.</span></div>
           </footer>
         </main>
       </div>
