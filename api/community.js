@@ -325,6 +325,115 @@ export default async function handler(req, res) {
     const member = await memberFor(req);
     if (!member) return json(res, 401, { error: 'Inicia sesión para acceder a la comunidad.' });
 
+
+    // Persistent thematic communities: groups, membership and moderated admission.
+    const groupPath = id => 'community/groups/' + id + '.json';
+    const groupMemberPath = (groupId, memberId) => 'community/group-members/' + groupId + '/' + memberId + '.json';
+    const groupRequestPath = (groupId, memberId) => 'community/group-requests/' + groupId + '/' + memberId + '.json';
+    const groupIdFrom = value => cleanText(value, 64);
+    const readGroup = async id => /^[0-9a-f-]{36}$/i.test(id) ? readPath(groupPath(id)) : null;
+    const readGroupMembership = async (groupId, memberId = member.id) => readPath(groupMemberPath(groupId, memberId));
+    const canManageGroup = (group, membership) => Boolean(group && membership && ['owner', 'moderator'].includes(membership.value.role));
+    
+    if (action === 'groups' && req.method === 'GET') {
+      const [groupBlobs, memberships, pending] = await Promise.all([
+        list({ prefix: 'community/groups/', limit: 500 }),
+        list({ prefix: 'community/group-members/', limit: 1000 }),
+        list({ prefix: 'community/group-requests/', limit: 1000 })
+      ]);
+      const [groupRecords, membershipRecords, requestRecords] = await Promise.all([
+        Promise.all(groupBlobs.blobs.map(async blob => { try { return { blob, value: await readBlob(blob) }; } catch { return null; } })),
+        Promise.all(memberships.blobs.map(async blob => { try { return { blob, value: await readBlob(blob) }; } catch { return null; } })),
+        Promise.all(pending.blobs.map(async blob => { try { return { blob, value: await readBlob(blob) }; } catch { return null; } }))
+      ]);
+      const visible = groupRecords.filter(item => item && item.value.status === 'active').map(item => {
+        const group = item.value;
+        const mine = membershipRecords.find(entry => entry && entry.value.groupId === group.id && entry.value.memberId === member.id);
+        const request = requestRecords.find(entry => entry && entry.value.groupId === group.id && entry.value.memberId === member.id && entry.value.status === 'pending');
+        const memberCount = membershipRecords.filter(entry => entry && entry.value.groupId === group.id && entry.value.status === 'active').length;
+        return { id: group.id, name: group.name, description: group.description, rules: group.rules, joinMode: group.joinMode, createdBy: group.createdBy, createdByAlias: group.createdByAlias, createdAt: group.createdAt, memberCount, role: mine?.value.role || null, membershipStatus: mine ? 'member' : request ? 'pending' : 'none' };
+      });
+      visible.sort((a,b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name, 'es'));
+      return json(res, 200, { groups: visible });
+    }
+
+    if (action === 'group-create' && req.method === 'POST') {
+      const name = cleanText(req.body?.name, 64);
+      const description = cleanText(req.body?.description, 500);
+      const rules = cleanText(req.body?.rules, 1200);
+      const joinMode = req.body?.joinMode === 'approval' ? 'approval' : 'open';
+      if (name.length < 3 || description.length < 30 || rules.length < 20) {
+        return json(res, 400, { error: 'El nombre debe tener al menos 3 caracteres, la descripción 30 y las reglas 20.' });
+      }
+      const owned = await list({ prefix: 'community/groups/', limit: 500 });
+      const ownedGroups = await Promise.all(owned.blobs.map(async blob => { try { return await readBlob(blob); } catch { return null; } }));
+      if (ownedGroups.filter(group => group && group.createdBy === member.id && group.status === 'active').length >= 5) {
+        return json(res, 409, { error: 'Puedes crear hasta 5 comunidades durante esta primera etapa.' });
+      }
+      const group = { id: randomUUID(), name, description, rules, joinMode, createdBy: member.id, createdByAlias: member.alias, status: 'active', createdAt: new Date().toISOString() };
+      await writeOnce(groupPath(group.id), group);
+      await writeOnce(groupMemberPath(group.id, member.id), { groupId: group.id, memberId: member.id, alias: member.alias, role: 'owner', status: 'active', joinedAt: group.createdAt });
+      return json(res, 201, { ok: true, group: { ...group, memberCount: 1, role: 'owner', membershipStatus: 'member' } });
+    }
+
+    if (action === 'group-join' && req.method === 'POST') {
+      const id = groupIdFrom(req.body?.groupId);
+      const groupRecord = await readGroup(id);
+      if (!groupRecord || groupRecord.value.status !== 'active') return json(res, 404, { error: 'Comunidad no encontrada.' });
+      const existing = await readGroupMembership(id);
+      if (existing?.value.status === 'active') return json(res, 200, { ok: true, status: 'member' });
+      const requestRecord = await readPath(groupRequestPath(id, member.id));
+      if (requestRecord?.value.status === 'pending') return json(res, 200, { ok: true, status: 'pending' });
+      if (groupRecord.value.joinMode === 'approval') {
+        await write(groupRequestPath(id, member.id), { groupId: id, memberId: member.id, alias: member.alias, status: 'pending', createdAt: new Date().toISOString() });
+        return json(res, 201, { ok: true, status: 'pending' });
+      }
+      await write(groupMemberPath(id, member.id), { groupId: id, memberId: member.id, alias: member.alias, role: 'member', status: 'active', joinedAt: new Date().toISOString() });
+      if (requestRecord) { requestRecord.value.status = 'accepted'; requestRecord.value.respondedAt = new Date().toISOString(); await write(requestRecord.blob.pathname, requestRecord.value); }
+      return json(res, 201, { ok: true, status: 'member' });
+    }
+
+    if (action === 'group-leave' && req.method === 'POST') {
+      const id = groupIdFrom(req.body?.groupId);
+      const groupRecord = await readGroup(id);
+      const membership = await readGroupMembership(id);
+      if (!groupRecord || !membership || membership.value.status !== 'active') return json(res, 404, { error: 'No perteneces a esta comunidad.' });
+      if (membership.value.role === 'owner') return json(res, 409, { error: 'La persona creadora debe transferir la responsabilidad antes de salir.' });
+      await del(membership.blob.url);
+      return json(res, 200, { ok: true });
+    }
+
+    if (action === 'group-requests' && req.method === 'GET') {
+      const id = groupIdFrom(req.query?.groupId);
+      const groupRecord = await readGroup(id);
+      const membership = await readGroupMembership(id);
+      if (!groupRecord || !canManageGroup(groupRecord.value, membership)) return json(res, 403, { error: 'No tienes permisos para gestionar esta comunidad.' });
+      const found = await list({ prefix: 'community/group-requests/' + id + '/', limit: 500 });
+      const requests = (await Promise.all(found.blobs.map(async blob => { try { return await readBlob(blob); } catch { return null; } })))
+        .filter(item => item && item.status === 'pending').sort((a,b) => a.createdAt.localeCompare(b.createdAt));
+      return json(res, 200, { requests });
+    }
+
+    if (action === 'group-request-response' && req.method === 'POST') {
+      const id = groupIdFrom(req.body?.groupId);
+      const memberId = groupIdFrom(req.body?.memberId);
+      const decision = cleanText(req.body?.decision, 16);
+      const groupRecord = await readGroup(id);
+      const membership = await readGroupMembership(id);
+      if (!groupRecord || !canManageGroup(groupRecord.value, membership)) return json(res, 403, { error: 'No tienes permisos para gestionar esta comunidad.' });
+      if (!/^[0-9a-f-]{36}$/i.test(memberId) || !['approve', 'decline'].includes(decision) || memberId === groupRecord.value.createdBy) return json(res, 400, { error: 'Solicitud no válida.' });
+      const requestRecord = await readPath(groupRequestPath(id, memberId));
+      if (!requestRecord || requestRecord.value.status !== 'pending') return json(res, 404, { error: 'La solicitud ya no está pendiente.' });
+      if (decision === 'approve') {
+        await write(groupMemberPath(id, memberId), { groupId: id, memberId, alias: requestRecord.value.alias, role: 'member', status: 'active', joinedAt: new Date().toISOString() });
+      }
+      requestRecord.value.status = decision === 'approve' ? 'accepted' : 'declined';
+      requestRecord.value.respondedAt = new Date().toISOString();
+      requestRecord.value.respondedBy = member.id;
+      await write(requestRecord.blob.pathname, requestRecord.value);
+      return json(res, 200, { ok: true, status: requestRecord.value.status });
+    }
+
     if (action === 'partner-inquiry' && req.method === 'POST') {
       const organization = cleanText(req.body?.organization, 100);
       const type = cleanText(req.body?.type, 80);
@@ -584,9 +693,18 @@ export default async function handler(req, res) {
       const memberById = new Map(allMembers.map(item => [item.id, item]));
       const hiddenIds = new Set(Array.isArray(member.blockedMemberIds) ? member.blockedMemberIds : []);
       allMembers.filter(item => Array.isArray(item.blockedMemberIds) && item.blockedMemberIds.includes(member.id)).forEach(item => hiddenIds.add(item.id));
+      const groupId = cleanText(req.query?.groupId, 64);
+      if (groupId) {
+        const groupRecord = await readGroup(groupId);
+        const membership = await readGroupMembership(groupId);
+        if (!groupRecord || groupRecord.value.status !== 'active' || !membership || membership.value.status !== 'active') {
+          return json(res, 403, { error: 'Únete a esta comunidad para ver sus publicaciones.' });
+        }
+      }
       const found = await list({ prefix: 'community/posts/', limit: 100 });
       const posts = await Promise.all(found.blobs.map(async blob => {
         const post = await readBlob(blob);
+        if (groupId ? post.groupId !== groupId : Boolean(post.groupId)) return null;
         if (!activeMemberIds.has(post.authorId) || hiddenIds.has(post.authorId)) return null;
         const commentsFound = await list({ prefix: 'community/comments/' + post.id + '/', limit: 100 });
         const comments = (await Promise.all(commentsFound.blobs.map(readBlob))).filter(item => activeMemberIds.has(item.authorId) && !item.hidden && !hiddenIds.has(item.authorId)).map(item => ({ ...item, authorHasAvatar: Boolean(memberById.get(item.authorId)?.avatarPath) }));
@@ -814,6 +932,12 @@ export default async function handler(req, res) {
     if (action === 'post' && req.method === 'POST') {
       const body = cleanText(req.body?.body, MAX_POST);
       const category = cleanText(req.body?.category, 32);
+      const groupId = cleanText(req.body?.groupId, 64);
+      if (groupId) {
+        const groupRecord = await readGroup(groupId);
+        const membership = await readGroupMembership(groupId);
+        if (!groupRecord || groupRecord.value.status !== 'active' || !membership || membership.value.status !== 'active') return json(res, 403, { error: 'Debes pertenecer a la comunidad para publicar allí.' });
+      }
       const mime = cleanText(req.body?.mime, 40);
       const encoded = cleanText(req.body?.data, 2_200_000);
       if ((!body || body.length < 2) && !encoded || !CATEGORIES.has(category)) {
@@ -827,7 +951,7 @@ export default async function handler(req, res) {
         mediaId = randomUUID();
         await storeMedia('community/media/' + mediaId, bytes, mime, false);
       }
-      const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, createdAt: new Date().toISOString() };
+      const post = { id: randomUUID(), authorId: member.id, authorAlias: member.alias, category, body, mediaId, groupId: groupId || null, createdAt: new Date().toISOString() };
       try {
         await write('community/posts/' + post.id + '.json', post);
       } catch (error) {
