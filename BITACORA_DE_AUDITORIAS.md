@@ -2063,3 +2063,22 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Brecha de producto identificada:** THE CIRCLE ya tiene feed general, categorías, perfiles, contactos, historias, mensajería y denuncias; las categorías temáticas actuales no equivalen todavía a comunidades/grupos persistentes con miembros, privacidad, responsables y reglas propias. Tampoco existe aún un feed Following / For You / Events, ordenación Popular / Hot / Newest, ni silenciamiento independiente del bloqueo.
 - **Prioridad recomendada:** primero verificar en navegador las operaciones de edición/eliminación; después diseñar grupos temáticos reales, privacidad por publicación y silenciar contenido/personas. Mantener noticias externas y Editorial propias fuera del feed social.
 - **Validación:** build de producción del paquete activo en curso al momento del registro. La compilación anterior corresponde a un commit intermedio que todavía no contenía la UI activa final; no usarla como evidencia de entrega. No se declara aún verificación de operaciones con cuentas reales.
+
+
+## Registro 034 — Comunidades temáticas persistentes
+
+- **Fecha:** 28 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Objetivo:** pasar de categorías que solo filtran el feed general a comunidades persistentes con identidad, reglas, membresía y conversaciones separadas.
+- **Implementación:**
+  - Nuevo apartado **Grupos** en la navegación de escritorio y móvil.
+  - Creación de comunidades con nombre, descripción, reglas y modalidad de ingreso abierto o con aprobación.
+  - Rol de responsable creador; la persona responsable y futuros moderadores pueden revisar solicitudes de ingreso.
+  - Solicitudes de ingreso, aprobación/rechazo y salida voluntaria de miembros. El responsable no puede abandonar el grupo sin transferir previamente la responsabilidad.
+  - Feed de publicaciones propio por grupo. Las publicaciones de grupos no se mezclan con el feed general.
+  - Los grupos exigen membresía activa para consultar publicaciones y medios; el servidor aplica la autorización, no solo la interfaz.
+  - Límite de cinco comunidades activas creadas por miembro durante la primera etapa.
+- **Persistencia:** registros cifrados bajo `community/groups/`, `community/group-members/` y `community/group-requests/`, utilizando el adaptador de almacenamiento comunitario existente.
+- **Archivos:** `api/community.js`, `src/app/CommunityShell.tsx`, `src/features/groups/CommunityGroupsPage.tsx`, `src/app/rebuild.css`.
+- **Alcance actual:** primera versión funcional de grupos y conversaciones de texto. La gestión de roles de moderador, transferencia de propiedad, invitaciones por enlace, denuncias específicas de grupo, adjuntos multimedia dentro del grupo y herramientas avanzadas de descubrimiento quedan fuera de este paquete.
+- **Validación:** implementación escrita en la rama. No declarar build, despliegue ni prueba de sesión real hasta completar las verificaciones técnicas correspondientes.
