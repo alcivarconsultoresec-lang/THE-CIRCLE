@@ -1,8 +1,9 @@
 /* THE CIRCLE editorial: single full-bleed hero, no nested masthead or frame. */
+.tc-editorial-preview .tc-main{width:100%;max-width:none;margin:0;padding:0 0 60px}
 .tc-live-editorial{
-  width:calc(100% + clamp(40px,10vw,152px));
+  width:100%;
   max-width:none;
-  margin:0 0 0 calc(-1 * clamp(20px,5vw,76px));
+  margin:0;
   padding:0 0 54px;
   color:#f5e9e8;
 }
@@ -65,7 +66,8 @@
 .tc-live-story,.tc-live-next{margin-inline:clamp(18px,3vw,38px)}
 .tc-live-editorial--reading{padding-top:12px}
 @media(max-width:680px){
-  .tc-live-editorial{width:calc(100% + 36px);margin-left:-18px;padding-top:0}
+  .tc-editorial-preview .tc-main{padding:0 0 40px}
+  .tc-live-editorial{width:100%;margin-left:0;padding-top:0}
   .tc-live-feature{height:clamp(480px,135vw,610px);margin-bottom:34px}
   .tc-live-feature>img{object-position:58% center}
   .tc-live-feature__veil{background:linear-gradient(0deg,rgba(10,6,10,.93),rgba(15,8,13,.42) 66%,rgba(15,8,13,.08))}
