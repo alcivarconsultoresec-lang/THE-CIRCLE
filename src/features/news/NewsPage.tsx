@@ -13,7 +13,7 @@ const newsItems: NewsItem[] = [
     category: 'Festival nudista · México', date: '28–31 ENE 2027',
     title: 'Zipolite vuelve a reunir a la comunidad nudista internacional',
     excerpt: 'Cuatro días de playa, yoga al desnudo, vóleibol, juegos, body painting, conciertos y encuentros junto al Pacífico.',
-    image: 'https://images.pexels.com/photos/4290084/pexels-photo-4290084.jpeg?cs=srgb&dl=pexels-dihandrea-4290084.jpg&fm=jpg', featured: true,
+    image: 'https://images.pexels.com/photos/14670406/pexels-photo-14670406.jpeg', featured: true,
     body: [
       'El Festival Nudista Internacional de Zipolite se celebrará del 28 al 31 de enero de 2027 en Oaxaca, México. La programación anunciada incluye yoga nudista en Shambala Beach, torneos de vóleibol, juegos de playa, body painting, cenas colectivas, fiestas y conciertos.',
       'Gay Naturists International informa que participa como patrocinador y anuncia actividades propias durante el encuentro. La organización también enlaza el registro de actividades del festival.',
@@ -29,7 +29,7 @@ const newsItems: NewsItem[] = [
     category: 'Encuentro naturista · Francia', date: '24 ABR 2027',
     title: 'Vóleibol naturista internacional y disco al desnudo en París',
     excerpt: 'La Federación Francesa de Naturismo anuncia una jornada deportiva abierta a todos los niveles, que termina con una disco sobre la arena.',
-    image: 'https://images.pexels.com/photos/8080278/pexels-photo-8080278.jpeg?cs=srgb&dl=pexels-anna-alexes-18139455-8080278.jpg&fm=jpg',
+    image: 'https://images.pexels.com/photos/12169164/pexels-photo-12169164.jpeg',
     body: [
       'La cuarta edición del International Naturist Indoor Beach Volleyball Tournament está anunciada para el 24 de abril de 2027 en Sand Fabrik, París.',
       'La convocatoria acepta participantes de todos los niveles, tanto equipos formados como personas que se inscriban individualmente. La jornada deportiva termina con una disco nudista sobre la arena.',
@@ -45,7 +45,7 @@ const newsItems: NewsItem[] = [
     category: 'Festival naturista · Reino Unido', date: '6–11 JUL 2027',
     title: 'Nudefest 2027 abre reservas para su festival de verano',
     excerpt: 'Seis días en Somerset con música, comedia, actividades al aire libre, encuentros y vida naturista en Thorney Lakes.',
-    image: 'https://images.pexels.com/photos/29474750/pexels-photo-29474750.jpeg?cs=srgb&dl=pexels-luxo-filler-126284417-29474750.jpg&fm=jpg',
+    image: 'https://images.pexels.com/photos/35777527/pexels-photo-35777527.jpeg',
     body: [
       'Nudefest, organizado por British Naturism, vuelve del 6 al 11 de julio de 2027 a Thorney Lakes, Langport, Somerset. La organización ya abrió las reservas.',
       'El programa anunciado incluye música en vivo, comedia, actividades al aire libre, talleres y espacios para compartir la experiencia naturista.',
@@ -61,7 +61,7 @@ const newsItems: NewsItem[] = [
     category: 'Retiro naturista · Canadá', date: '23–25 JUL 2027',
     title: 'Bodyfest: tres días de actividades y convivencia al natural',
     excerpt: 'Bare Oaks y Naked Club anuncian un fin de semana de movimiento, talleres, música, danza, arte corporal y vida al aire libre cerca de Toronto.',
-    image: 'https://images.pexels.com/photos/7693777/pexels-photo-7693777.jpeg?cs=srgb&dl=pexels-koolshooters-7693777.jpg&fm=jpg',
+    image: 'https://images.pexels.com/photos/32072177/pexels-photo-32072177.jpeg',
     body: [
       'Bodyfest 2027 está anunciado para el 23 al 25 de julio en Bare Oaks Naturist Park, al norte de Toronto. La propuesta reúne actividades de cuerpo y movimiento, talleres, danza, música, arte corporal, fotografía y convivencia naturista.',
       'La organización recomienda llegar el viernes para instalarse y participar en la bienvenida social. El programa y las indicaciones para asistentes se publican en la web oficial.',
@@ -77,7 +77,7 @@ const newsItems: NewsItem[] = [
     category: 'Encuentro naturista · Estados Unidos', date: '20–29 AGO 2027',
     title: 'GNI Gathering 2027: diez días de campamento nudista en Pennsylvania',
     excerpt: 'El encuentro anual de Gay Naturists International anuncia actividades, piscinas, deportes, talleres, fiestas y alojamiento en cabañas.',
-    image: 'https://images.pexels.com/photos/25663/pexels-photo.jpg?cs=srgb&dl=pexels-reneterp-25663.jpg&fm=jpg',
+    image: 'https://images.pexels.com/photos/26368149/pexels-photo-26368149.jpeg',
     body: [
       'Gay Naturists International anuncia su Gathering 2027 del 20 al 29 de agosto en la región de Poconos, Pennsylvania. La organización lo presenta como un campamento nudista de varios días con asistentes de distintos países.',
       'Entre las actividades descritas aparecen piscinas, gimnasio, yoga, kayak, caminatas, vóleibol, talleres, fiestas temáticas y baile nudista. La inscripción se abrirá en febrero de 2027, según el anuncio publicado.',
