@@ -541,3 +541,61 @@ THE CIRCLE incorpora una capa de comunidades reales, independiente de las catego
 - No hay transferencia de propiedad, invitación por enlace, feed de actividad de grupos, filtros Popular/Recientes ni buscador avanzado.
 - El compositor de grupo publica texto; no permite todavía adjuntar imágenes.
 - Las categorías actuales continúan existiendo como clasificación de publicaciones, no como sustituto de comunidades.
+
+
+> **Aviso de vigencia — 2026-12-28:** las secciones 4 y 5 anteriores contienen una fotografía operativa del 25 de diciembre y ya no describen con precisión el estado observado. Para el control actual, prevalece la sección 9 y el inventario registrado en `BITACORA_DE_AUDITORIAS.md`. No aplicar instrucciones antiguas de rama o despliegue sin volver a verificarlas.
+
+## 9. Reconciliación operativa — 2026-12-28
+
+### Fuente de verdad
+
+- Repositorio: `alcivarconsultoresec-lang/THE-CIRCLE`.
+- Rama predeterminada de GitHub: `main`.
+- Rama que contiene el último código desplegado observado: `feat/image-generation-comfyui`.
+- URL pública única para miembros y pruebas generales: **https://the-circle-community.vercel.app/**.
+- Proyecto Vercel: `the-circle-community`.
+- Deployment de producción observado: `the-circle-community-mgn1wd9zr.vercel.app`, estado `READY`, commit `50b01132de4b52457a02ea97d58efbb336a57d35`.
+- La URL estable y la URL técnica del deployment respondieron HTTP 200 y entregaron el mismo HTML durante esta auditoría.
+
+### Inventario real de ramas
+
+GitHub devolvió ocho ramas. Además de `main` y la rama activa, existen seis ramas con trabajo histórico o aislado:
+
+| Rama | Comparación contra `main` | Tratamiento |
+|---|---|---|
+| `feat/image-generation-comfyui` | +71 / -1; 21 archivos distintos | Trabajo activo observado |
+| `deploy/render-preview-2026-12-27` | +20 / -2; 11 archivos distintos | Preservar y revisar |
+| `editorial-adulto-2026-12-27` | +18 / -1; 12 archivos distintos | Preservar y revisar |
+| `fix/storage-guardrails` | +1 / -294; 1 archivo distinto | Preservar y revisar backend |
+| `ux/community-first` | -286; sin commits exclusivos en la comparación | Candidata a archivo, no eliminada |
+| `ux/newsroom-fullbleed-2026-12-27` | +33 / -2; 14 archivos distintos | Preservar y revisar |
+| `ux/package-01-entry` | +10 / -35; 4 archivos distintos | Preservar y revisar |
+| `main` | Rama predeterminada | No modificar sin aprobación |
+
+Los valores de comparación son una fotografía anterior a la actualización documental y pueden variar con nuevos commits. Una rama divergente no es necesariamente obsoleta: puede contener trabajo único. No borrar ni fusionar por nombre, fecha o apariencia.
+
+### Control de URL y despliegues
+
+- Solo `https://the-circle-community.vercel.app/` se considera URL pública canónica.
+- Los dominios con sufijos aleatorios son URLs de despliegue técnico, no direcciones para compartir.
+- La API de dominios devolvió un dominio verificado para el proyecto. Los alias adicionales observados en metadatos de Vercel no se promocionan como URLs oficiales.
+- Un estado `READY` o una respuesta HTTP 200 no certifica registro, inicio de sesión, carga de imágenes, feed, comentarios, mensajería ni controles de privacidad.
+- Vercel devolvió `live: false` en metadatos del proyecto mientras el deployment de producción estaba `READY` y las URLs respondían 200. Registrar la discrepancia y verificarla; no concluir que el sitio está caído ni que todo funciona.
+- La documentación anterior sobre una rama única `ux/package-01-entry` y su regla de builds no coincide con el deployment más reciente observado, originado en `feat/image-generation-comfyui`. No asumir que el Ignored Build Step descrito sigue configurado.
+
+### Protocolo de limpieza seguro
+
+1. Mantener una sola URL pública canónica.
+2. Mantener `main` como rama predeterminada; declarar explícitamente cuál es la rama activa de trabajo.
+3. Revisar los cambios exclusivos de cada rama antes de archivarla o eliminarla.
+4. Revisar la configuración de dominios y aliases antes de retirar cualquier dominio.
+5. No borrar despliegues, ramas, datos de miembros ni archivos persistentes sin autorización expresa.
+6. Registrar cada liberación con rama, commit, estado, URL canónica y pruebas funcionales ejecutadas.
+7. No llamar “versión probada” a una URL por el solo hecho de que responda HTTP 200.
+
+### Estado al cierre de esta reconciliación
+
+- README actualizado con URL canónica, rama predeterminada, rama activa e inventario de ramas.
+- Bitácora actualizada con evidencia y diferencias observadas.
+- No se eliminaron ramas, despliegues, dominios ni datos.
+- La limpieza destructiva queda suspendida hasta clasificar el trabajo único de las ramas divergentes.

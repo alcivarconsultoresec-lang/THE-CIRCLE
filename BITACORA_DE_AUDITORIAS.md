@@ -2082,3 +2082,47 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Archivos:** `api/community.js`, `src/app/CommunityShell.tsx`, `src/features/groups/CommunityGroupsPage.tsx`, `src/app/rebuild.css`.
 - **Alcance actual:** primera versión funcional de grupos y conversaciones de texto. La gestión de roles de moderador, transferencia de propiedad, invitaciones por enlace, denuncias específicas de grupo, adjuntos multimedia dentro del grupo y herramientas avanzadas de descubrimiento quedan fuera de este paquete.
 - **Validación:** implementación escrita en la rama. No declarar build, despliegue ni prueba de sesión real hasta completar las verificaciones técnicas correspondientes.
+
+
+## Registro 002 — Orden operativo, ramas y URLs de publicación
+
+- **Fecha:** 28 de diciembre de 2026.
+- **Repositorio y rama examinados:** `alcivarconsultoresec-lang/THE-CIRCLE`, rama `feat/image-generation-comfyui`.
+- **Commit de código desplegado al iniciar esta auditoría:** `50b01132de4b52457a02ea97d58efbb336a57d35`.
+- **Alcance:** inventario de ramas, comparación contra `main`, metadatos de Vercel, dominios y respuesta HTTP de las URLs públicas.
+- **Límite:** esta revisión verificó respuestas HTTP y configuración; no equivale a una navegación visual completa ni a pruebas funcionales autenticadas.
+
+### Evidencia comprobada
+
+1. GitHub confirma `main` como rama predeterminada. Se encontraron 8 ramas en total: `main`, `feat/image-generation-comfyui`, `deploy/render-preview-2026-12-27`, `editorial-adulto-2026-12-27`, `fix/storage-guardrails`, `ux/community-first`, `ux/newsroom-fullbleed-2026-12-27` y `ux/package-01-entry`.
+2. La rama `feat/image-generation-comfyui` contiene el despliegue más reciente observado, pero no es la rama predeterminada. El despliegue de producción estaba en estado `READY`, con commit `50b01132de4b52457a02ea97d58efbb336a57d35`.
+3. La comparación de ramas contra `main` mostró trabajo divergente:
+   - `feat/image-generation-comfyui`: 71 commits por delante y 1 por detrás en la comparación previa a esta actualización documental; 21 archivos distintos.
+   - `deploy/render-preview-2026-12-27`: 20 por delante y 2 por detrás; 11 archivos distintos.
+   - `editorial-adulto-2026-12-27`: 18 por delante y 1 por detrás; 12 archivos distintos.
+   - `fix/storage-guardrails`: 1 por delante y 294 por detrás; 1 archivo distinto.
+   - `ux/community-first`: 286 por detrás, sin commits exclusivos en esa comparación.
+   - `ux/newsroom-fullbleed-2026-12-27`: 33 por delante y 2 por detrás; 14 archivos distintos.
+   - `ux/package-01-entry`: 10 por delante y 35 por detrás; 4 archivos distintos.
+4. Estos resultados demuestran que no es seguro borrar en bloque las ramas históricas: varias contienen cambios únicos no integrados en `main`. `ux/community-first` aparece sin commits exclusivos en la comparación realizada, pero no se elimina automáticamente.
+5. La URL estable `https://the-circle-community.vercel.app/` respondió HTTP 200. También respondieron HTTP 200 el despliegue de producción `https://the-circle-community-mgn1wd9zr.vercel.app/` y el alias de equipo consultado. La URL estable y el deployment más reciente entregaron el mismo HTML en la comprobación.
+6. La API de Vercel informó un único dominio verificado asociado al proyecto: `the-circle-community.vercel.app`. Los metadatos del deployment mostraron además alias generados de Vercel; no deben confundirse con dominios oficiales independientes.
+7. La API devolvió `live: false` en los metadatos del proyecto, mientras el deployment de producción figuraba `READY` y las URLs comprobadas respondían HTTP 200. Se registra la discrepancia sin inferir caída del sitio.
+8. La documentación previa describía `ux/package-01-entry` como rama activa y una política de builds específica para esa rama. Esa descripción no coincide con el estado observado: el deployment reciente provino de `feat/image-generation-comfyui`. La configuración de Ignored Build Step debe verificarse directamente antes de volver a afirmar que esa política está activa.
+
+### Decisiones de control
+
+- URL pública única para compartir: **https://the-circle-community.vercel.app/**.
+- Las URLs con sufijos aleatorios de despliegue quedan como referencias técnicas internas; no distribuirlas.
+- Rama predeterminada de GitHub: `main`. Rama de trabajo que contiene el despliegue más reciente observado: `feat/image-generation-comfyui`.
+- No fusionar automáticamente la rama activa a `main`: primero revisar diferencias y probar el producto.
+- No borrar ramas, despliegues, dominios ni datos persistentes durante esta auditoría.
+- El README se actualizó para retirar la afirmación incorrecta de que solo existía la rama `main`, fijar la URL estable y documentar las reglas de control.
+- Las ramas divergentes quedan clasificadas como pendientes de revisión; su contenido único debe preservarse hasta una decisión informada.
+
+### Pendientes de verificación técnica
+
+- Inspeccionar la configuración real de producción y la política de Ignored Build Step.
+- Determinar por qué Vercel reporta `live: false` en el objeto del proyecto mientras responde HTTP 200.
+- Revisar los cambios únicos de cada rama antes de decidir integración, archivo o eliminación.
+- Confirmar si la URL estable está asignada al deployment correcto después de la siguiente liberación aprobada.
