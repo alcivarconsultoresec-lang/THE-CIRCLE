@@ -10,6 +10,8 @@ type Topic = {
   prompt: string;
   icon: LucideIcon;
   image: string;
+  imageCredit: string;
+  imageSource: string;
 };
 
 const topics: Topic[] = [
