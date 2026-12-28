@@ -894,9 +894,9 @@ export default async function handler(req, res) {
       ]);
       await Promise.all([
         ...comments.map(blob => del(blob.url)),
-        ...reactions.map(blob => del(blob.url)),
-        del(record.blob.url)
+        ...reactions.map(blob => del(blob.url))
       ]);
+      await del(record.blob.url);
       if (record.value.mediaId) await deleteMedia('community/media/' + record.value.mediaId).catch(() => {});
       return json(res, 200, { ok: true, deleted: postId, removedComments: comments.length, removedReactions: reactions.length });
     }
