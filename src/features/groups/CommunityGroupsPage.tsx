@@ -5,9 +5,7 @@ import type { Post } from '../../app/types';
 
 type Group = { id:string; name:string; description:string; rules:string; joinMode:'open'|'approval'; createdBy:string; createdByAlias:string; createdAt:string; memberCount:number; role:string|null; membershipStatus:'member'|'pending'|'none' };
 type GroupRequest = { memberId:string; alias:string; createdAt:string };
-type Props = { memberId:string; memberAlias:string };
-
-export function CommunityGroupsPage({ memberId, memberAlias }: Props) {
+export function CommunityGroupsPage() {
   const [groups,setGroups]=useState<Group[]>([]);
   const [selected,setSelected]=useState<Group|null>(null);
   const [posts,setPosts]=useState<Post[]>([]);
