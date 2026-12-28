@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Flag, Sparkles, Users, UserRound, ImagePlus, X, Plus, Newspaper } from 'lucide-react';
+import { Compass, Heart, Home, LogOut, MessageCircle, Send, ShieldCheck, Flag, Sparkles, Users, UserRound, ImagePlus, X, Plus, Newspaper, Pencil, Trash2, Check, Ban } from 'lucide-react';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { MessagingPage } from '../features/messaging/MessagingPage';
@@ -51,6 +51,12 @@ export function CommunityShell({ member, onLogout }: Props) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [feedLoading, setFeedLoading] = useState(true);
   const [draft, setDraft] = useState('');
+  const [editingPostId, setEditingPostId] = useState('');
+  const [editingBody, setEditingBody] = useState('');
+  const [editingCategory, setEditingCategory] = useState('conversacion');
+  const [removeEditingImage, setRemoveEditingImage] = useState(false);
+  const [replacementImage, setReplacementImage] = useState<PreparedCommunityImage | null>(null);
+  const [preparingEditImage, setPreparingEditImage] = useState(false);
   const [selectedImage, setSelectedImage] = useState<PreparedCommunityImage | null>(null);
   const [preparingImage, setPreparingImage] = useState(false);
   const [category, setCategory] = useState('conversacion');
@@ -79,6 +85,9 @@ export function CommunityShell({ member, onLogout }: Props) {
   useEffect(() => {
     return () => { if (selectedImage?.previewUrl) URL.revokeObjectURL(selectedImage.previewUrl); };
   }, [selectedImage]);
+  useEffect(() => {
+    return () => { if (replacementImage?.previewUrl) URL.revokeObjectURL(replacementImage.previewUrl); };
+  }, [replacementImage]);
 
   useEffect(() => {
     let active = true;
@@ -118,6 +127,62 @@ export function CommunityShell({ member, onLogout }: Props) {
     } catch (cause) {
       setError(messageOf(cause, 'No se pudo preparar la imagen.'));
     } finally { setPreparingImage(false); }
+  }
+
+  function beginPostEdit(post: Post) {
+    if (replacementImage?.previewUrl) URL.revokeObjectURL(replacementImage.previewUrl);
+    setEditingPostId(post.id); setEditingBody(post.body || '');
+    setEditingCategory(post.category); setRemoveEditingImage(false); setReplacementImage(null);
+    setError(''); setNotice('');
+  }
+
+  async function chooseReplacementImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file) return;
+    setPreparingEditImage(true); setError('');
+    try {
+      const prepared = await prepareCommunityImage(file);
+      setReplacementImage(current => {
+        if (current?.previewUrl) URL.revokeObjectURL(current.previewUrl);
+        return prepared;
+      });
+      setRemoveEditingImage(false);
+    } catch (cause) { setError(messageOf(cause, 'No se pudo preparar la imagen.')); }
+    finally { setPreparingEditImage(false); }
+  }
+
+  async function savePostEdit(post: Post) {
+    const body = editingBody.trim();
+    if (!body && (!post.mediaId || removeEditingImage) && !replacementImage) {
+      setError('La publicación debe conservar texto o una imagen.'); return;
+    }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('post-update', 'PATCH', {
+        postId: post.id, body, category: editingCategory,
+        removeMedia: removeEditingImage, mime: replacementImage?.mime, data: replacementImage?.data
+      });
+      if (replacementImage?.previewUrl) URL.revokeObjectURL(replacementImage.previewUrl);
+      setEditingPostId(''); setEditingBody(''); setReplacementImage(null); setRemoveEditingImage(false);
+      setNotice('Publicación actualizada.');
+      await loadFeed();
+    } catch (cause) { setError(messageOf(cause, 'No se pudo actualizar la publicación.')); }
+    finally { setBusy(false); }
+  }
+
+  async function deletePost(post: Post) {
+    if (!window.confirm('¿Eliminar esta publicación? También se eliminarán sus comentarios y reacciones. Esta acción no se puede deshacer.')) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('post-delete', 'POST', { postId: post.id });
+      setPosts(current => current.filter(item => item.id !== post.id));
+      if (editingPostId === post.id) {
+        if (replacementImage?.previewUrl) URL.revokeObjectURL(replacementImage.previewUrl);
+        setEditingPostId(''); setEditingBody(''); setReplacementImage(null); setRemoveEditingImage(false);
+      }
+      setNotice('Publicación eliminada.');
+    } catch (cause) { setError(messageOf(cause, 'No se pudo eliminar la publicación.')); }
+    finally { setBusy(false); }
   }
 
   async function comment(postId: string) {
@@ -210,9 +275,24 @@ export function CommunityShell({ member, onLogout }: Props) {
                 {feedLoading && posts.length === 0 ? <div className="tc-feed-state" role="status">Cargando publicaciones…</div> : error && posts.length === 0 ? <div className="tc-empty-state"><h3>No pudimos cargar la comunidad.</h3><p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p><button type="button" onClick={() => void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo cargar la comunidad.')))}>Reintentar</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).length === 0 ? <div className="tc-empty-state"><Sparkles size={22} /><h3>{feedFilter === 'todas' ? 'Hay una primera vez para cada conversación.' : 'Todavía no hay publicaciones en este tema.'}</h3><p>{feedFilter === 'todas' ? 'Este espacio toma forma con deseos, preguntas, historias y puntos de vista distintos. Atrévete a abrir el tema.' : 'Puedes abrir la primera conversación. Elige el tema y publica cuando quieras.'}</p><button type="button" onClick={() => { setCategory(feedFilter === 'todas' ? 'conversacion' : feedFilter); document.getElementById('tc-post-draft')?.focus(); }}>Iniciar conversación</button></div> : posts.filter(post => feedFilter === 'todas' || post.category === feedFilter).map(post => (
                   <article className="tc-post" key={post.id}>
                     <div className="tc-post__meta"><button type="button" className="tc-post__author" onClick={() => openMemberProfile(post.authorId)} aria-label={`Ver perfil de ${post.authorAlias}`}><span className="tc-avatar tc-avatar--small">{post.authorHasAvatar ? <img src={`/api/community?action=avatar&memberId=${encodeURIComponent(post.authorId)}`} alt="" loading="lazy" /> : post.authorAlias.slice(0,1).toUpperCase()}</span><span className="tc-post__author-copy"><strong>{post.authorAlias}</strong><span>{post.category} · {new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(new Date(post.createdAt))}</span></span></button></div>
-                    {post.body && <p className="tc-post__body">{post.body}</p>}
-                    {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}&postId=${encodeURIComponent(post.id)}`} alt="Imagen compartida por un miembro" loading="lazy" /> }
-                    <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span>{post.authorId !== currentMember.id && <button type="button" className="tc-report-trigger" onClick={() => { setReportTarget({ type: 'post', id: post.id }); setReportReason('acoso'); setReportDetails(''); setReportError(''); }}><Flag size={15} /> Denunciar</button>}</div>
+                    {editingPostId === post.id ? (
+                      <form className="tc-post-edit" onSubmit={event => { event.preventDefault(); void savePostEdit(post); }}>
+                        <label>Texto de la publicación<textarea value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={2400} rows={4} placeholder="Escribe tu publicación…" /></label>
+                        <label>Tema<select value={editingCategory} onChange={event => setEditingCategory(event.target.value)}>
+                          <option value="conversacion">Conversación libre</option><option value="preguntas">Preguntas sin tabú</option><option value="deseo">Deseo y preferencias</option><option value="exploracion">Exploración</option><option value="cultura">Cultura y conocimiento</option><option value="experiencias">Experiencias</option><option value="fantasias">Fantasías</option><option value="fetichismos">Fetichismos</option><option value="bdsm">BDSM</option><option value="swinging">Swinging</option><option value="nudismo">Nudismo</option>
+                        </select></label>
+                        {post.mediaId && !replacementImage && <label className="tc-post-edit__check"><input type="checkbox" checked={removeEditingImage} onChange={event => setRemoveEditingImage(event.target.checked)} /> Quitar imagen actual</label>}
+                        <label className="tc-image-picker"><ImagePlus size={17} /><span>{preparingEditImage ? 'Preparando…' : replacementImage ? 'Cambiar imagen seleccionada' : 'Reemplazar imagen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseReplacementImage} disabled={preparingEditImage || busy} /></label>
+                        {replacementImage && <div className="tc-composer__preview"><img src={replacementImage.previewUrl} alt="Vista previa de la nueva imagen" /><button type="button" onClick={() => { URL.revokeObjectURL(replacementImage.previewUrl); setReplacementImage(null); }} aria-label="Quitar imagen nueva"><X size={17} /></button><span>Nueva imagen</span></div>}
+                        <div className="tc-post-edit__actions"><button className="tc-primary-button tc-primary-button--small" type="submit" disabled={busy || preparingEditImage || (!editingBody.trim() && (!post.mediaId || removeEditingImage) && !replacementImage)}><Check size={15} /> Guardar cambios</button><button type="button" className="tc-text-button" disabled={busy} onClick={() => { if (replacementImage?.previewUrl) URL.revokeObjectURL(replacementImage.previewUrl); setEditingPostId(''); setEditingBody(''); setReplacementImage(null); setRemoveEditingImage(false); }}><Ban size={15} /> Cancelar</button></div>
+                      </form>
+                    ) : (
+                      <>
+                        {post.body && <p className="tc-post__body">{post.body}</p>}
+                        {post.mediaId && <img className="tc-post__media" src={`/api/community?action=media&id=${encodeURIComponent(post.mediaId)}&postId=${encodeURIComponent(post.id)}`} alt="Imagen compartida por un miembro" loading="lazy" /> }
+                      </>
+                    )}
+                    <div className="tc-post__actions"><button type="button" onClick={() => react(post.id)} disabled={editingPostId === post.id || busy}><Heart size={17} fill={post.reactedByMe ? 'currentColor' : 'none'} /> {post.reactionCount || 0}</button><span>{post.comments?.length || 0} comentarios</span>{post.authorId === currentMember.id ? <><button type="button" onClick={() => beginPostEdit(post)} disabled={busy}><Pencil size={15} /> Editar</button><button type="button" onClick={() => void deletePost(post)} disabled={busy}><Trash2 size={15} /> Eliminar</button></> : <button type="button" className="tc-report-trigger" onClick={() => { setReportTarget({ type: 'post', id: post.id }); setReportReason('acoso'); setReportDetails(''); setReportError(''); }}><Flag size={15} /> Denunciar</button>}</div>
                     {post.comments?.length > 0 && <div className="tc-comments">{post.comments.map(commentItem => <div className="tc-comment-item" key={commentItem.id}><p><button type="button" className="tc-inline-profile-link" onClick={() => openMemberProfile(commentItem.authorId)}>{commentItem.authorAlias}</button> {commentItem.body}</p>{commentItem.authorId !== currentMember.id && <button type="button" className="tc-report-trigger tc-report-trigger--comment" onClick={() => { setReportTarget({ type: 'comment', id: commentItem.id, parentId: post.id }); setReportReason('acoso'); setReportDetails(''); setReportError(''); }} aria-label={`Denunciar comentario de ${commentItem.authorAlias}`}><Flag size={13} /> Denunciar</button>}</div>)}</div>}
                     <form className="tc-comment-form" onSubmit={event => { event.preventDefault(); void comment(post.id); }}><input aria-label="Escribe un comentario" value={commentDrafts[post.id] || ''} onChange={event => setCommentDrafts(current => ({ ...current, [post.id]: event.target.value }))} minLength={2} maxLength={600} placeholder="Añade una respuesta…" /><button type="submit" disabled={(commentDrafts[post.id] || '').trim().length < 2}><Send size={16} /><span>Responder</span></button></form>
                   </article>
