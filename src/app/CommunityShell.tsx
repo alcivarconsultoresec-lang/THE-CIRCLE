@@ -7,6 +7,7 @@ import { StoriesBar } from '../features/stories/StoriesBar';
 import { EditorialPage } from '../features/editorial/EditorialPage';
 import { NewsPage, NewsTickerWidget } from '../features/news/NewsPage';
 import { ConnectionPage } from '../features/connections/ConnectionPage';
+import { CommunityGroupsPage } from '../features/groups/CommunityGroupsPage';
 import { InstallAppButton } from '../features/pwa/InstallAppButton';
 import { prepareCommunityImage, type PreparedCommunityImage } from '../features/community/prepareCommunityImage';
 import { messageOf, request } from './api';
@@ -20,6 +21,7 @@ const sections = [
   { id: 'explorar', label: 'Explorar', icon: Compass },
   { id: 'aprender', label: 'Editorial', icon: Sparkles },
   { id: 'conectar', label: 'Temas', icon: Users },
+  { id: 'grupos', label: 'Grupos', icon: Users },
   { id: 'mensajes', label: 'Mensajes', icon: MessageCircle }
 ];
 
@@ -251,7 +253,7 @@ export function CommunityShell({ member, onLogout }: Props) {
           <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>Descubre. Comparte. Conecta. Siempre desde acuerdos claros.</span></div>
         </aside>
         <main className="tc-main">
-          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
+          {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'grupos' ? <CommunityGroupsPage memberId={currentMember.id} memberAlias={currentMember.alias} /> : section === 'comunidad' ? (
             <>
               <NewsTickerWidget onOpen={() => openSection('noticias')} />
               <StoriesBar currentMemberId={currentMember.id} currentAlias={currentMember.alias} />
