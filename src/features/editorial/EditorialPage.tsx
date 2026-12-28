@@ -6,7 +6,7 @@ import './editorialPage.css';
 export function EditorialPage() {
   const [selected, setSelected] = useState<EditorialArticle | null>(null);
   const [filter, setFilter] = useState('Todo');
-  const categories = ['Todo', 'Relatos', 'Fantasías', 'Swinging', 'Fetichismos', 'Voyeurismo', 'Nudismo'];
+  const categories = ['Todo', 'Relatos', 'Exploración', 'Swinging', 'Fetichismos', 'Voyeurismo', 'Nudismo'];
   const visible = editorialArticles.filter(article => filter === 'Todo' || article.category === filter);
   const featured = editorialArticles.find(article => article.featured) || editorialArticles[0];
 
@@ -16,7 +16,7 @@ export function EditorialPage() {
       <article className="tc-live-story">
         <div className="tc-live-story__cover"><img src={selected.image} alt="" /><span>{selected.category}</span></div>
         <div className="tc-live-story__body">
-          <span className="tc-live-kicker">THE CIRCLE / {selected.dateLabel.toUpperCase()}</span>
+          <span className="tc-live-kicker">THE CIRCLE / RELATOS Y EXPLORACIÓN</span>
           <h1>{selected.title}</h1>
           <p className="tc-live-story__lead">{selected.excerpt}</p>
           <div className="tc-live-byline">{selected.author} <i/> {selected.readMinutes} min</div>
@@ -45,8 +45,8 @@ export function EditorialPage() {
       </button>
 
       <div className="tc-live-stream-head">
-        <div><span className="tc-live-kicker">SIN PUDOR, SIN DISFRACES</span><h2>Lo que nos calienta. <em>Lo que queremos vivir.</em></h2></div>
-        <span className="tc-live-stream-head__note">FANTASÍAS · FIESTAS · ENCUENTROS</span>
+        <div><span className="tc-live-kicker">RELATOS · MIRADAS · EXPERIENCIAS</span><h2>Deseo, cuerpo y libertad. <em>Historias para explorar.</em></h2></div>
+        <span className="tc-live-stream-head__note">RELATOS · CULTURA SEXUAL · EXPLORACIÓN</span>
       </div>
       <nav className="tc-live-categories" aria-label="Temas">{categories.map(category => <button type="button" key={category} className={filter===category?'is-active':''} onClick={() => setFilter(category)}>{category}</button>)}</nav>
       <div className="tc-live-grid">
@@ -55,7 +55,7 @@ export function EditorialPage() {
           <div className="tc-live-card__body"><span>{article.dateLabel}</span><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => {setSelected(article);window.scrollTo({top:0,behavior:'smooth'});}}>Quiero leerlo <ArrowUpRight size={16}/></button></div>
         </article>)}
       </div>
-      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Aquí hablamos claro de sexo, deseo y lo que nos gusta.</span></footer>
+      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Historias y lecturas para explorar el deseo, el cuerpo y las relaciones.</span></footer>
     </section>
   );
 }
