@@ -511,3 +511,33 @@ Fuentes oficiales:
 5. Incorporar eventos únicamente con ubicación/privacidad y moderación apropiadas.
 
 **Límite de evidencia:** el benchmark se basa en documentación pública oficial; no equivale a una auditoría interna de las plataformas. La compilación del paquete de publicaciones debe validarse en el despliegue que contenga el commit final. No se ha ejecutado una prueba destructiva de edición/eliminación sobre cuentas de producción.
+
+
+## Paquete 15 — Comunidades temáticas persistentes
+
+THE CIRCLE incorpora una capa de comunidades reales, independiente de las categorías del feed general.
+
+### Modelo funcional
+- Comunidad: identificador, nombre, descripción, reglas, responsable creador, modalidad de ingreso y estado.
+- Membresía: responsable, moderador o miembro; estado activo.
+- Solicitud de ingreso: pendiente, aceptada o rechazada, con fecha y responsable que resolvió.
+- Publicación: conserva su categoría, pero puede pertenecer a un grupo mediante `groupId`.
+
+### Privacidad y permisos
+- Las publicaciones de grupo no aparecen en el feed general.
+- El feed de un grupo requiere membresía activa.
+- La lectura de imágenes de publicaciones de grupo también verifica membresía en el servidor.
+- El ingreso puede ser abierto o requerir aprobación.
+- La salida voluntaria está disponible para miembros y moderadores; el responsable debe transferir la propiedad antes de salir.
+
+### Interfaz
+- Nuevo apartado Grupos en navegación principal.
+- Directorio de comunidades con descripción, cantidad de miembros y modalidad de ingreso.
+- Vista de grupo con reglas, solicitudes de ingreso para responsables/moderadores, formulario de publicación y feed propio.
+- Creación de grupos desde la propia comunidad.
+
+### Límites conocidos de esta primera versión
+- El rol de moderador está contemplado en permisos, pero aún no existe una interfaz para asignarlo.
+- No hay transferencia de propiedad, invitación por enlace, feed de actividad de grupos, filtros Popular/Recientes ni buscador avanzado.
+- El compositor de grupo publica texto; no permite todavía adjuntar imágenes.
+- Las categorías actuales continúan existiendo como clasificación de publicaciones, no como sustituto de comunidades.
