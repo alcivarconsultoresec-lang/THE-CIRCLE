@@ -2041,3 +2041,25 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - **Build:** no ejecutado. El entorno local no pudo resolver `github.com` al intentar clonar el repositorio, por lo que no fue posible descargar dependencias ni ejecutar `npm ci` / `npm run build`.
 - **Integridad:** no se modificó `main`, no se fusionó PR #8 y no se alteraron datos. No se declara compilación, publicación ni prueba visual completadas.
 - **Conclusión:** el modo de preview quedó incorporado en la rama, pero la entrega navegable sigue bloqueada por disponibilidad de hosting/build. No se debe presentar el preview Vercel antiguo ni la página GitHub del código como resultado.
+
+
+## Registro 033 — Gestión de publicaciones y benchmark de comunidades maduras
+
+- **Fecha:** 28 de diciembre de 2026.
+- **Rama:** `feat/image-generation-comfyui`.
+- **Alcance implementado:**
+  - La interfaz activa `src/app/CommunityShell.tsx` incorpora acciones Editar y Eliminar únicamente en publicaciones del miembro autenticado.
+  - Edición inline de texto y categoría; permite conservar, retirar o reemplazar la imagen adjunta.
+  - Confirmación antes de eliminar. La eliminación retira comentarios y reacciones asociados y elimina el registro de publicación; la imagen se elimina del almacenamiento cuando el proveedor responde correctamente.
+  - API `post-update` valida autoría en servidor y registra `editedAt`; API `post-delete` valida autoría y limpia registros asociados. No se confía en la visibilidad del botón como control de acceso.
+  - Estilos adaptables para el formulario de edición.
+- **Archivos:** `api/community.js`, `src/app/CommunityShell.tsx`, `src/app/rebuild.css`. La página antigua `src/pages/MembersPage.tsx` se restauró porque no es la experiencia activa.
+- **Benchmark de producto — fuentes oficiales consultadas:**
+  - FetLife separa Following, For You y Events; permite filtrar actividad y mantiene cada comunidad en su propio feed: https://fetlife.com/help/what-are-the-tabs-in-my-activity-feed
+  - Las comunidades de FetLife tienen orden Popular / Hot / Newest y filtros por tipo de contenido: https://fetlife.com/help/how-do-communities-work
+  - FetLife distingue grupos abiertos y cerrados, con aprobación de acceso y visibilidad diferenciada de miembros y conversaciones: https://fetlife.com/help/what-are-the-main-differences-between-a-closed-group-and-a-public-group
+  - FetLife diferencia silenciar de bloquear: silenciar filtra contenido sin cortar el vínculo; bloquear limita el contacto en ambos sentidos: https://fetlife.com/help/what-s-the-difference-between-muting-and-blocking
+  - AdultFriendFinder documenta blogs editables, ocultables y eliminables, además de grupos con anfitrión, moderadores y permisos de publicación: https://help.adultfriendfinder.com/knowledgebase/creating-a-blog/ y https://adultfriendfinder.com/community/help
+- **Brecha de producto identificada:** THE CIRCLE ya tiene feed general, categorías, perfiles, contactos, historias, mensajería y denuncias; las categorías temáticas actuales no equivalen todavía a comunidades/grupos persistentes con miembros, privacidad, responsables y reglas propias. Tampoco existe aún un feed Following / For You / Events, ordenación Popular / Hot / Newest, ni silenciamiento independiente del bloqueo.
+- **Prioridad recomendada:** primero verificar en navegador las operaciones de edición/eliminación; después diseñar grupos temáticos reales, privacidad por publicación y silenciar contenido/personas. Mantener noticias externas y Editorial propias fuera del feed social.
+- **Validación:** build de producción del paquete activo en curso al momento del registro. La compilación anterior corresponde a un commit intermedio que todavía no contenía la UI activa final; no usarla como evidencia de entrega. No se declara aún verificación de operaciones con cuentas reales.
