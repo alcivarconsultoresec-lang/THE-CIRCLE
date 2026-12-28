@@ -52,7 +52,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
     }
   }
 
-  const heading = mode === 'register' ? 'Aquí puedes ser más tú.'
+  const heading = mode === 'register' ? 'El Círculo que estabas buscando.'
     : mode === 'forgot' ? 'Recupera tu acceso.'
     : mode === 'reset' ? 'Una nueva contraseña.' : 'Qué bueno verte.';
 
@@ -62,12 +62,12 @@ export function AccessScreen({ onAuthenticated }: Props) {
         <img src="/assets/editorial/hero-santiago.webp" alt="" />
         <div className="tc-access__visual-shade" />
         <div className="tc-access__visual-copy">
-          <span>UN LUGAR PARA EXPLORAR SIN DISIMULAR</span>
-          <p>La curiosidad abre la puerta.<br /><em>El deseo marca el pulso.</em></p>
+          <span>NUDISMO · SWINGING · ENCUENTROS · +18</span>
+          <p>Una comunidad para explorar.<br /><em>Conocer, compartir, conectar.</em></p>
           <ul className="tc-access__values">
-            <li><strong>Deseo</strong><span>Dale espacio a lo que te despierta curiosidad.</span></li>
-            <li><strong>Complicidad</strong><span>Encuentra conversaciones que no aparecen en cualquier parte.</span></li>
-            <li><strong>Libertad</strong><span>Tú decides qué compartir, con quién y hasta dónde.</span></li>
+            <li><strong>Descubre</strong><span>Conoce personas, perfiles e intereses del ambiente liberal.</span></li>
+            <li><strong>Participa</strong><span>Comparte fotos, experiencias, preguntas y fantasías.</span></li>
+            <li><strong>Conecta</strong><span>Explora afinidades y conversa directamente con otros miembros.</span></li>
           </ul>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
           <span className="tc-eyebrow">SANTIAGO · COMUNIDAD +18</span>
           <h1>{heading}</h1>
           <p>{mode === 'register'
-            ? 'Un punto de encuentro para personas adultas con ganas de hablar de deseo, placer, fantasías, curiosidad y formas distintas de conectar. Sin tener que fingir ni encajar en moldes.'
+            ? 'Una comunidad +18 para personas interesadas en nudismo, swinging, fiestas liberales, fantasías y nuevas conexiones. Crea tu perfil, descubre a otros miembros, participa en conversaciones y comparte lo que te interesa.'
             : mode === 'forgot' ? 'Te enviaremos un enlace seguro al correo asociado a tu cuenta.'
             : mode === 'reset' ? 'Elige una contraseña nueva para volver a entrar al Círculo.'
             : 'Vuelve a las conversaciones, personas e ideas que te interesan.'}</p>
@@ -114,7 +114,7 @@ export function AccessScreen({ onAuthenticated }: Props) {
             {!busy && <ArrowRight size={18} />}
           </button>
         </form>
-        <p className="tc-access__foot">Deseo sin presión. Curiosidad sin juicio. Libertad con acuerdos claros. +18.</p>
+        <p className="tc-access__foot">Nudismo, swinging y deseo compartido. Tú decides cómo participar. +18.</p>
       </section>
     </main>
   );

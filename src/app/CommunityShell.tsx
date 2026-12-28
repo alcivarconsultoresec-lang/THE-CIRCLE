@@ -19,7 +19,7 @@ const sections = [
   { id: 'noticias', label: 'Noticias', icon: Newspaper },
   { id: 'explorar', label: 'Explorar', icon: Compass },
   { id: 'aprender', label: 'Editorial', icon: Sparkles },
-  { id: 'conectar', label: 'Conectar', icon: Users },
+  { id: 'conectar', label: 'Temas', icon: Users },
   { id: 'mensajes', label: 'Mensajes', icon: MessageCircle }
 ];
 
@@ -179,11 +179,11 @@ export function CommunityShell({ member, onLogout }: Props) {
       </header>
       <div className="tc-layout">
         <aside className="tc-sidebar">
-          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">EL CÍRCULO, EN MOVIMIENTO</span><h2>Donde empieza<br /><em>la complicidad.</em></h2><p>Deseo, curiosidad y conexiones a tu manera.</p></div>
+          <div className="tc-sidebar__welcome"><span className="tc-eyebrow">NUDISMO · SWINGING · +18</span><h2>Explora el deseo.<br /><em>Encuentra tu gente.</em></h2><p>Personas, conversaciones, experiencias y afinidades para descubrir dentro del Círculo.</p></div>
           <nav aria-label="Navegación principal" className="tc-side-nav">
             {sections.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={section === item.id ? 'is-active' : ''} aria-current={section === item.id ? 'page' : undefined} onClick={() => openSection(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
           </nav>
-          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>La libertad se disfruta mejor cuando cada sí es libre.</span></div>
+          <div className="tc-sidebar__principle"><ShieldCheck size={18} /><span>Descubre. Comparte. Conecta. Siempre desde acuerdos claros.</span></div>
         </aside>
         <main className="tc-main">
           {section === 'perfil' ? <ProfilePage member={currentMember} onUpdated={setCurrentMember} onDeleted={onLogout} /> : section === 'explorar' ? <DiscoveryPage initialProfileId={profileTargetId} onProfileClose={closeMemberProfile} onMessage={contact => { setMessageTarget(contact); setSection('mensajes'); }} onBlocked={() => { void loadFeed().catch(cause => setError(messageOf(cause, 'No se pudo actualizar la comunidad.'))); }} /> : section === 'mensajes' ? <MessagingPage currentMemberId={currentMember.id} initialContact={messageTarget} /> : section === 'noticias' ? <NewsPage /> : section === 'aprender' ? <EditorialPage /> : section === 'conectar' ? <ConnectionPage posts={posts} onOpenTopic={(topic) => { setFeedFilter(topic); setCategory(topic); setSection('comunidad'); }} /> : section === 'comunidad' ? (
@@ -230,7 +230,7 @@ export function CommunityShell({ member, onLogout }: Props) {
                 <button type="button" onClick={() => openSection('noticias')}>Noticias</button>
                 <button type="button" onClick={() => openSection('explorar')}>Explorar</button>
                 <button type="button" onClick={() => openSection('aprender')}>Editorial</button>
-                <button type="button" onClick={() => openSection('conectar')}>Conectar</button>
+                <button type="button" onClick={() => openSection('conectar')}>Temas</button>
                 <button type="button" onClick={() => openSection('mensajes')}>Mensajes</button>
               </nav>
             </div>

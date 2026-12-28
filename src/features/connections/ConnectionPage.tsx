@@ -13,17 +13,17 @@ type Topic = {
 };
 
 const topics: Topic[] = [
-  { id: 'conversacion', title: 'Conversación libre', description: 'Ideas, preguntas y experiencias cotidianas para conocernos sin etiquetas.', prompt: '¿Qué tema te gustaría poner sobre la mesa?', icon: MessageCircle, image: '/assets/editorial/comunidad-encuentro.webp' },
-  { id: 'preguntas', title: 'Preguntas sin tabú', description: 'Un lugar para preguntar con curiosidad y responder sin juzgar.', prompt: 'Pregunta con respeto; nadie está obligado a responder.', icon: Sparkles, image: '/assets/editorial/manifiesto-editorial.webp' },
-  { id: 'deseo', title: 'Deseo y preferencias', description: 'Hablar de lo que nos atrae, nos interesa y nos hace sentir bien.', prompt: 'Comparte desde tu experiencia, sin asumir la de otras personas.', icon: Heart, image: '/assets/editorial/hedonismo-mesa.webp' },
-  { id: 'exploracion', title: 'Exploración', description: 'Ideas nuevas, curiosidad y experiencias que cada persona decide cómo vivir.', prompt: 'La curiosidad no es una obligación.', icon: Compass, image: '/assets/subgroups/exploracion.webp' },
+  { id: 'conversacion', title: 'Conversación libre', description: 'Conversaciones abiertas sobre el ambiente liberal, las ganas de conocer gente y lo que nos interesa vivir.', prompt: '¿Qué tema te gustaría poner sobre la mesa?', icon: MessageCircle, image: '/assets/editorial/comunidad-encuentro.webp' },
+  { id: 'preguntas', title: 'Preguntas sin tabú', description: 'Preguntas directas sobre nudismo, swinging, encuentros, fantasías y experiencias.', prompt: 'Pregunta con respeto; nadie está obligado a responder.', icon: Sparkles, image: '/assets/editorial/manifiesto-editorial.webp' },
+  { id: 'deseo', title: 'Deseo y preferencias', description: 'Comparte lo que te atrae, lo que buscas y aquello que te gustaría explorar.', prompt: 'Comparte desde tu experiencia, sin asumir la de otras personas.', icon: Heart, image: '/assets/editorial/hedonismo-mesa.webp' },
+  { id: 'exploracion', title: 'Exploración', description: 'Prácticas, ambientes y experiencias nuevas para explorar a tu ritmo.', prompt: 'La curiosidad no es una obligación.', icon: Compass, image: '/assets/subgroups/exploracion.webp' },
   { id: 'cultura', title: 'Cultura y conocimiento', description: 'Lecturas, referencias y conversaciones para ampliar perspectivas.', prompt: 'Una idea interesante puede abrir muchas conversaciones.', icon: BookOpen, image: '/assets/editorial/cultura-manos.webp' },
   { id: 'experiencias', title: 'Experiencias', description: 'Relatos y aprendizajes compartidos con cuidado de la privacidad.', prompt: 'No publiques información ni imágenes de terceros sin permiso.', icon: Users, image: '/assets/editorial/comunidad-movimiento.webp' },
   { id: 'fantasias', title: 'Fantasías', description: 'Imaginación y conversación; compartir una fantasía no implica querer realizarla.', prompt: 'Respeta el contexto y los límites de cada conversación.', icon: Flame, image: '/assets/editorial/cultura-seda.webp' },
   { id: 'fetichismos', title: 'Fetichismos', description: 'Intereses y prácticas desde la información, el respeto y el consentimiento.', prompt: 'Evita etiquetas, burlas o presiones.', icon: Eye, image: '/assets/subgroups/fetichismos.webp' },
   { id: 'bdsm', title: 'BDSM', description: 'Conocimiento, comunicación, acuerdos y prácticas responsables.', prompt: 'El consentimiento informado y los límites son indispensables.', icon: ShieldCheck, image: '/assets/editorial/fetichismos-editorial.webp' },
-  { id: 'swinging', title: 'Swinging', description: 'Perspectivas y conversaciones sobre acuerdos, vínculos y experiencias compartidas.', prompt: 'Cada relación define sus propios acuerdos.', icon: Users, image: '/assets/editorial/swingers-editorial.webp' },
-  { id: 'nudismo', title: 'Nudismo', description: 'Naturaleza, cuerpo y libertad desde el respeto y la convivencia.', prompt: 'La comodidad y el consentimiento de cada persona van primero.', icon: Leaf, image: '/assets/subgroups/nudismo.webp' }
+  { id: 'swinging', title: 'Swinging', description: 'Parejas, solteros y personas interesadas en intercambio, fiestas y encuentros swinger.', prompt: 'Cada relación define sus propios acuerdos.', icon: Users, image: '/assets/editorial/swingers-editorial.webp' },
+  { id: 'nudismo', title: 'Nudismo', description: 'Desnudez, espacios naturistas, encuentros al natural y libertad corporal.', prompt: 'La comodidad y el consentimiento de cada persona van primero.', icon: Leaf, image: '/assets/subgroups/nudismo.webp' }
 ];
 
 type Props = { posts: Post[]; onOpenTopic: (category: string) => void };
@@ -46,7 +46,7 @@ export function ConnectionPage({ posts, onOpenTopic }: Props) {
 
   return (
     <section className="tc-connections">
-      <LivingSplash variant="partners" eyebrow="THE CIRCLE · TEMAS QUE NOS MUEVEN" title="Descubre tu" highlight="próxima conversación." description="Deseo, cultura, experiencias y preguntas que merecen una buena conversación. Explora los temas y entra donde algo despierte tu curiosidad." />
+      <LivingSplash variant="partners" eyebrow="SWINGING · NUDISMO · FETICHES · FANTASÍAS" title="Encuentra lo que" highlight="te mueve." description="Explora intereses concretos, entra en conversaciones sobre lo que te gusta y descubre quiénes comparten tu curiosidad. Elige un tema y participa." />
       <header className="tc-connections__header">
         <label className="tc-connections__search"><Compass size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar un tema…" aria-label="Buscar temas" /></label>
       </header>
