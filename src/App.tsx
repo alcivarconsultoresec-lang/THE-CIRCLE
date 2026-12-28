@@ -36,7 +36,7 @@ function RebuiltExperience() {
 export function App() {
   const preview = new URLSearchParams(window.location.search).get('preview');
   if (preview === 'editorial') {
-    return <div className="tc-community"><main className="tc-main"><EditorialPage /></main></div>;
+    return <div className="tc-community tc-editorial-preview"><main className="tc-main"><EditorialPage /></main></div>;
   }
   return <RebuiltExperience />;
 }
