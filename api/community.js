@@ -850,22 +850,38 @@ export default async function handler(req, res) {
       const category = cleanText(req.body?.category, 32);
       if (!CATEGORIES.has(category)) return json(res, 400, { error: 'Selecciona una categoría válida.' });
       const removeMedia = req.body?.removeMedia === true;
-      if (!body && (!record.value.mediaId || removeMedia)) return json(res, 400, { error: 'La publicación debe conservar texto o una imagen.' });
+      const mime = cleanText(req.body?.mime, 40);
+      const encoded = cleanText(req.body?.data, 2_200_000);
+      if (!body && (!record.value.mediaId || removeMedia) && !encoded) return json(res, 400, { error: 'La publicación debe conservar texto o una imagen.' });
+      if (removeMedia && encoded) return json(res, 400, { error: 'Elige quitar o reemplazar la imagen, no ambas acciones.' });
 
       const previousMediaId = record.value.mediaId || null;
+      let replacementMediaId = null;
+      if (encoded) {
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return json(res, 400, { error: 'Formato de imagen no válido.' });
+        const bytes = Buffer.from(encoded, 'base64');
+        if (!bytes.length || bytes.length > 1_500_000) return json(res, 413, { error: 'La imagen debe pesar como máximo 1,5 MB.' });
+        replacementMediaId = randomUUID();
+        await storeMedia('community/media/' + replacementMediaId, bytes, mime, false);
+      }
       const updated = {
         ...record.value,
         body,
         category,
-        mediaId: removeMedia ? null : previousMediaId,
+        mediaId: replacementMediaId || (removeMedia ? null : previousMediaId),
         editedAt: new Date().toISOString()
       };
-      await write(record.blob.pathname, updated);
-      if (removeMedia && previousMediaId) await deleteMedia('community/media/' + previousMediaId).catch(() => {});
+      try {
+        await write(record.blob.pathname, updated);
+      } catch (error) {
+        if (replacementMediaId) await deleteMedia('community/media/' + replacementMediaId).catch(() => {});
+        throw error;
+      }
+      if (previousMediaId && (removeMedia || replacementMediaId)) await deleteMedia('community/media/' + previousMediaId).catch(() => {});
       return json(res, 200, { ok: true, post: { ...updated } });
     }
 
-    if (action === 'post-delete' && req.method === 'DELETE') {
+    if (action === 'post-delete' && req.method === 'POST') {
       const postId = cleanText(req.body?.postId, 64);
       if (!/^[0-9a-f-]{36}$/i.test(postId)) return json(res, 400, { error: 'Publicación no válida.' });
       const record = await readPath('community/posts/' + postId + '.json');
