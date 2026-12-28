@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { editorialArticles, type EditorialArticle } from './editorialContent';
+import './editorialPage.css';
 
 export function EditorialPage() {
   const [selected, setSelected] = useState<EditorialArticle | null>(null);
@@ -32,20 +33,21 @@ export function EditorialPage() {
 
   return (
     <section className="tc-live-editorial">
-      <header className="tc-live-masthead">
-        <div><span className="tc-live-kicker">THE CIRCLE <i/> SANTIAGO · +18</span><h1>Después de<br/><em>la medianoche.</em></h1><p>Sexo, fiestas liberales, tríos, orgías, fetiches y nudismo. Historias, confesiones y ganas de conocer a quienes buscan lo mismo.</p></div>
-        <div className="tc-live-masthead__stamp"><span>SANTIAGO</span><strong>AFTER DARK</strong><span>ADULTOS · +18</span></div>
-      </header>
-
-      <div className="tc-live-stream-head"><div><span className="tc-live-kicker">LO QUE SE ESTÁ HABLANDO</span><h2>Deseos reales. <em>Historias sin caretas.</em></h2></div><span className="tc-live-stream-head__note">SEXO · FIESTAS · ENCUENTROS</span></div>
-
       <button type="button" className="tc-live-feature" onClick={() => setSelected(featured)}>
         <img src={featured.image} alt=""/>
         <span className="tc-live-feature__veil"/>
-        <span className="tc-live-feature__copy"><small>EN PORTADA / {featured.category.toUpperCase()}</small><strong>{featured.title}</strong><em>{featured.excerpt}</em><b>Entrar en la historia <ArrowUpRight size={18}/></b></span>
+        <span className="tc-live-feature__copy">
+          <small>THE CIRCLE · SANTIAGO · +18 / {featured.category.toUpperCase()}</small>
+          <strong>Sexo, morbo y ganas de conocer gente sin caretas.</strong>
+          <em>Fiestas liberales, orgías, tríos, swinging, nudismo, fetiches y encuentros. Si eso te trajo hasta aquí, estás en tu sitio.</em>
+          <b>Entra. Mira lo que se mueve. Conoce a quienes buscan lo mismo <ArrowUpRight size={18}/></b>
+        </span>
       </button>
 
-      <div className="tc-live-stream-head"><div><span className="tc-live-kicker">SIN DISIMULOS</span><h2>¿Qué te mueve <em>esta noche?</em></h2></div><span className="tc-live-stream-head__note">CONFESIONES · FANTASÍAS · PLANES</span></div>
+      <div className="tc-live-stream-head">
+        <div><span className="tc-live-kicker">SIN PUDOR, SIN DISFRACES</span><h2>Lo que nos calienta. <em>Lo que queremos vivir.</em></h2></div>
+        <span className="tc-live-stream-head__note">FANTASÍAS · FIESTAS · ENCUENTROS</span>
+      </div>
       <nav className="tc-live-categories" aria-label="Temas">{categories.map(category => <button type="button" key={category} className={filter===category?'is-active':''} onClick={() => setFilter(category)}>{category}</button>)}</nav>
       <div className="tc-live-grid">
         {visible.filter(article => filter === 'Todo' ? article.id !== featured.id : true).map((article,index) => <article className="tc-live-card" key={article.id}>
@@ -53,7 +55,7 @@ export function EditorialPage() {
           <div className="tc-live-card__body"><span>{article.dateLabel}</span><h3>{article.title}</h3><p>{article.excerpt}</p><button type="button" onClick={() => {setSelected(article);window.scrollTo({top:0,behavior:'smooth'});}}>Quiero leerlo <ArrowUpRight size={16}/></button></div>
         </article>)}
       </div>
-      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Sexo, fiestas y encuentros. Aquí se habla claro.</span></footer>
+      <footer className="tc-live-footer"><span>THE CIRCLE / AFTER DARK</span><span>Aquí hablamos claro de sexo, deseo y lo que nos gusta.</span></footer>
     </section>
   );
 }
