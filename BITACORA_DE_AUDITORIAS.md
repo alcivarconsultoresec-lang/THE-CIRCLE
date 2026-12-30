@@ -2126,3 +2126,18 @@ Se retiró el falso banner que era únicamente una caja con texto y botón. Se s
 - Determinar por qué Vercel reporta `live: false` en el objeto del proyecto mientras responde HTTP 200.
 - Revisar los cambios únicos de cada rama antes de decidir integración, archivo o eliminación.
 - Confirmar si la URL estable está asignada al deployment correcto después de la siguiente liberación aprobada.
+
+
+## Registro 035 — Corrección editorial previa a apertura
+
+- **Fecha:** 30 de diciembre de 2026.
+- **Rama de trabajo:** `fix/launch-readiness-editorial-2026-12-30`.
+- **Base:** `67ade602f7b0fe52c2ffc46931ee50a043fa7ced` (rama `feat/image-generation-comfyui`).
+- **Cambios aplicados:**
+  - La quinta pieza editorial, `texturas-y-rituales`, deja de depender de una URL externa de Pexels y utiliza `/assets/editorial/fetichismos-editorial.webp`, recurso local ya presente en el repositorio.
+  - Los seis relatos identifican explícitamente su autoría como **«Relato ficticio · THE CIRCLE»** y su etiqueta como **«Ficción adulta»**. Esto evita que textos creados para poblar la editorial se interpreten como testimonios de miembros reales.
+- **Archivos modificados:** `src/features/editorial/editorialContent.ts`.
+- **Verificación de fuente:** el recurso local de la quinta pieza existe en `public/assets/editorial/fetichismos-editorial.webp`. El cambio está guardado en GitHub.
+- **No realizado:** no se alteró producción, no se modificaron cuentas ni contenido de miembros, y no se cambió el proveedor de almacenamiento.
+- **Validación pendiente:** el build de TypeScript/Vite y la comprobación visual en móvil/escritorio deben completarse mediante CI y revisión del despliegue. No se declara que la imagen se haya renderizado correctamente en navegador.
+- **Bloqueos de lanzamiento que permanecen:** falta configurar un proveedor S3 compatible para sacar los medios del límite Neon de 512 MiB; faltan `RESEND_API_KEY`, `THE_CIRCLE_EMAIL_FROM` y `THE_CIRCLE_PUBLIC_URL` para habilitar recuperación por correo; no se ha verificado un panel operativo de moderación ni controles persistentes de limitación de intentos de acceso.
