@@ -6,6 +6,7 @@ on:
       - ux/package-01-entry
       - ux/newsroom-fullbleed-2026-12-27
       - feat/image-generation-comfyui
+      - fix/launch-readiness-editorial-2026-12-30
   workflow_dispatch:
 
 permissions:
